@@ -5193,6 +5193,7 @@
         const sBtn = createButtonControl({ name: "S", x: 180, y: 676, keybinds: ["S"] });
         const dBtn = createButtonControl({ name: "D", x: 316, y: 676, keybinds: ["D"] });
         const jumpBtn = createButtonControl({ name: "DASH", x: 1020, y: 676, keybinds: ["LSHIFT", "SPACE"] });
+        const stick = createJoystickControl({ x: 44, y: 300, width: 150, height: 150 });
         const drawer = createDrawerControl({
           name: "Drawer",
           x: 1960,
@@ -5200,14 +5201,14 @@
           orientation: "LEFT",
           subButtons: [createSubButton({ name: "INV", keybinds: ["LALT", "E", "MOUSE_4"] })],
         });
-        return [wBtn, aBtn, sBtn, dBtn, jumpBtn, drawer];
+        return [stick, wBtn, aBtn, sBtn, dBtn, jumpBtn, drawer];
       }
 
       function openDefaultMapModal() {
         const saved = getSavedMaps();
         const options = [
           { id: "empty", label: "Empty (初期状態)" },
-          { id: "sample", label: "Sample Preset (WASD + Drawer)" },
+          { id: "sample", label: "Sample Preset (Stick + WASD + Drawer)" },
           ...Object.keys(saved).map((k) => ({ id: `saved:${k}`, label: `保存済み: ${k}` })),
         ];
 
