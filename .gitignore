@@ -1,0 +1,38 @@
+# Env / secrets
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Logs / temp（作業用ログは Git に含めない）
+*.log
+.agent/logs/
+/logs/
+/tmp/
+/temp/
+# ローカルの生成サイト・実動作検証（公開テンプレートには含めない）
+/.tmp/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Agent personal overrides (official .claude/ equivalent)
+.agent/settings.local.json
+.claude/settings.local.json
+
+# Agent auto memory (if not committed)
+.agent/agent-memory/
+.claude/projects/
+
+# Bun
+node_modules/
+.bun/
+dist/
