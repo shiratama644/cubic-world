@@ -1,0 +1,3819 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#222222" />
+  <title>Custom Controls Editor</title>
+
+  <!-- External Libraries via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5/dist/iro.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #222222;
+      --bg-panel: #171717;
+      --bg-menu: #343434;
+      --menu-divider: #4b4b4b;
+      --btn-gray: #6a6a6a;
+      --btn-gray-active: #7d7d7d;
+      --control-fill-default: rgba(0, 0, 0, 0.45);
+      --text-white: #ffffff;
+      --text-light: #cccccc;
+      --text-muted: #9e9e9e;
+      --text-row: #bdbdbd;
+      --accent-teal: #6cc5bf;
+      --slider-cyan: #72d6ee;
+      --slider-track: #3a3a3a;
+      --font-main: -apple-system, BlinkMacSystemFont, "Roboto", "Noto Sans JP", "Hiragino Sans", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-white);
+      font-family: var(--font-main);
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Main Fullscreen Editor Container */
+    #app {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    /* Interactive Canvas */
+    #editor-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Helper Instruction Overlay */
+    #helper-instruction-overlay {
+      position: absolute;
+      left: 50vw;
+      top: 5.5vh;
+      right: 0.2vw;
+      z-index: 2;
+      pointer-events: none;
+      color: #cccccc;
+      font-size: clamp(9px, 2.75vh, 1.38vw);
+      line-height: 1.42;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: visible;
+    }
+
+    #helper-instruction-overlay .helper-line {
+      display: flex;
+      align-items: center;
+      gap: 0.35em;
+    }
+
+    #helper-instruction-overlay .inline-gear {
+      width: 1em;
+      height: 1em;
+      flex: 0 0 auto;
+      color: #cccccc;
+    }
+
+    /* Top Cogwheel Menu Button */
+    #cogwheel-menu-button {
+      position: absolute;
+      left: 74.9vw;
+      top: 0;
+      transform: translateX(-50%);
+      width: clamp(34px, 3.2vw, 56px);
+      height: 4.1vh;
+      z-index: 28;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    #cogwheel-menu-button .cog-pill {
+      width: clamp(22px, 2.5vw, 44px);
+      height: 3.7vh;
+      background: rgba(14, 14, 14, 0.72);
+      border-radius: 0 0 999px 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 0.25vh;
+    }
+
+    #cogwheel-menu-button svg {
+      width: 2.8vh;
+      height: 2.8vh;
+      color: #8f8f8f;
+      will-change: transform;
+    }
+
+    /* Persistent Left Edge Capsule Indicator */
+    #left-edge-capsule-indicator {
+      position: absolute;
+      left: 5.2vw;
+      top: 49vh;
+      width: clamp(5px, 1.35vh, 9px);
+      height: 11.6vh;
+      border-radius: 999px;
+      border: 1px solid #565656;
+      background: #1a1a1a;
+      box-shadow: inset 0 0 0 1px #141414;
+      z-index: 18;
+      cursor: pointer;
+    }
+
+    /* Canvas Controls */
+    .control-item {
+      position: absolute;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: grab;
+      touch-action: none;
+      z-index: 10;
+      will-change: transform, left, top;
+    }
+
+    .control-item:active {
+      cursor: grabbing;
+    }
+
+    .control-item.is-selected {
+      z-index: 15;
+    }
+
+    .control-box {
+      background-color: var(--control-fill-default);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #ffffff;
+      border-style: solid;
+      border-color: transparent;
+      border-width: 0;
+      overflow: hidden;
+    }
+
+    .control-box-label {
+      width: 100%;
+      padding: 0 18%;
+      font-size: 2.35vh;
+      line-height: 1.22;
+      font-weight: 400;
+      text-transform: uppercase;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+      letter-spacing: 0.01em;
+    }
+
+    /* ControlJoystick */
+    .control-joystick {
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    .joystick-outer {
+      width: 76%;
+      height: 76%;
+      border-radius: 50%;
+      background: var(--control-fill-default);
+      border: 1px solid #9e9e9e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      pointer-events: none;
+    }
+
+    .joystick-knob {
+      width: 39%;
+      height: 39%;
+      border-radius: 50%;
+      background: #000000;
+      pointer-events: none;
+    }
+
+    /* Floating Action Bar (削除 / 複製 / サブボタン) */
+    #floating-action-bar {
+      position: absolute;
+      z-index: 25;
+      display: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 1.5vh;
+      pointer-events: auto;
+    }
+
+    #floating-action-bar.is-visible {
+      display: inline-grid;
+    }
+
+    .action-bar-btn {
+      height: 6.6vh;
+      min-width: 19.5vh;
+      padding: 0 2.1vh;
+      border: none;
+      border-radius: 0.45vh;
+      background: var(--btn-gray);
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: 3.1vh;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .action-bar-btn:active {
+      background: var(--btn-gray-active);
+    }
+
+    /* Cyan Teardrop Resize Handle */
+    #resize-handle {
+      position: absolute;
+      width: 5.4vh;
+      height: 5.4vh;
+      border-radius: 0 50% 50% 50%;
+      background: var(--accent-teal);
+      z-index: 26;
+      display: none;
+      cursor: nwse-resize;
+      touch-action: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transform-origin: top left;
+    }
+
+    #resize-handle.is-visible {
+      display: block;
+    }
+
+    /* Right-Edge Context Menu */
+    #cogwheel-context-menu {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 22vw;
+      min-width: 170px;
+      background: var(--bg-menu);
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      touch-action: pan-y;
+      will-change: transform;
+    }
+
+    #cogwheel-context-menu.is-open {
+      display: flex;
+    }
+
+    .context-menu-item {
+      width: 100%;
+      height: 11.55vh;
+      min-height: 40px;
+      padding: 0 1.8vw;
+      border: none;
+      border-bottom: 1px solid var(--menu-divider);
+      background: transparent;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: clamp(11px, 3.15vh, 1.5vw);
+      font-weight: 400;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .context-menu-item:active {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Property Side Panel (Actively positioned Left or Right via GSAP x transform) */
+    #property-side-panel {
+      position: absolute;
+      top: 2.8vh;
+      bottom: 2.8vh;
+      left: 0;
+      width: 30.7vw;
+      min-width: 220px;
+      background: var(--bg-panel);
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      padding: 2.8vh 1.45vw;
+      overflow-y: auto;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      will-change: transform, opacity;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    #property-side-panel::-webkit-scrollbar {
+      display: none;
+    }
+
+    #property-side-panel.is-open {
+      display: flex;
+    }
+
+    .panel-field {
+      margin-bottom: 3.8vh;
+      flex-shrink: 0;
+    }
+
+    .panel-field:last-child {
+      margin-bottom: 0;
+    }
+
+    .panel-label {
+      display: block;
+      font-size: 2.8vh;
+      color: var(--text-muted);
+      margin-bottom: 1.1vh;
+      line-height: 1.2;
+    }
+
+    .panel-underlined-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #dcdcdc;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: 3.15vh;
+      text-align: center;
+      padding: 0.55vh 0.4vw 0.8vh;
+      outline: none;
+      border-radius: 0;
+    }
+
+    .panel-underlined-input:focus {
+      border-bottom-color: var(--accent-teal);
+    }
+
+    .dual-size-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.7vw;
+    }
+
+    .dual-size-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dual-size-x {
+      color: #aaaaaa;
+      font-size: 2.8vh;
+      padding-bottom: 0.7vh;
+      flex-shrink: 0;
+    }
+
+    /* Keybind 2x2 Grid */
+    .keybind-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2.4vh;
+      padding-top: 0.5vh;
+    }
+
+    .keybind-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.6vw;
+    }
+
+    .keybind-slot {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: 3.0vh;
+      text-align: center;
+      padding: 0.4vh 0.2vw;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .keybind-slot:active {
+      color: var(--accent-teal);
+    }
+
+    .keybind-plus {
+      color: #cccccc;
+      font-size: 2.6vh;
+      text-align: center;
+    }
+
+    .orientation-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: 3.1vh;
+      text-align: left;
+      padding: 0.6vh 0.6vw;
+      cursor: pointer;
+    }
+
+    .orientation-trigger:active {
+      color: var(--accent-teal);
+    }
+
+    /* Toggle Switch Row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1vw;
+      min-height: 4.5vh;
+      margin-bottom: 3.8vh;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-row-label {
+      font-size: 3.1vh;
+      color: #f0f0f0;
+      line-height: 1.2;
+    }
+
+    .pixel-switch {
+      position: relative;
+      width: 8.6vh;
+      height: 3.7vh;
+      background: #272727;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .pixel-switch.is-on {
+      background: #2e605d;
+    }
+
+    .pixel-switch-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4.3vh;
+      height: 3.7vh;
+      background: #121212;
+      box-shadow: inset 0 0 0 0.35vh #1e1e1e;
+      transition: left 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pixel-switch.is-on .pixel-switch-thumb {
+      left: 4.3vh;
+      background: var(--accent-teal);
+      box-shadow: inset 0 0 0 0.35vh #56aea8;
+    }
+
+    /* Submenu Trigger Row */
+    .submenu-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.4vh 0;
+      margin-bottom: 4.1vh;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      flex-shrink: 0;
+      text-align: left;
+    }
+
+    .submenu-row-label {
+      font-family: var(--font-main);
+      font-size: 3.1vh;
+      color: var(--text-row);
+    }
+
+    .submenu-row:active .submenu-row-label {
+      color: #ffffff;
+    }
+
+    .pixel-chevron {
+      width: 2.3vh;
+      height: 3.5vh;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    /* Slider Row */
+    .slider-field {
+      margin-bottom: 3.8vh;
+      flex-shrink: 0;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5vh;
+    }
+
+    .slider-label {
+      font-size: 3.1vh;
+      color: var(--text-row);
+    }
+
+    .slider-value {
+      font-size: 3.0vh;
+      color: #e8e8e8;
+    }
+
+    .slider-wrap {
+      position: relative;
+      width: 100%;
+      height: 4.8vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .slider-track-bg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 0.65vh;
+      background: var(--slider-track);
+      pointer-events: none;
+    }
+
+    .slider-track-fill {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 0.65vh;
+      background: var(--slider-cyan);
+      pointer-events: none;
+    }
+
+    .pixel-range {
+      position: relative;
+      z-index: 2;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4.8vh;
+      margin: 0;
+      background: transparent;
+      outline: none;
+      cursor: pointer;
+      touch-action: pan-x;
+    }
+
+    .pixel-range::-webkit-slider-runnable-track {
+      height: 4.8vh;
+      background: transparent;
+    }
+
+    .pixel-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 4.4vh;
+      height: 4.4vh;
+      margin-top: 0.2vh;
+      border-radius: 0;
+      border: none;
+      background: linear-gradient(
+        to bottom,
+        #77ddf2 0%, #77ddf2 16%,
+        #39a8c4 16%, #39a8c4 84%,
+        #227990 84%, #227990 100%
+      );
+      box-shadow:
+        inset 0.4vh 0 0 rgba(45, 142, 168, 0.55),
+        inset -0.4vh 0 0 rgba(45, 142, 168, 0.55);
+      cursor: pointer;
+    }
+
+    .pixel-range::-moz-range-track {
+      height: 4.8vh;
+      background: transparent;
+    }
+
+    .pixel-range::-moz-range-thumb {
+      width: 4.4vh;
+      height: 4.4vh;
+      border-radius: 0;
+      border: none;
+      background: linear-gradient(
+        to bottom,
+        #77ddf2 0%, #77ddf2 16%,
+        #39a8c4 16%, #39a8c4 84%,
+        #227990 84%, #227990 100%
+      );
+      box-shadow:
+        inset 0.4vh 0 0 rgba(45, 142, 168, 0.55),
+        inset -0.4vh 0 0 rgba(45, 142, 168, 0.55);
+      cursor: pointer;
+    }
+
+    /* Visibility Scope Checkboxes */
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2.8vh;
+      padding-top: 0.7vh;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 1.0vw;
+      cursor: pointer;
+    }
+
+    .pixel-checkbox {
+      width: 4.0vh;
+      height: 4.0vh;
+      border-radius: 0.4vh;
+      background: #1a1a1a;
+      border: 0.35vh solid #6e6e6e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pixel-checkbox.is-checked {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+    }
+
+    .pixel-checkbox svg {
+      width: 2.7vh;
+      height: 2.7vh;
+      display: none;
+      color: #141414;
+    }
+
+    .pixel-checkbox.is-checked svg {
+      display: block;
+    }
+
+    .checkbox-label {
+      font-size: 3.1vh;
+      color: #ffffff;
+    }
+
+    /* Modal Backdrop & Dialogs */
+    #modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2vh 1.5vw;
+    }
+
+    #modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: min(94vw, 560px);
+      max-height: 92vh;
+      background: #1d1d1d;
+      border: 1px solid #3c3c3c;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+      will-change: transform, opacity;
+    }
+
+    .modal-dialog.is-wide {
+      width: min(97vw, 1060px);
+      max-height: 95vh;
+    }
+
+    .modal-header {
+      padding: 1.8vh 1.8vw;
+      background: #272727;
+      border-bottom: 1px solid #3a3a3a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(12px, 3.0vh, 17px);
+      font-weight: 600;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .modal-close-btn {
+      background: transparent;
+      border: none;
+      color: #cccccc;
+      font-size: clamp(16px, 3.4vh, 22px);
+      cursor: pointer;
+      padding: 0 0.6vw;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 2vh 1.8vw;
+      overflow-y: auto;
+      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8vh;
+      font-size: clamp(11px, 2.7vh, 14px);
+    }
+
+    .modal-footer {
+      padding: 1.5vh 1.8vw;
+      border-top: 1px solid #333333;
+      display: flex;
+      justify-content: flex-end;
+      gap: 1.2vw;
+      background: #191919;
+      flex-shrink: 0;
+    }
+
+    .modal-btn {
+      padding: 1.2vh 1.8vw;
+      border: none;
+      border-radius: 3px;
+      background: #484848;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: clamp(11px, 2.6vh, 14px);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-btn.primary {
+      background: var(--accent-teal);
+      color: #111111;
+    }
+
+    .modal-btn.danger {
+      background: #b84444;
+      color: #ffffff;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 1.3vh 1vw;
+      background: #121212;
+      border: 1px solid #4a4a4a;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: clamp(12px, 2.7vh, 14px);
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent-teal);
+    }
+
+    .modal-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1vh;
+    }
+
+    .modal-option-btn {
+      width: 100%;
+      padding: 1.6vh 1.4vw;
+      background: #282828;
+      border: 1px solid #3a3a3a;
+      color: #ffffff;
+      text-align: left;
+      font-family: var(--font-main);
+      font-size: clamp(12px, 2.7vh, 14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .modal-option-btn.is-active {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+    }
+
+    /* Color Modal with iro.js */
+    .color-modal-layout {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 2vw;
+      flex-wrap: wrap;
+    }
+
+    .iro-host {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .color-meta-col {
+      flex: 1;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4vh;
+    }
+
+    .checker-preview-box {
+      height: 6.2vh;
+      border: 1px solid #555;
+      background-image:
+        linear-gradient(45deg, #3a3a3a 25%, transparent 25%),
+        linear-gradient(-45deg, #3a3a3a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #3a3a3a 75%),
+        linear-gradient(-45deg, transparent 75%, #3a3a3a 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .checker-preview-fill {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: clamp(11px, 2.4vh, 13px);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+
+    .color-swatches {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0.7vh;
+    }
+
+    .color-swatch {
+      aspect-ratio: 1;
+      border: 1px solid #555555;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .color-swatch.is-active {
+      border: 2px solid #ffffff;
+    }
+
+    /* Full-size Keyboard + 5-Button Mouse Modal */
+    .kb-mouse-stage {
+      --ku: min(calc((94vw - 36px) / 29.2), calc((66vh - 16px) / 6.9), 36px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: calc(var(--ku) * 0.75);
+      padding: 0.6vh 0;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .full-keyboard {
+      display: flex;
+      gap: calc(var(--ku) * 0.42);
+      flex-shrink: 0;
+      background: #141414;
+      border: 1px solid #353535;
+      border-radius: 4px;
+      padding: calc(var(--ku) * 0.35);
+    }
+
+    .kb-section {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--ku) * 0.14);
+    }
+
+    .kb-row {
+      display: flex;
+      gap: calc(var(--ku) * 0.12);
+      height: var(--ku);
+      align-items: stretch;
+    }
+
+    .kb-row.kb-frow {
+      margin-bottom: calc(var(--ku) * 0.25);
+    }
+
+    .kb-spacer {
+      flex-shrink: 0;
+    }
+
+    .kb-key {
+      position: relative;
+      height: 100%;
+      padding: 0 2px;
+      background: #2b2b2b;
+      border: 1px solid #444444;
+      border-bottom: 2px solid #1a1a1a;
+      border-radius: 3px;
+      color: #f0f0f0;
+      font-family: var(--font-main);
+      font-size: calc(var(--ku) * 0.31);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.05;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: background 0.08s ease;
+    }
+
+    .kb-key.small-lbl {
+      font-size: calc(var(--ku) * 0.24);
+    }
+
+    .kb-key:hover,
+    .kb-key:active {
+      background: #3b3b3b;
+      border-color: #6cc5bf;
+    }
+
+    .kb-key.is-selected-key {
+      background: var(--accent-teal);
+      color: #111111;
+      border-color: #ffffff;
+    }
+
+    /* Numpad CSS Grid for tall + and Enter keys */
+    .kb-numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, var(--ku));
+      grid-template-rows: repeat(5, var(--ku));
+      gap: calc(var(--ku) * 0.12);
+    }
+
+    .kb-numpad-grid .kb-key {
+      width: 100%;
+      height: 100%;
+    }
+
+    .kb-numpad-top-leds {
+      height: var(--ku);
+      margin-bottom: calc(var(--ku) * 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      color: #777777;
+      font-size: calc(var(--ku) * 0.22);
+      letter-spacing: 0.03em;
+    }
+
+    .kb-led-dot {
+      display: inline-block;
+      width: calc(var(--ku) * 0.22);
+      height: calc(var(--ku) * 0.22);
+      border-radius: 50%;
+      background: #3a3a3a;
+      margin-right: 3px;
+    }
+
+    /* Interactive 5-Button Mouse Diagram (LMB, MMB, RMB + 2 Side Buttons) */
+    .mouse-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(var(--ku) * 0.22);
+      flex-shrink: 0;
+      background: #141414;
+      border: 1px solid #353535;
+      border-radius: 4px;
+      padding: calc(var(--ku) * 0.35);
+    }
+
+    .mouse-title {
+      font-size: calc(var(--ku) * 0.3);
+      color: #aaaaaa;
+      font-weight: 600;
+    }
+
+    .mouse-shell-wrap {
+      position: relative;
+      width: calc(var(--ku) * 4.7);
+      height: calc(var(--ku) * 6.0);
+      padding-left: calc(var(--ku) * 0.72);
+    }
+
+    .mouse-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #252525;
+      border: 2px solid #4d4d4d;
+      border-radius: calc(var(--ku) * 1.7) calc(var(--ku) * 1.7) calc(var(--ku) * 1.9) calc(var(--ku) * 1.9);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mouse-top-buttons {
+      position: relative;
+      height: 46%;
+      display: flex;
+      border-bottom: 2px solid #3c3c3c;
+    }
+
+    .mouse-btn-top {
+      flex: 1;
+      background: #2f2f2f;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: calc(var(--ku) * 0.32);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: calc(var(--ku) * 0.2);
+    }
+
+    .mouse-btn-top:first-child {
+      border-right: 1px solid #444444;
+    }
+
+    .mouse-btn-top:hover,
+    .mouse-btn-top:active {
+      background: #404040;
+    }
+
+    .mouse-btn-top.is-selected-key {
+      background: var(--accent-teal);
+      color: #111111;
+    }
+
+    .mouse-wheel-btn {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: calc(var(--ku) * 0.85);
+      height: calc(var(--ku) * 1.55);
+      background: #181818;
+      border: 2px solid #666666;
+      border-radius: calc(var(--ku) * 0.35);
+      color: #eaeaea;
+      font-family: var(--font-main);
+      font-size: calc(var(--ku) * 0.23);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+      padding: 0;
+    }
+
+    .mouse-wheel-btn:hover,
+    .mouse-wheel-btn:active {
+      border-color: var(--accent-teal);
+      background: #2a2a2a;
+    }
+
+    .mouse-wheel-btn.is-selected-key {
+      background: var(--accent-teal);
+      color: #111111;
+      border-color: #ffffff;
+    }
+
+    .mouse-palm {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--ku) * 0.14);
+      padding: calc(var(--ku) * 0.2);
+      color: #777777;
+      font-size: calc(var(--ku) * 0.24);
+    }
+
+    .mouse-wheel-subrow {
+      display: flex;
+      gap: calc(var(--ku) * 0.18);
+      width: 100%;
+      justify-content: center;
+    }
+
+    .mouse-scroll-pill {
+      padding: calc(var(--ku) * 0.12) calc(var(--ku) * 0.24);
+      background: #1c1c1c;
+      border: 1px solid #484848;
+      border-radius: 3px;
+      color: #cccccc;
+      font-size: calc(var(--ku) * 0.22);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mouse-scroll-pill.is-selected-key {
+      background: var(--accent-teal);
+      color: #111111;
+      border-color: #ffffff;
+    }
+
+    /* Protruding 2 Side Buttons on Left Flank of Mouse */
+    .mouse-side-buttons {
+      position: absolute;
+      left: 0;
+      top: 40%;
+      height: 44%;
+      width: calc(var(--ku) * 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--ku) * 0.16);
+      z-index: 4;
+    }
+
+    .mouse-side-btn {
+      flex: 1;
+      background: #363636;
+      border: 1px solid #6a6a6a;
+      border-right: none;
+      border-radius: calc(var(--ku) * 0.3) 0 0 calc(var(--ku) * 0.3);
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: calc(var(--ku) * 0.24);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: -1px 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .mouse-side-btn:hover,
+    .mouse-side-btn:active {
+      background: #4b4b4b;
+      border-color: var(--accent-teal);
+    }
+
+    .mouse-side-btn.is-selected-key {
+      background: var(--accent-teal);
+      color: #111111;
+      border-color: #ffffff;
+    }
+
+    .kb-hint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #aaaaaa;
+      font-size: clamp(10px, 2.3vh, 13px);
+      flex-wrap: wrap;
+    }
+
+    .json-textarea {
+      width: 100%;
+      min-height: 28vh;
+      background: #121212;
+      color: #d6d6d6;
+      border: 1px solid #3c3c3c;
+      font-family: monospace;
+      font-size: 12px;
+      padding: 1.2vh;
+      resize: vertical;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 4vh;
+      transform: translateX(-50%);
+      background: rgba(18, 18, 18, 0.94);
+      border: 1px solid #4a4a4a;
+      color: #ffffff;
+      padding: 1.3vh 2.2vw;
+      border-radius: 4px;
+      font-size: clamp(11px, 2.5vh, 14px);
+      z-index: 70;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Portrait prompt (hidden in landscape) */
+    #portrait-notice {
+      display: none;
+    }
+
+    @media (orientation: portrait) {
+      #portrait-notice.is-active {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 20, 20, 0.96);
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 32px;
+        gap: 18px;
+      }
+
+      #portrait-notice h2 {
+        margin: 0;
+        font-size: 18px;
+        color: #ffffff;
+      }
+
+      #portrait-notice p {
+        margin: 0;
+        font-size: 14px;
+        color: #bbbbbb;
+        line-height: 1.6;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Interactive Canvas -->
+    <div id="editor-canvas"></div>
+
+    <!-- Helper Instruction Overlay -->
+    <div id="helper-instruction-overlay" aria-hidden="true">
+      <div class="helper-line">
+        <span>Touch the cogwheel icon to open the context menu</span>
+        <svg class="inline-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3.2"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </div>
+      <div>Tap a button to customize: edit, resize, remove, or change its keybinds.</div>
+    </div>
+
+    <!-- Top Cogwheel Button -->
+    <button id="cogwheel-menu-button" type="button" aria-label="Open context menu">
+      <div class="cog-pill">
+        <svg id="cogwheel-svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54a7.2 7.2 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+        </svg>
+      </div>
+    </button>
+
+    <!-- Persistent Left Edge Capsule Indicator -->
+    <div id="left-edge-capsule-indicator" title="Fullscreen"></div>
+
+    <!-- Selection Overlay Widgets -->
+    <div id="floating-action-bar">
+      <button class="action-bar-btn" data-action="delete" type="button">削除</button>
+      <button class="action-bar-btn" data-action="duplicate" type="button">複製</button>
+      <button class="action-bar-btn" data-action="add-sub" type="button" style="display: none;">サブボタン</button>
+    </div>
+    <div id="resize-handle" aria-label="Resize control"></div>
+
+    <!-- Right-Edge Context Menu -->
+    <nav id="cogwheel-context-menu" aria-label="Context Menu">
+      <button class="context-menu-item" data-menu="add-button" type="button">ボタンを追加</button>
+      <button class="context-menu-item" data-menu="add-drawer" type="button">ボタンドロワーの追加</button>
+      <button class="context-menu-item" data-menu="add-joystick" type="button">ジョイスティックを追加</button>
+      <button class="context-menu-item" data-menu="load" type="button">読み込む</button>
+      <button class="context-menu-item" data-menu="save" type="button">保存</button>
+      <button class="context-menu-item" data-menu="default-map" type="button">Select default controlmap</button>
+      <button class="context-menu-item" data-menu="export" type="button">Export controlmap</button>
+    </nav>
+
+    <!-- Scrollable Property Side Panel (dynamically moves left/right based on control position) -->
+    <aside id="property-side-panel" aria-label="Control Properties"></aside>
+  </div>
+
+  <!-- Sub-Pickers & File Operations Modal -->
+  <div id="modal-backdrop">
+    <div id="modal-dialog" class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <span id="modal-title"></span>
+        <button id="modal-close" class="modal-close-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- Portrait Mode Helper -->
+  <div id="portrait-notice" class="is-active">
+    <h2>横向き画面（全画面モード）推奨</h2>
+    <p>このエディターはモバイル端末の横向き全画面表示向けに最適化されています。<br>端末を横向きに回転するか、下のボタンから全画面横向きに切り替えてください。</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <button id="enter-fullscreen-btn" class="modal-btn primary" type="button">全画面横向きにする</button>
+      <button id="dismiss-portrait-btn" class="modal-btn" type="button">このまま開く</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_SAVED_KEY = "custom_controls_saved_maps_v1";
+      const STORAGE_DEFAULT_KEY = "custom_controls_default_map_v1";
+
+      const editorCanvas = document.getElementById("editor-canvas");
+      const cogwheelBtn = document.getElementById("cogwheel-menu-button");
+      const cogwheelSvg = document.getElementById("cogwheel-svg");
+      const contextMenu = document.getElementById("cogwheel-context-menu");
+      const propertyPanel = document.getElementById("property-side-panel");
+      const floatingBar = document.getElementById("floating-action-bar");
+      const resizeHandle = document.getElementById("resize-handle");
+      const leftCapsule = document.getElementById("left-edge-capsule-indicator");
+      const modalBackdrop = document.getElementById("modal-backdrop");
+      const modalDialog = document.getElementById("modal-dialog");
+      const modalTitle = document.getElementById("modal-title");
+      const modalBody = document.getElementById("modal-body");
+      const modalFooter = document.getElementById("modal-footer");
+      const modalCloseBtn = document.getElementById("modal-close");
+      const toastEl = document.getElementById("toast");
+      const portraitNotice = document.getElementById("portrait-notice");
+      const enterFullscreenBtn = document.getElementById("enter-fullscreen-btn");
+      const dismissPortraitBtn = document.getElementById("dismiss-portrait-btn");
+
+      const btnDelete = floatingBar.querySelector('[data-action="delete"]');
+      const btnDuplicate = floatingBar.querySelector('[data-action="duplicate"]');
+      const btnAddSub = floatingBar.querySelector('[data-action="add-sub"]');
+
+      const hasGsap = typeof window.gsap !== "undefined";
+      let idCounter = 1;
+      let toastTimer = null;
+      let activeIroPicker = null;
+      let prevSelectedId = null;
+
+      const state = {
+        controls: [],
+        selectedId: null,
+        selectedParentDrawerId: null,
+        menuOpen: false,
+        panelSide: null, // "right" | "left" | null
+      };
+
+      /* ---------- Coordinate & Scale Helpers ---------- */
+      function getScale() {
+        const h = editorCanvas.clientHeight || window.innerHeight || 1080;
+        return h / 1080;
+      }
+
+      function getVirtualCanvasBounds() {
+        const scale = getScale();
+        const w = (editorCanvas.clientWidth || window.innerWidth) / scale;
+        const h = (editorCanvas.clientHeight || window.innerHeight) / scale;
+        return { w, h, scale };
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function nextId(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${idCounter++}`;
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        clearTimeout(toastTimer);
+        if (hasGsap) {
+          gsap.killTweensOf(toastEl);
+          gsap.fromTo(
+            toastEl,
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }
+          );
+          toastTimer = setTimeout(() => {
+            gsap.to(toastEl, { opacity: 0, y: 8, duration: 0.2, ease: "power2.in" });
+          }, 2000);
+        } else {
+          toastEl.style.opacity = "1";
+          toastTimer = setTimeout(() => {
+            toastEl.style.opacity = "0";
+          }, 2000);
+        }
+      }
+
+      /* ---------- Color Helpers ---------- */
+      function hexToRgba(hex, alphaPct) {
+        const clean = (hex || "#000000").replace("#", "");
+        const full = clean.length === 3
+          ? clean.split("").map((c) => c + c).join("")
+          : clean.padEnd(6, "0").slice(0, 6);
+        const r = parseInt(full.slice(0, 2), 16) || 0;
+        const g = parseInt(full.slice(2, 4), 16) || 0;
+        const b = parseInt(full.slice(4, 6), 16) || 0;
+        const a = clamp(Number(alphaPct ?? 100), 0, 100) / 100;
+        return `rgba(${r}, ${g}, ${b}, ${a})`;
+      }
+
+      function hexToRgbObj(hex, alphaPct) {
+        const clean = (hex || "#000000").replace("#", "");
+        const full = clean.length === 3
+          ? clean.split("").map((c) => c + c).join("")
+          : clean.padEnd(6, "0").slice(0, 6);
+        return {
+          r: parseInt(full.slice(0, 2), 16) || 0,
+          g: parseInt(full.slice(2, 4), 16) || 0,
+          b: parseInt(full.slice(4, 6), 16) || 0,
+          a: clamp(Number(alphaPct ?? 100), 0, 100) / 100,
+        };
+      }
+
+      /* ---------- SVG Icons ---------- */
+      function pixelChevronSVG() {
+        return `
+          <svg class="pixel-chevron" viewBox="0 0 6 9" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="0" y="0" width="2" height="1" fill="currentColor"/>
+            <rect x="1" y="1" width="2" height="1" fill="currentColor"/>
+            <rect x="2" y="2" width="2" height="1" fill="currentColor"/>
+            <rect x="3" y="3" width="2" height="1" fill="currentColor"/>
+            <rect x="4" y="4" width="2" height="1" fill="currentColor"/>
+            <rect x="3" y="5" width="2" height="1" fill="currentColor"/>
+            <rect x="2" y="6" width="2" height="1" fill="currentColor"/>
+            <rect x="1" y="7" width="2" height="1" fill="currentColor"/>
+            <rect x="0" y="8" width="2" height="1" fill="currentColor"/>
+          </svg>
+        `;
+      }
+
+      function checkIconSVG() {
+        return `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <polyline points="4 12.5 9.5 18 20 6"></polyline>
+          </svg>
+        `;
+      }
+
+      /* ---------- Control Factories ---------- */
+      function findSpawnPosition(w, h) {
+        const bounds = getVirtualCanvasBounds();
+        const baseCandidates = [
+          { x: 100, y: 100 },
+          { x: 148, y: 432 },
+          { x: 420, y: 100 },
+          { x: 420, y: 432 },
+        ];
+        for (const pos of baseCandidates) {
+          const occupied = state.controls.some(
+            (c) => Math.abs(c.x - pos.x) < 60 && Math.abs(c.y - pos.y) < 60
+          );
+          if (!occupied) {
+            return {
+              x: clamp(pos.x, 12, Math.max(12, bounds.w - w - 12)),
+              y: clamp(pos.y, 80, Math.max(80, bounds.h - h - 12)),
+            };
+          }
+        }
+        const offset = (state.controls.length % 5) * 48;
+        return {
+          x: clamp(220 + offset, 12, Math.max(12, bounds.w - w - 12)),
+          y: clamp(180 + offset, 80, Math.max(80, bounds.h - h - 12)),
+        };
+      }
+
+      function createButtonControl(overrides = {}) {
+        const width = overrides.width ?? 128;
+        const height = overrides.height ?? 128;
+        const pos = (overrides.x !== undefined && overrides.y !== undefined)
+          ? { x: overrides.x, y: overrides.y }
+          : findSpawnPosition(width, height);
+        return {
+          type: "ControlButton",
+          name: "New",
+          width,
+          height,
+          keybinds: ["UNKNOWN", "UNKNOWN", "UNKNOWN", "UNKNOWN"],
+          toggleable: false,
+          mousePassthrough: false,
+          swipeable: false,
+          bgImage: "",
+          bgColor: "#000000",
+          bgAlpha: 45,
+          strokeColor: "#FFFFFF",
+          strokeAlpha: 100,
+          strokeWidth: 0,
+          cornerRadius: 0,
+          opacity: 100,
+          inGame: true,
+          inMenus: true,
+          ...overrides,
+          id: nextId("btn"),
+          x: pos.x,
+          y: pos.y,
+        };
+      }
+
+      function createDrawerControl(overrides = {}) {
+        const width = overrides.width ?? 128;
+        const height = overrides.height ?? 128;
+        const pos = (overrides.x !== undefined && overrides.y !== undefined)
+          ? { x: overrides.x, y: overrides.y }
+          : findSpawnPosition(width, height);
+        return {
+          type: "ControlDrawer",
+          name: "Drawer",
+          width,
+          height,
+          orientation: "LEFT",
+          bgImage: "",
+          bgColor: "#000000",
+          bgAlpha: 45,
+          strokeColor: "#FFFFFF",
+          strokeAlpha: 100,
+          strokeWidth: 0,
+          cornerRadius: 0,
+          opacity: 100,
+          inGame: true,
+          inMenus: true,
+          subButtons: [],
+          ...overrides,
+          id: nextId("drawer"),
+          x: pos.x,
+          y: pos.y,
+        };
+      }
+
+      function createJoystickControl(overrides = {}) {
+        const width = overrides.width ?? 128;
+        const height = overrides.height ?? 128;
+        const pos = (overrides.x !== undefined && overrides.y !== undefined)
+          ? { x: overrides.x, y: overrides.y }
+          : findSpawnPosition(width, height);
+        return {
+          type: "ControlJoystick",
+          width,
+          height,
+          forwardLock: false,
+          absoluteTracking: false,
+          bgColor: "#000000",
+          bgAlpha: 45,
+          strokeColor: "#9E9E9E",
+          strokeAlpha: 100,
+          strokeWidth: 0,
+          opacity: 100,
+          inGame: true,
+          inMenus: true,
+          ...overrides,
+          id: nextId("joy"),
+          x: pos.x,
+          y: pos.y,
+        };
+      }
+
+      function createSubButton(overrides = {}) {
+        return {
+          type: "SubButton",
+          name: "Sub",
+          keybinds: ["UNKNOWN", "UNKNOWN", "UNKNOWN", "UNKNOWN"],
+          toggleable: false,
+          mousePassthrough: false,
+          swipeable: false,
+          bgImage: "",
+          bgColor: "#000000",
+          bgAlpha: 45,
+          strokeColor: "#FFFFFF",
+          strokeAlpha: 100,
+          strokeWidth: 0,
+          cornerRadius: 0,
+          opacity: 100,
+          inGame: true,
+          inMenus: true,
+          ...overrides,
+          id: nextId("sub"),
+        };
+      }
+
+      /* ---------- Selection Lookups ---------- */
+      function getSelectedTarget() {
+        if (!state.selectedId) return null;
+        if (state.selectedParentDrawerId) {
+          const parent = state.controls.find((c) => c.id === state.selectedParentDrawerId);
+          if (!parent || !parent.subButtons) return null;
+          const sub = parent.subButtons.find((s) => s.id === state.selectedId);
+          if (!sub) return null;
+          return { control: sub, parentDrawer: parent, isSub: true };
+        }
+        const ctrl = state.controls.find((c) => c.id === state.selectedId);
+        return ctrl ? { control: ctrl, parentDrawer: null, isSub: false } : null;
+      }
+
+      function getSubButtonRect(drawer, index) {
+        const gap = 5;
+        const w = drawer.width;
+        const h = drawer.height;
+        const step = index + 1;
+        switch (drawer.orientation) {
+          case "RIGHT":
+            return { x: drawer.x + step * (w + gap), y: drawer.y, width: w, height: h };
+          case "UP":
+            return { x: drawer.x, y: drawer.y - step * (h + gap), width: w, height: h };
+          case "DOWN":
+            return { x: drawer.x, y: drawer.y + step * (h + gap), width: w, height: h };
+          case "LEFT":
+          default:
+            return { x: drawer.x - step * (w + gap), y: drawer.y, width: w, height: h };
+        }
+      }
+
+      /* ---------- Dynamic Active Panel Positioning (Left <-> Right) ---------- */
+      function getPanelMetrics() {
+        const vw = editorCanvas.clientWidth || window.innerWidth;
+        const margin = vw * 0.018;
+        const panelW = propertyPanel.offsetWidth || Math.max(220, vw * 0.307);
+        return { vw, margin, panelW };
+      }
+
+      function getPanelXForSide(side) {
+        const { vw, margin, panelW } = getPanelMetrics();
+        return side === "left" ? margin : vw - margin - panelW;
+      }
+
+      function getTargetScreenBoundingBox() {
+        const target = getSelectedTarget();
+        if (!target) return null;
+        const { scale } = getVirtualCanvasBounds();
+
+        if (target.isSub) {
+          const idx = target.parentDrawer.subButtons.findIndex((s) => s.id === target.control.id);
+          const rect = getSubButtonRect(target.parentDrawer, Math.max(0, idx));
+          return {
+            left: rect.x * scale,
+            right: (rect.x + rect.width) * scale,
+            centerX: (rect.x + rect.width / 2) * scale,
+          };
+        }
+
+        const ctrl = target.control;
+        let minX = ctrl.x;
+        let maxX = ctrl.x + ctrl.width;
+        if (ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
+          ctrl.subButtons.forEach((_, idx) => {
+            const r = getSubButtonRect(ctrl, idx);
+            minX = Math.min(minX, r.x);
+            maxX = Math.max(maxX, r.x + r.width);
+          });
+        }
+        return {
+          left: minX * scale,
+          right: maxX * scale,
+          centerX: ((minX + maxX) / 2) * scale,
+        };
+      }
+
+      function computeDesiredPanelSide() {
+        const box = getTargetScreenBoundingBox();
+        if (!box) return "right";
+        const { vw, margin, panelW } = getPanelMetrics();
+
+        // Hysteresis prevents flickering when near screen center
+        if (state.panelSide === "left") {
+          const leftPanelRightEdge = margin + panelW;
+          if (box.centerX < vw * 0.44 || (box.left < leftPanelRightEdge + 12 && box.right < vw * 0.65)) {
+            return "right";
+          }
+          return "left";
+        }
+
+        const rightPanelLeftEdge = vw - margin - panelW;
+        if (box.centerX > vw * 0.56 || (box.right > rightPanelLeftEdge - 12 && box.left > vw * 0.35)) {
+          return "left";
+        }
+        return "right";
+      }
+
+      function updatePanelSidePosition(animate = true) {
+        if (!propertyPanel.classList.contains("is-open")) return;
+        const desired = computeDesiredPanelSide();
+        const targetX = getPanelXForSide(desired);
+        const changed = desired !== state.panelSide;
+        state.panelSide = desired;
+
+        if (hasGsap) {
+          if (animate && changed) {
+            gsap.to(propertyPanel, {
+              x: targetX,
+              duration: 0.28,
+              ease: "power3.out",
+              overwrite: "auto",
+            });
+          } else {
+            gsap.set(propertyPanel, { x: targetX });
+          }
+        } else {
+          propertyPanel.style.transform = `translateX(${targetX}px)`;
+        }
+      }
+
+      /* ---------- Canvas & Overlay Rendering ---------- */
+      function applyControlBoxStyles(el, ctrl, scale, width, height) {
+        el.style.width = `${width * scale}px`;
+        el.style.height = `${height * scale}px`;
+        el.style.backgroundColor = hexToRgba(ctrl.bgColor, ctrl.bgAlpha);
+        el.style.backgroundImage = ctrl.bgImage ? `url("${ctrl.bgImage}")` : "none";
+        el.style.borderRadius = `${(ctrl.cornerRadius || 0) * 0.5}%`;
+        const borderPx = ctrl.strokeWidth > 0 ? Math.max(1, ctrl.strokeWidth * 0.12 * scale) : 0;
+        el.style.borderWidth = `${borderPx}px`;
+        el.style.borderColor = borderPx > 0 ? hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha) : "transparent";
+        el.style.opacity = String((ctrl.opacity ?? 100) / 100);
+      }
+
+      function renderCanvas(options = {}) {
+        const { animateNewId = null, animateSubExpandFor = null, animateSubId = null } = options;
+        const { scale } = getVirtualCanvasBounds();
+        editorCanvas.innerHTML = "";
+
+        state.controls.forEach((ctrl) => {
+          if (ctrl.type === "ControlButton") {
+            const el = document.createElement("div");
+            el.className = "control-item control-box";
+            if (state.selectedId === ctrl.id && !state.selectedParentDrawerId) {
+              el.classList.add("is-selected");
+            }
+            el.dataset.id = ctrl.id;
+            el.style.left = `${ctrl.x * scale}px`;
+            el.style.top = `${ctrl.y * scale}px`;
+            applyControlBoxStyles(el, ctrl, scale, ctrl.width, ctrl.height);
+
+            const label = document.createElement("span");
+            label.className = "control-box-label";
+            label.textContent = ctrl.name || "";
+            el.appendChild(label);
+
+            attachControlPointerHandlers(el, ctrl);
+            editorCanvas.appendChild(el);
+
+            if (hasGsap && animateNewId === ctrl.id) {
+              gsap.fromTo(
+                el,
+                { scale: 0.65, opacity: 0 },
+                {
+                  scale: 1,
+                  opacity: (ctrl.opacity ?? 100) / 100,
+                  duration: 0.28,
+                  ease: "back.out(1.7)",
+                  clearProps: "transform",
+                }
+              );
+            }
+          } else if (ctrl.type === "ControlJoystick") {
+            const el = document.createElement("div");
+            el.className = "control-item control-joystick";
+            if (state.selectedId === ctrl.id && !state.selectedParentDrawerId) {
+              el.classList.add("is-selected");
+            }
+            el.dataset.id = ctrl.id;
+            el.style.left = `${ctrl.x * scale}px`;
+            el.style.top = `${ctrl.y * scale}px`;
+            el.style.width = `${ctrl.width * scale}px`;
+            el.style.height = `${ctrl.height * scale}px`;
+            el.style.opacity = String((ctrl.opacity ?? 100) / 100);
+
+            const outer = document.createElement("div");
+            outer.className = "joystick-outer";
+            outer.style.backgroundColor = hexToRgba(ctrl.bgColor, ctrl.bgAlpha);
+            const borderPx = ctrl.strokeWidth > 0 ? Math.max(1, ctrl.strokeWidth * 0.12 * scale) : 1;
+            outer.style.borderWidth = `${borderPx}px`;
+            outer.style.borderColor = hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha);
+
+            const knob = document.createElement("div");
+            knob.className = "joystick-knob";
+            outer.appendChild(knob);
+            el.appendChild(outer);
+
+            attachControlPointerHandlers(el, ctrl);
+            editorCanvas.appendChild(el);
+
+            if (hasGsap && animateNewId === ctrl.id) {
+              gsap.fromTo(
+                el,
+                { scale: 0.65, opacity: 0 },
+                {
+                  scale: 1,
+                  opacity: (ctrl.opacity ?? 100) / 100,
+                  duration: 0.28,
+                  ease: "back.out(1.7)",
+                  clearProps: "transform",
+                }
+              );
+            }
+          } else if (ctrl.type === "ControlDrawer") {
+            const isDrawerOrChildSelected =
+              state.selectedId === ctrl.id || state.selectedParentDrawerId === ctrl.id;
+
+            const el = document.createElement("div");
+            el.className = "control-item control-box";
+            if (state.selectedId === ctrl.id && !state.selectedParentDrawerId) {
+              el.classList.add("is-selected");
+            }
+            el.dataset.id = ctrl.id;
+            el.style.left = `${ctrl.x * scale}px`;
+            el.style.top = `${ctrl.y * scale}px`;
+            applyControlBoxStyles(el, ctrl, scale, ctrl.width, ctrl.height);
+
+            const label = document.createElement("span");
+            label.className = "control-box-label";
+            label.textContent = ctrl.name || "";
+            el.appendChild(label);
+
+            attachControlPointerHandlers(el, ctrl);
+            editorCanvas.appendChild(el);
+
+            if (hasGsap && animateNewId === ctrl.id) {
+              gsap.fromTo(
+                el,
+                { scale: 0.65, opacity: 0 },
+                {
+                  scale: 1,
+                  opacity: (ctrl.opacity ?? 100) / 100,
+                  duration: 0.28,
+                  ease: "back.out(1.7)",
+                  clearProps: "transform",
+                }
+              );
+            }
+
+            if (isDrawerOrChildSelected && Array.isArray(ctrl.subButtons)) {
+              ctrl.subButtons.forEach((sub, idx) => {
+                const rect = getSubButtonRect(ctrl, idx);
+                const subEl = document.createElement("div");
+                subEl.className = "control-item control-box";
+                if (state.selectedId === sub.id && state.selectedParentDrawerId === ctrl.id) {
+                  subEl.classList.add("is-selected");
+                }
+                subEl.dataset.id = sub.id;
+                subEl.dataset.parentId = ctrl.id;
+                subEl.style.left = `${rect.x * scale}px`;
+                subEl.style.top = `${rect.y * scale}px`;
+                applyControlBoxStyles(subEl, sub, scale, rect.width, rect.height);
+
+                const subLabel = document.createElement("span");
+                subLabel.className = "control-box-label";
+                subLabel.textContent = sub.name || "";
+                subEl.appendChild(subLabel);
+
+                attachSubButtonPointerHandlers(subEl, sub, ctrl);
+                editorCanvas.appendChild(subEl);
+
+                if (hasGsap && (animateSubExpandFor === ctrl.id || animateSubId === sub.id)) {
+                  const fromDx = (ctrl.x - rect.x) * scale * 0.45;
+                  const fromDy = (ctrl.y - rect.y) * scale * 0.45;
+                  gsap.fromTo(
+                    subEl,
+                    { x: fromDx, y: fromDy, scale: 0.84, opacity: 0 },
+                    {
+                      x: 0,
+                      y: 0,
+                      scale: 1,
+                      opacity: (sub.opacity ?? 100) / 100,
+                      duration: 0.24,
+                      delay: animateSubId === sub.id ? 0 : idx * 0.035,
+                      ease: "power2.out",
+                      clearProps: "transform",
+                    }
+                  );
+                }
+              });
+            }
+          }
+        });
+
+        updateSelectionOverlays();
+      }
+
+      function updateSelectionOverlays() {
+        const target = getSelectedTarget();
+        if (!target) {
+          floatingBar.classList.remove("is-visible");
+          resizeHandle.classList.remove("is-visible");
+          prevSelectedId = null;
+          return;
+        }
+
+        const { w: vW, h: vH, scale } = getVirtualCanvasBounds();
+        const canvasW = vW * scale;
+        const canvasH = vH * scale;
+
+        let targetX, targetY, targetW, targetH;
+        if (target.isSub) {
+          const idx = target.parentDrawer.subButtons.findIndex((s) => s.id === target.control.id);
+          const rect = getSubButtonRect(target.parentDrawer, Math.max(0, idx));
+          targetX = rect.x * scale;
+          targetY = rect.y * scale;
+          targetW = rect.width * scale;
+          targetH = rect.height * scale;
+        } else {
+          targetX = target.control.x * scale;
+          targetY = target.control.y * scale;
+          targetW = target.control.width * scale;
+          targetH = target.control.height * scale;
+        }
+
+        const isDrawer = !target.isSub && target.control.type === "ControlDrawer";
+        btnAddSub.style.display = isDrawer ? "flex" : "none";
+        floatingBar.classList.add("is-visible");
+
+        const barRect = floatingBar.getBoundingClientRect();
+        const barW = barRect.width || 180;
+        const barH = barRect.height || 30;
+        const edgePad = Math.max(3, canvasW * 0.004);
+        const gap = canvasH * 0.015;
+
+        let barLeft = targetX + targetW / 2 - barW / 2;
+        barLeft = clamp(barLeft, edgePad, Math.max(edgePad, canvasW - barW - edgePad));
+
+        let barTop = targetY - gap - barH;
+        if (barTop < edgePad) {
+          barTop = Math.min(canvasH - barH - edgePad, targetY + targetH + gap);
+        }
+
+        floatingBar.style.left = `${barLeft}px`;
+        floatingBar.style.top = `${barTop}px`;
+
+        if (target.isSub) {
+          resizeHandle.classList.remove("is-visible");
+        } else {
+          resizeHandle.classList.add("is-visible");
+          resizeHandle.style.left = `${targetX + targetW}px`;
+          resizeHandle.style.top = `${targetY + targetH}px`;
+        }
+
+        if (hasGsap && prevSelectedId !== target.control.id) {
+          prevSelectedId = target.control.id;
+          gsap.fromTo(
+            floatingBar,
+            { y: 6, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.2, ease: "power2.out", clearProps: "transform" }
+          );
+          if (!target.isSub) {
+            gsap.fromTo(
+              resizeHandle,
+              { scale: 0 },
+              { scale: 1, duration: 0.24, ease: "back.out(1.9)", clearProps: "transform" }
+            );
+          }
+        }
+      }
+
+      /* ---------- Dragging & Tapping Controls ---------- */
+      function attachControlPointerHandlers(el, ctrl) {
+        let startClientX = 0;
+        let startClientY = 0;
+        let origX = 0;
+        let origY = 0;
+        let moved = false;
+        let activePointerId = null;
+
+        el.addEventListener("pointerdown", (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.stopPropagation();
+          activePointerId = e.pointerId;
+          el.setPointerCapture(e.pointerId);
+          startClientX = e.clientX;
+          startClientY = e.clientY;
+          origX = ctrl.x;
+          origY = ctrl.y;
+          moved = false;
+
+          if (state.menuOpen) {
+            closeContextMenu();
+          }
+        });
+
+        el.addEventListener("pointermove", (e) => {
+          if (activePointerId !== e.pointerId) return;
+          const dx = e.clientX - startClientX;
+          const dy = e.clientY - startClientY;
+          if (!moved && Math.hypot(dx, dy) > 4) {
+            moved = true;
+            if (state.selectedId !== ctrl.id || state.selectedParentDrawerId) {
+              selectControl(ctrl.id, null);
+            }
+          }
+          if (moved) {
+            const bounds = getVirtualCanvasBounds();
+            ctrl.x = clamp(origX + dx / bounds.scale, 0, Math.max(0, bounds.w - ctrl.width));
+            ctrl.y = clamp(origY + dy / bounds.scale, 0, Math.max(0, bounds.h - ctrl.height));
+            el.style.left = `${ctrl.x * bounds.scale}px`;
+            el.style.top = `${ctrl.y * bounds.scale}px`;
+
+            if (ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
+              ctrl.subButtons.forEach((sub, idx) => {
+                const subEl = editorCanvas.querySelector(`.control-item[data-id="${sub.id}"]`);
+                if (subEl) {
+                  const rect = getSubButtonRect(ctrl, idx);
+                  subEl.style.left = `${rect.x * bounds.scale}px`;
+                  subEl.style.top = `${rect.y * bounds.scale}px`;
+                }
+              });
+            }
+            updateSelectionOverlays();
+            updatePanelSidePosition(true);
+          }
+        });
+
+        function finishPointer(e) {
+          if (activePointerId !== e.pointerId) return;
+          activePointerId = null;
+          if (!moved) {
+            selectControl(ctrl.id, null);
+          }
+        }
+
+        el.addEventListener("pointerup", finishPointer);
+        el.addEventListener("pointercancel", finishPointer);
+      }
+
+      function attachSubButtonPointerHandlers(el, sub, parentDrawer) {
+        let startX = 0;
+        let startY = 0;
+        let origDrawerX = 0;
+        let origDrawerY = 0;
+        let moved = false;
+        let activePointerId = null;
+
+        el.addEventListener("pointerdown", (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.stopPropagation();
+          activePointerId = e.pointerId;
+          el.setPointerCapture(e.pointerId);
+          startX = e.clientX;
+          startY = e.clientY;
+          origDrawerX = parentDrawer.x;
+          origDrawerY = parentDrawer.y;
+          moved = false;
+        });
+
+        el.addEventListener("pointermove", (e) => {
+          if (activePointerId !== e.pointerId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!moved && Math.hypot(dx, dy) > 4) {
+            moved = true;
+          }
+          if (moved) {
+            const bounds = getVirtualCanvasBounds();
+            parentDrawer.x = clamp(origDrawerX + dx / bounds.scale, 0, Math.max(0, bounds.w - parentDrawer.width));
+            parentDrawer.y = clamp(origDrawerY + dy / bounds.scale, 0, Math.max(0, bounds.h - parentDrawer.height));
+            const parentEl = editorCanvas.querySelector(`.control-item[data-id="${parentDrawer.id}"]`);
+            if (parentEl) {
+              parentEl.style.left = `${parentDrawer.x * bounds.scale}px`;
+              parentEl.style.top = `${parentDrawer.y * bounds.scale}px`;
+            }
+            parentDrawer.subButtons.forEach((s, idx) => {
+              const sEl = editorCanvas.querySelector(`.control-item[data-id="${s.id}"]`);
+              if (sEl) {
+                const rect = getSubButtonRect(parentDrawer, idx);
+                sEl.style.left = `${rect.x * bounds.scale}px`;
+                sEl.style.top = `${rect.y * bounds.scale}px`;
+              }
+            });
+            updateSelectionOverlays();
+            updatePanelSidePosition(true);
+          }
+        });
+
+        function finish(e) {
+          if (activePointerId !== e.pointerId) return;
+          activePointerId = null;
+          if (!moved) {
+            selectControl(sub.id, parentDrawer.id);
+          }
+        }
+
+        el.addEventListener("pointerup", finish);
+        el.addEventListener("pointercancel", finish);
+      }
+
+      /* ---------- Resize Handle Drag ---------- */
+      (function initResizeHandle() {
+        let startX = 0;
+        let startY = 0;
+        let origW = 128;
+        let origH = 128;
+        let activePointerId = null;
+
+        resizeHandle.addEventListener("pointerdown", (e) => {
+          const target = getSelectedTarget();
+          if (!target || target.isSub) return;
+          e.stopPropagation();
+          activePointerId = e.pointerId;
+          resizeHandle.setPointerCapture(e.pointerId);
+          startX = e.clientX;
+          startY = e.clientY;
+          origW = target.control.width;
+          origH = target.control.height;
+        });
+
+        resizeHandle.addEventListener("pointermove", (e) => {
+          if (activePointerId !== e.pointerId) return;
+          const target = getSelectedTarget();
+          if (!target || target.isSub) return;
+          const ctrl = target.control;
+          const bounds = getVirtualCanvasBounds();
+          const dx = (e.clientX - startX) / bounds.scale;
+          const dy = (e.clientY - startY) / bounds.scale;
+
+          ctrl.width = Math.round(clamp(origW + dx, 48, Math.min(512, bounds.w - ctrl.x)));
+          ctrl.height = Math.round(clamp(origH + dy, 48, Math.min(512, bounds.h - ctrl.y)));
+
+          const el = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"]`);
+          if (el) {
+            el.style.width = `${ctrl.width * bounds.scale}px`;
+            el.style.height = `${ctrl.height * bounds.scale}px`;
+          }
+
+          if (ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
+            ctrl.subButtons.forEach((sub, idx) => {
+              const sEl = editorCanvas.querySelector(`.control-item[data-id="${sub.id}"]`);
+              if (sEl) {
+                const rect = getSubButtonRect(ctrl, idx);
+                sEl.style.left = `${rect.x * bounds.scale}px`;
+                sEl.style.top = `${rect.y * bounds.scale}px`;
+                sEl.style.width = `${rect.width * bounds.scale}px`;
+                sEl.style.height = `${rect.height * bounds.scale}px`;
+              }
+            });
+          }
+
+          const widthInput = propertyPanel.querySelector('[data-size-axis="width"]');
+          const heightInput = propertyPanel.querySelector('[data-size-axis="height"]');
+          if (widthInput) widthInput.value = String(ctrl.width);
+          if (heightInput) heightInput.value = String(ctrl.height);
+
+          updateSelectionOverlays();
+          updatePanelSidePosition(true);
+        });
+
+        function finish(e) {
+          if (activePointerId !== e.pointerId) return;
+          activePointerId = null;
+        }
+
+        resizeHandle.addEventListener("pointerup", finish);
+        resizeHandle.addEventListener("pointercancel", finish);
+      })();
+
+      /* ---------- Selection & Property Panel Rendering ---------- */
+      function selectControl(id, parentDrawerId = null, renderOpts = {}) {
+        const prevDrawerId = state.selectedParentDrawerId || (state.selectedId && !parentDrawerId ? state.selectedId : null);
+        state.selectedId = id;
+        state.selectedParentDrawerId = parentDrawerId;
+        closeContextMenu();
+
+        const target = getSelectedTarget();
+        const isFreshDrawerOpen =
+          target &&
+          !target.isSub &&
+          target.control.type === "ControlDrawer" &&
+          target.control.subButtons?.length > 0 &&
+          prevDrawerId !== target.control.id;
+
+        renderCanvas({
+          ...renderOpts,
+          animateSubExpandFor: renderOpts.animateSubExpandFor || (isFreshDrawerOpen ? target.control.id : null),
+        });
+        renderPropertyPanel();
+      }
+
+      function clearSelection() {
+        state.selectedId = null;
+        state.selectedParentDrawerId = null;
+        const wasOpen = propertyPanel.classList.contains("is-open");
+        const side = state.panelSide || "right";
+        state.panelSide = null;
+
+        if (wasOpen && hasGsap) {
+          const baseX = getPanelXForSide(side);
+          const off = side === "left" ? -32 : 32;
+          gsap.to(propertyPanel, {
+            x: baseX + off,
+            opacity: 0,
+            duration: 0.18,
+            ease: "power2.in",
+            onComplete: () => {
+              if (!state.selectedId) {
+                propertyPanel.classList.remove("is-open");
+                propertyPanel.innerHTML = "";
+              }
+            },
+          });
+        } else {
+          propertyPanel.classList.remove("is-open");
+          propertyPanel.innerHTML = "";
+        }
+        renderCanvas();
+      }
+
+      function createFieldWrapper(labelText) {
+        const wrap = document.createElement("div");
+        wrap.className = "panel-field";
+        const label = document.createElement("span");
+        label.className = "panel-label";
+        label.textContent = labelText;
+        wrap.appendChild(label);
+        return wrap;
+      }
+
+      function addNameField(ctrl) {
+        const wrap = createFieldWrapper("名前");
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "panel-underlined-input";
+        input.value = ctrl.name || "";
+        input.addEventListener("input", () => {
+          ctrl.name = input.value;
+          const el = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"] .control-box-label`);
+          if (el) el.textContent = ctrl.name;
+        });
+        wrap.appendChild(input);
+        propertyPanel.appendChild(wrap);
+      }
+
+      function addSizeField(ctrl) {
+        const wrap = createFieldWrapper("サイズ");
+        const row = document.createElement("div");
+        row.className = "dual-size-row";
+
+        const wInput = document.createElement("input");
+        wInput.type = "number";
+        wInput.min = "24";
+        wInput.max = "800";
+        wInput.className = "panel-underlined-input";
+        wInput.dataset.sizeAxis = "width";
+        wInput.value = String(ctrl.width);
+
+        const xSpan = document.createElement("span");
+        xSpan.className = "dual-size-x";
+        xSpan.textContent = "x";
+
+        const hInput = document.createElement("input");
+        hInput.type = "number";
+        hInput.min = "24";
+        hInput.max = "800";
+        hInput.className = "panel-underlined-input";
+        hInput.dataset.sizeAxis = "height";
+        hInput.value = String(ctrl.height);
+
+        function onSizeChange() {
+          const nw = clamp(parseInt(wInput.value, 10) || 48, 24, 800);
+          const nh = clamp(parseInt(hInput.value, 10) || 48, 24, 800);
+          ctrl.width = nw;
+          ctrl.height = nh;
+          const { scale } = getVirtualCanvasBounds();
+          const el = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"]`);
+          if (el) {
+            el.style.width = `${nw * scale}px`;
+            el.style.height = `${nh * scale}px`;
+          }
+          if (ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
+            ctrl.subButtons.forEach((sub, idx) => {
+              const sEl = editorCanvas.querySelector(`.control-item[data-id="${sub.id}"]`);
+              if (sEl) {
+                const rect = getSubButtonRect(ctrl, idx);
+                sEl.style.left = `${rect.x * scale}px`;
+                sEl.style.top = `${rect.y * scale}px`;
+                sEl.style.width = `${rect.width * scale}px`;
+                sEl.style.height = `${rect.height * scale}px`;
+              }
+            });
+          }
+          updateSelectionOverlays();
+          updatePanelSidePosition(true);
+        }
+
+        wInput.addEventListener("input", onSizeChange);
+        hInput.addEventListener("input", onSizeChange);
+
+        row.appendChild(wInput);
+        row.appendChild(xSpan);
+        row.appendChild(hInput);
+        wrap.appendChild(row);
+        propertyPanel.appendChild(wrap);
+      }
+
+      function addKeybindsField(ctrl) {
+        const wrap = createFieldWrapper("割り当て");
+        const grid = document.createElement("div");
+        grid.className = "keybind-grid";
+
+        for (let r = 0; r < 2; r++) {
+          const row = document.createElement("div");
+          row.className = "keybind-row";
+          const idx1 = r * 2;
+          const idx2 = r * 2 + 1;
+
+          const btn1 = document.createElement("button");
+          btn1.type = "button";
+          btn1.className = "keybind-slot";
+          btn1.textContent = ctrl.keybinds[idx1] || "UNKNOWN";
+          btn1.addEventListener("click", () => openKeybindModal(ctrl, idx1, btn1));
+
+          const plus = document.createElement("span");
+          plus.className = "keybind-plus";
+          plus.textContent = "+";
+
+          const btn2 = document.createElement("button");
+          btn2.type = "button";
+          btn2.className = "keybind-slot";
+          btn2.textContent = ctrl.keybinds[idx2] || "UNKNOWN";
+          btn2.addEventListener("click", () => openKeybindModal(ctrl, idx2, btn2));
+
+          row.appendChild(btn1);
+          row.appendChild(plus);
+          row.appendChild(btn2);
+          grid.appendChild(row);
+        }
+
+        wrap.appendChild(grid);
+        propertyPanel.appendChild(wrap);
+      }
+
+      function addOrientationField(ctrl) {
+        const wrap = createFieldWrapper("向き");
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "orientation-trigger";
+        trigger.textContent = ctrl.orientation || "LEFT";
+        trigger.addEventListener("click", () => openOrientationModal(ctrl, trigger));
+        wrap.appendChild(trigger);
+        propertyPanel.appendChild(wrap);
+      }
+
+      function addToggleField(ctrl, propKey, labelText) {
+        const row = document.createElement("div");
+        row.className = "toggle-row";
+        row.setAttribute("role", "switch");
+        row.setAttribute("aria-checked", String(Boolean(ctrl[propKey])));
+
+        const label = document.createElement("span");
+        label.className = "toggle-row-label";
+        label.textContent = labelText;
+
+        const sw = document.createElement("div");
+        sw.className = "pixel-switch" + (ctrl[propKey] ? " is-on" : "");
+        const thumb = document.createElement("div");
+        thumb.className = "pixel-switch-thumb";
+        sw.appendChild(thumb);
+
+        row.addEventListener("click", () => {
+          ctrl[propKey] = !ctrl[propKey];
+          sw.classList.toggle("is-on", Boolean(ctrl[propKey]));
+          row.setAttribute("aria-checked", String(Boolean(ctrl[propKey])));
+        });
+
+        row.appendChild(label);
+        row.appendChild(sw);
+        propertyPanel.appendChild(row);
+      }
+
+      function addSubmenuField(labelText, onClick) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "submenu-row";
+
+        const label = document.createElement("span");
+        label.className = "submenu-row-label";
+        label.textContent = labelText;
+
+        btn.appendChild(label);
+        btn.insertAdjacentHTML("beforeend", pixelChevronSVG());
+        btn.addEventListener("click", onClick);
+        propertyPanel.appendChild(btn);
+      }
+
+      function addSliderField(ctrl, propKey, labelText, onUpdate) {
+        const field = document.createElement("div");
+        field.className = "slider-field";
+
+        const header = document.createElement("div");
+        header.className = "slider-header";
+
+        const label = document.createElement("span");
+        label.className = "slider-label";
+        label.textContent = labelText;
+
+        const valLabel = document.createElement("span");
+        valLabel.className = "slider-value";
+        const val = Number(ctrl[propKey] ?? 0);
+        valLabel.textContent = `${val}%`;
+
+        header.appendChild(label);
+        header.appendChild(valLabel);
+
+        const wrap = document.createElement("div");
+        wrap.className = "slider-wrap";
+
+        const trackBg = document.createElement("div");
+        trackBg.className = "slider-track-bg";
+
+        const trackFill = document.createElement("div");
+        trackFill.className = "slider-track-fill";
+        trackFill.style.width = `${val}%`;
+
+        const input = document.createElement("input");
+        input.type = "range";
+        input.min = "0";
+        input.max = "100";
+        input.step = "1";
+        input.value = String(val);
+        input.className = "pixel-range";
+
+        input.addEventListener("input", () => {
+          const next = Number(input.value);
+          ctrl[propKey] = next;
+          valLabel.textContent = `${next}%`;
+          trackFill.style.width = `${next}%`;
+          if (onUpdate) onUpdate(next);
+        });
+
+        wrap.appendChild(trackBg);
+        wrap.appendChild(trackFill);
+        wrap.appendChild(input);
+
+        field.appendChild(header);
+        field.appendChild(wrap);
+        propertyPanel.appendChild(field);
+      }
+
+      function addVisibilityScopeField(ctrl) {
+        const wrap = createFieldWrapper("公開範囲");
+        const group = document.createElement("div");
+        group.className = "checkbox-group";
+
+        const options = [
+          { key: "inGame", label: "In-game" },
+          { key: "inMenus", label: "In menus" },
+        ];
+
+        options.forEach((opt) => {
+          const row = document.createElement("div");
+          row.className = "checkbox-row";
+          row.setAttribute("role", "checkbox");
+          row.setAttribute("aria-checked", String(Boolean(ctrl[opt.key])));
+
+          const box = document.createElement("div");
+          box.className = "pixel-checkbox" + (ctrl[opt.key] ? " is-checked" : "");
+          box.innerHTML = checkIconSVG();
+
+          const lbl = document.createElement("span");
+          lbl.className = "checkbox-label";
+          lbl.textContent = opt.label;
+
+          row.addEventListener("click", () => {
+            ctrl[opt.key] = !ctrl[opt.key];
+            box.classList.toggle("is-checked", Boolean(ctrl[opt.key]));
+            row.setAttribute("aria-checked", String(Boolean(ctrl[opt.key])));
+          });
+
+          row.appendChild(box);
+          row.appendChild(lbl);
+          group.appendChild(row);
+        });
+
+        wrap.appendChild(group);
+        propertyPanel.appendChild(wrap);
+      }
+
+      function syncControlVisual(ctrl) {
+        const { scale } = getVirtualCanvasBounds();
+        const el = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"]`);
+        if (!el) return;
+        if (ctrl.type === "ControlJoystick") {
+          el.style.opacity = String((ctrl.opacity ?? 100) / 100);
+          const outer = el.querySelector(".joystick-outer");
+          if (outer) {
+            outer.style.backgroundColor = hexToRgba(ctrl.bgColor, ctrl.bgAlpha);
+            const borderPx = ctrl.strokeWidth > 0 ? Math.max(1, ctrl.strokeWidth * 0.12 * scale) : 1;
+            outer.style.borderWidth = `${borderPx}px`;
+            outer.style.borderColor = hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha);
+          }
+        } else {
+          const w = ctrl.width ?? (getSelectedTarget()?.parentDrawer?.width || 128);
+          const h = ctrl.height ?? (getSelectedTarget()?.parentDrawer?.height || 128);
+          applyControlBoxStyles(el, ctrl, scale, w, h);
+        }
+      }
+
+      function renderPropertyPanel() {
+        const target = getSelectedTarget();
+        if (!target) {
+          propertyPanel.classList.remove("is-open");
+          propertyPanel.innerHTML = "";
+          state.panelSide = null;
+          return;
+        }
+
+        const wasOpen = propertyPanel.classList.contains("is-open");
+        const ctrl = target.control;
+        propertyPanel.innerHTML = "";
+        propertyPanel.classList.add("is-open");
+        propertyPanel.scrollTop = 0;
+
+        if (ctrl.type === "ControlButton" || ctrl.type === "SubButton") {
+          addNameField(ctrl);
+          if (ctrl.type === "ControlButton") {
+            addSizeField(ctrl);
+          }
+          addKeybindsField(ctrl);
+          addToggleField(ctrl, "toggleable", "切り替え可能");
+          addToggleField(ctrl, "mousePassthrough", "マウスパススルー");
+          addToggleField(ctrl, "swipeable", "スワイプする");
+          addSubmenuField("Background image", () => openBackgroundImageModal(ctrl));
+          addSubmenuField("背景色", () => openColorModal(ctrl, "bgColor", "bgAlpha", "背景色"));
+          addSubmenuField("線の色", () => openColorModal(ctrl, "strokeColor", "strokeAlpha", "線の色"));
+          addSliderField(ctrl, "strokeWidth", "線の幅", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "cornerRadius", "角の半径", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "opacity", "ボタンの不透明度", () => syncControlVisual(ctrl));
+          addVisibilityScopeField(ctrl);
+        } else if (ctrl.type === "ControlJoystick") {
+          addSizeField(ctrl);
+          addToggleField(ctrl, "forwardLock", "フォワードロック");
+          addToggleField(ctrl, "absoluteTracking", "Absolute finger tracking");
+          addSubmenuField("背景色", () => openColorModal(ctrl, "bgColor", "bgAlpha", "背景色"));
+          addSubmenuField("線の色", () => openColorModal(ctrl, "strokeColor", "strokeAlpha", "線の色"));
+          addSliderField(ctrl, "strokeWidth", "線の幅", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "opacity", "ボタンの不透明度", () => syncControlVisual(ctrl));
+          addVisibilityScopeField(ctrl);
+        } else if (ctrl.type === "ControlDrawer") {
+          addNameField(ctrl);
+          addSizeField(ctrl);
+          addOrientationField(ctrl);
+          addSubmenuField("Background image", () => openBackgroundImageModal(ctrl));
+          addSubmenuField("背景色", () => openColorModal(ctrl, "bgColor", "bgAlpha", "背景色"));
+          addSubmenuField("線の色", () => openColorModal(ctrl, "strokeColor", "strokeAlpha", "線の色"));
+          addSliderField(ctrl, "strokeWidth", "線の幅", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "cornerRadius", "角の半径", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "opacity", "ボタンの不透明度", () => syncControlVisual(ctrl));
+          addVisibilityScopeField(ctrl);
+        }
+
+        const desiredSide = computeDesiredPanelSide();
+        const targetX = getPanelXForSide(desiredSide);
+
+        if (!wasOpen) {
+          state.panelSide = desiredSide;
+          if (hasGsap) {
+            const offset = desiredSide === "left" ? -36 : 36;
+            gsap.killTweensOf(propertyPanel);
+            gsap.fromTo(
+              propertyPanel,
+              { x: targetX + offset, opacity: 0 },
+              { x: targetX, opacity: 1, duration: 0.24, ease: "power3.out" }
+            );
+          } else {
+            propertyPanel.style.transform = `translateX(${targetX}px)`;
+            propertyPanel.style.opacity = "1";
+          }
+        } else {
+          updatePanelSidePosition(true);
+        }
+      }
+
+      /* ---------- Modal System ---------- */
+      let modalKeyListener = null;
+      let modalOnCloseCleanup = null;
+
+      function openModal(title, renderBodyFn, buttons = [], options = {}) {
+        const { wide = false, onCloseCleanup = null } = options;
+        modalOnCloseCleanup = onCloseCleanup;
+        modalDialog.classList.toggle("is-wide", Boolean(wide));
+        modalTitle.textContent = title;
+        modalBody.innerHTML = "";
+        modalFooter.innerHTML = "";
+
+        renderBodyFn(modalBody);
+
+        buttons.forEach((b) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `modal-btn ${b.variant || ""}`.trim();
+          btn.textContent = b.label;
+          btn.addEventListener("click", () => b.onClick());
+          modalFooter.appendChild(btn);
+        });
+
+        modalBackdrop.classList.add("is-open");
+
+        if (hasGsap) {
+          gsap.killTweensOf(modalBackdrop);
+          gsap.killTweensOf(modalDialog);
+          gsap.fromTo(modalBackdrop, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power1.out" });
+          gsap.fromTo(
+            modalDialog,
+            { scale: 0.93, y: 12, opacity: 0 },
+            { scale: 1, y: 0, opacity: 1, duration: 0.22, ease: "power2.out", clearProps: "transform" }
+          );
+        }
+      }
+
+      function closeModal() {
+        if (modalKeyListener) {
+          window.removeEventListener("keydown", modalKeyListener);
+          modalKeyListener = null;
+        }
+        if (modalOnCloseCleanup) {
+          const fn = modalOnCloseCleanup;
+          modalOnCloseCleanup = null;
+          fn();
+        }
+        activeIroPicker = null;
+        modalBackdrop.classList.remove("is-open");
+      }
+
+      modalCloseBtn.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      /* ---------- Full-Size ANSI Keyboard + 5-Button Mouse Keybind Modal ---------- */
+      function mapKeyboardEventCode(e) {
+        const code = e.code || "";
+        const key = (e.key || "").toUpperCase();
+        const codeMap = {
+          Escape: "ESC",
+          Backquote: "`",
+          Minus: "-",
+          Equal: "=",
+          Backspace: "BACKSPACE",
+          Tab: "TAB",
+          BracketLeft: "[",
+          BracketRight: "]",
+          Backslash: "\\",
+          CapsLock: "CAPS",
+          Semicolon: ";",
+          Quote: "'",
+          Enter: "ENTER",
+          ShiftLeft: "LSHIFT",
+          ShiftRight: "RSHIFT",
+          Comma: ",",
+          Period: ".",
+          Slash: "/",
+          ControlLeft: "LCTRL",
+          ControlRight: "RCTRL",
+          MetaLeft: "WIN",
+          MetaRight: "MENU",
+          AltLeft: "LALT",
+          AltRight: "RALT",
+          Space: "SPACE",
+          ContextMenu: "MENU",
+          PrintScreen: "PRTSC",
+          ScrollLock: "SCRLK",
+          Pause: "PAUSE",
+          Insert: "INS",
+          Home: "HOME",
+          PageUp: "PGUP",
+          Delete: "DEL",
+          End: "END",
+          PageDown: "PGDN",
+          ArrowUp: "UP",
+          ArrowLeft: "LEFT",
+          ArrowDown: "DOWN",
+          ArrowRight: "RIGHT",
+          NumLock: "NUM",
+          NumpadDivide: "NP/",
+          NumpadMultiply: "NP*",
+          NumpadSubtract: "NP-",
+          NumpadAdd: "NP+",
+          NumpadEnter: "NP_ENTER",
+          NumpadDecimal: "NP.",
+        };
+        if (codeMap[code]) return codeMap[code];
+        if (code.startsWith("Key")) return code.slice(3);
+        if (code.startsWith("Digit")) return code.slice(5);
+        if (code.startsWith("Numpad") && /^Numpad\d$/.test(code)) return "NP" + code.slice(6);
+        if (/^F\d{1,2}$/.test(code)) return code;
+        return key || code || "UNKNOWN";
+      }
+
+      function openKeybindModal(ctrl, slotIndex, slotBtn) {
+        const currentVal = ctrl.keybinds[slotIndex] || "UNKNOWN";
+
+        function applyKeySelection(keyCode, sourceEl) {
+          ctrl.keybinds[slotIndex] = keyCode;
+          slotBtn.textContent = keyCode;
+          if (sourceEl && hasGsap) {
+            sourceEl.classList.add("is-selected-key");
+            gsap.fromTo(sourceEl, { scale: 0.9 }, { scale: 1, duration: 0.14, ease: "back.out(2)" });
+            setTimeout(() => closeModal(), 120);
+          } else {
+            closeModal();
+          }
+        }
+
+        function makeKeyBtn(label, val, widthU = 1, extraClass = "") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kb-key" + (extraClass ? " " + extraClass : "") + (currentVal === val ? " is-selected-key" : "");
+          btn.style.width = `calc(var(--ku) * ${widthU} + var(--ku) * 0.12 * ${Math.max(0, Math.floor(widthU) - 1)})`;
+          btn.textContent = label;
+          btn.dataset.keyval = val;
+          btn.addEventListener("click", () => applyKeySelection(val, btn));
+          return btn;
+        }
+
+        openModal(
+          `キー割り当て — スロット ${slotIndex + 1} (現在: ${currentVal})`,
+          (body) => {
+            const hintBar = document.createElement("div");
+            hintBar.className = "kb-hint-bar";
+            hintBar.innerHTML = `
+              <span>フルサイズキーボードのキー、または右側のマウス（サイドボタン2つ含む）を押して設定できます</span>
+              <span>物理キーボード入力にも対応</span>
+            `;
+            body.appendChild(hintBar);
+
+            const stage = document.createElement("div");
+            stage.className = "kb-mouse-stage";
+
+            const kb = document.createElement("div");
+            kb.className = "full-keyboard";
+
+            /* --- 1. Main 60%+F-Row Section (15u wide) --- */
+            const mainSec = document.createElement("div");
+            mainSec.className = "kb-section";
+
+            // F-Row
+            const fRow = document.createElement("div");
+            fRow.className = "kb-row kb-frow";
+            fRow.appendChild(makeKeyBtn("ESC", "ESC", 1, "small-lbl"));
+            const fGap1 = document.createElement("div");
+            fGap1.className = "kb-spacer";
+            fGap1.style.width = "calc(var(--ku) * 0.88)";
+            fRow.appendChild(fGap1);
+            ["F1", "F2", "F3", "F4"].forEach((k) => fRow.appendChild(makeKeyBtn(k, k, 1)));
+            const fGap2 = document.createElement("div");
+            fGap2.className = "kb-spacer";
+            fGap2.style.width = "calc(var(--ku) * 0.44)";
+            fRow.appendChild(fGap2);
+            ["F5", "F6", "F7", "F8"].forEach((k) => fRow.appendChild(makeKeyBtn(k, k, 1)));
+            const fGap3 = document.createElement("div");
+            fGap3.className = "kb-spacer";
+            fGap3.style.width = "calc(var(--ku) * 0.44)";
+            fRow.appendChild(fGap3);
+            ["F9", "F10", "F11", "F12"].forEach((k) => fRow.appendChild(makeKeyBtn(k, k, 1)));
+            mainSec.appendChild(fRow);
+
+            // Number Row
+            const row1 = document.createElement("div");
+            row1.className = "kb-row";
+            ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="].forEach((k) =>
+              row1.appendChild(makeKeyBtn(k, k, 1))
+            );
+            row1.appendChild(makeKeyBtn("BKSP", "BACKSPACE", 2.0, "small-lbl"));
+            mainSec.appendChild(row1);
+
+            // QWERTY Row
+            const row2 = document.createElement("div");
+            row2.className = "kb-row";
+            row2.appendChild(makeKeyBtn("TAB", "TAB", 1.5, "small-lbl"));
+            ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]"].forEach((k) =>
+              row2.appendChild(makeKeyBtn(k, k, 1))
+            );
+            row2.appendChild(makeKeyBtn("\\", "\\", 1.5));
+            mainSec.appendChild(row2);
+
+            // ASDF Row
+            const row3 = document.createElement("div");
+            row3.className = "kb-row";
+            row3.appendChild(makeKeyBtn("CAPS", "CAPS", 1.75, "small-lbl"));
+            ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'"].forEach((k) =>
+              row3.appendChild(makeKeyBtn(k, k, 1))
+            );
+            row3.appendChild(makeKeyBtn("ENTER", "ENTER", 2.25, "small-lbl"));
+            mainSec.appendChild(row3);
+
+            // ZXCV Row
+            const row4 = document.createElement("div");
+            row4.className = "kb-row";
+            row4.appendChild(makeKeyBtn("LSHIFT", "LSHIFT", 2.25, "small-lbl"));
+            ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"].forEach((k) =>
+              row4.appendChild(makeKeyBtn(k, k, 1))
+            );
+            row4.appendChild(makeKeyBtn("RSHIFT", "RSHIFT", 2.75, "small-lbl"));
+            mainSec.appendChild(row4);
+
+            // Bottom Row (total 15u)
+            const row5 = document.createElement("div");
+            row5.className = "kb-row";
+            row5.appendChild(makeKeyBtn("LCTRL", "LCTRL", 1.25, "small-lbl"));
+            row5.appendChild(makeKeyBtn("WIN", "WIN", 1.25, "small-lbl"));
+            row5.appendChild(makeKeyBtn("LALT", "LALT", 1.25, "small-lbl"));
+            row5.appendChild(makeKeyBtn("SPACE", "SPACE", 6.25, "small-lbl"));
+            row5.appendChild(makeKeyBtn("RALT", "RALT", 1.25, "small-lbl"));
+            row5.appendChild(makeKeyBtn("FN", "FN", 1.25, "small-lbl"));
+            row5.appendChild(makeKeyBtn("MENU", "MENU", 1.25, "small-lbl"));
+            row5.appendChild(makeKeyBtn("RCTRL", "RCTRL", 1.25, "small-lbl"));
+            mainSec.appendChild(row5);
+
+            kb.appendChild(mainSec);
+
+            /* --- 2. Navigation + Arrow Cluster (3u wide) --- */
+            const navSec = document.createElement("div");
+            navSec.className = "kb-section";
+
+            const navF = document.createElement("div");
+            navF.className = "kb-row kb-frow";
+            navF.appendChild(makeKeyBtn("PRTSC", "PRTSC", 1, "small-lbl"));
+            navF.appendChild(makeKeyBtn("SCRLK", "SCRLK", 1, "small-lbl"));
+            navF.appendChild(makeKeyBtn("PAUSE", "PAUSE", 1, "small-lbl"));
+            navSec.appendChild(navF);
+
+            const navR1 = document.createElement("div");
+            navR1.className = "kb-row";
+            navR1.appendChild(makeKeyBtn("INS", "INS", 1, "small-lbl"));
+            navR1.appendChild(makeKeyBtn("HOME", "HOME", 1, "small-lbl"));
+            navR1.appendChild(makeKeyBtn("PGUP", "PGUP", 1, "small-lbl"));
+            navSec.appendChild(navR1);
+
+            const navR2 = document.createElement("div");
+            navR2.className = "kb-row";
+            navR2.appendChild(makeKeyBtn("DEL", "DEL", 1, "small-lbl"));
+            navR2.appendChild(makeKeyBtn("END", "END", 1, "small-lbl"));
+            navR2.appendChild(makeKeyBtn("PGDN", "PGDN", 1, "small-lbl"));
+            navSec.appendChild(navR2);
+
+            const navBlank = document.createElement("div");
+            navBlank.className = "kb-row";
+            navSec.appendChild(navBlank);
+
+            const navUp = document.createElement("div");
+            navUp.className = "kb-row";
+            const upGap = document.createElement("div");
+            upGap.className = "kb-spacer";
+            upGap.style.width = "var(--ku)";
+            navUp.appendChild(upGap);
+            navUp.appendChild(makeKeyBtn("↑", "UP", 1));
+            navSec.appendChild(navUp);
+
+            const navArrows = document.createElement("div");
+            navArrows.className = "kb-row";
+            navArrows.appendChild(makeKeyBtn("←", "LEFT", 1));
+            navArrows.appendChild(makeKeyBtn("↓", "DOWN", 1));
+            navArrows.appendChild(makeKeyBtn("→", "RIGHT", 1));
+            navSec.appendChild(navArrows);
+
+            kb.appendChild(navSec);
+
+            /* --- 3. Numpad Section (4u wide) --- */
+            const numSec = document.createElement("div");
+            numSec.className = "kb-section";
+
+            const leds = document.createElement("div");
+            leds.className = "kb-numpad-top-leds";
+            leds.innerHTML = `
+              <span><i class="kb-led-dot"></i>NUM</span>
+              <span><i class="kb-led-dot"></i>CAPS</span>
+              <span><i class="kb-led-dot"></i>SCRL</span>
+            `;
+            numSec.appendChild(leds);
+
+            const numGrid = document.createElement("div");
+            numGrid.className = "kb-numpad-grid";
+
+            const numItems = [
+              { label: "NUM", val: "NUM", cls: "small-lbl", area: "1 / 1 / 2 / 2" },
+              { label: "/", val: "NP/", cls: "", area: "1 / 2 / 2 / 3" },
+              { label: "*", val: "NP*", cls: "", area: "1 / 3 / 2 / 4" },
+              { label: "-", val: "NP-", cls: "", area: "1 / 4 / 2 / 5" },
+              { label: "7", val: "NP7", cls: "", area: "2 / 1 / 3 / 2" },
+              { label: "8", val: "NP8", cls: "", area: "2 / 2 / 3 / 3" },
+              { label: "9", val: "NP9", cls: "", area: "2 / 3 / 3 / 4" },
+              { label: "+", val: "NP+", cls: "", area: "2 / 4 / 4 / 5" },
+              { label: "4", val: "NP4", cls: "", area: "3 / 1 / 4 / 2" },
+              { label: "5", val: "NP5", cls: "", area: "3 / 2 / 4 / 3" },
+              { label: "6", val: "NP6", cls: "", area: "3 / 3 / 4 / 4" },
+              { label: "1", val: "NP1", cls: "", area: "4 / 1 / 5 / 2" },
+              { label: "2", val: "NP2", cls: "", area: "4 / 2 / 5 / 3" },
+              { label: "3", val: "NP3", cls: "", area: "4 / 3 / 5 / 4" },
+              { label: "ENT", val: "NP_ENTER", cls: "small-lbl", area: "4 / 4 / 6 / 5" },
+              { label: "0", val: "NP0", cls: "", area: "5 / 1 / 6 / 3" },
+              { label: ".", val: "NP.", cls: "", area: "5 / 3 / 6 / 4" },
+            ];
+
+            numItems.forEach((item) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "kb-key" + (item.cls ? " " + item.cls : "") + (currentVal === item.val ? " is-selected-key" : "");
+              btn.style.gridArea = item.area;
+              btn.textContent = item.label;
+              btn.dataset.keyval = item.val;
+              btn.addEventListener("click", () => applyKeySelection(item.val, btn));
+              numGrid.appendChild(btn);
+            });
+
+            numSec.appendChild(numGrid);
+            kb.appendChild(numSec);
+            stage.appendChild(kb);
+
+            /* --- 4. Interactive 5-Button Mouse (LMB, MMB, RMB + 2 Side Buttons) --- */
+            const mousePanel = document.createElement("div");
+            mousePanel.className = "mouse-panel";
+
+            const mTitle = document.createElement("div");
+            mTitle.className = "mouse-title";
+            mTitle.textContent = "MOUSE (5-BTN)";
+            mousePanel.appendChild(mTitle);
+
+            const shellWrap = document.createElement("div");
+            shellWrap.className = "mouse-shell-wrap";
+
+            // Side Buttons (2 protruding left-side buttons)
+            const sideGroup = document.createElement("div");
+            sideGroup.className = "mouse-side-buttons";
+
+            const side2 = document.createElement("button");
+            side2.type = "button";
+            side2.className = "mouse-side-btn" + (currentVal === "MOUSE_5" ? " is-selected-key" : "");
+            side2.textContent = "MB5";
+            side2.title = "Side Button 2 (Forward / Mouse 5)";
+            side2.addEventListener("click", () => applyKeySelection("MOUSE_5", side2));
+
+            const side1 = document.createElement("button");
+            side1.type = "button";
+            side1.className = "mouse-side-btn" + (currentVal === "MOUSE_4" ? " is-selected-key" : "");
+            side1.textContent = "MB4";
+            side1.title = "Side Button 1 (Back / Mouse 4)";
+            side1.addEventListener("click", () => applyKeySelection("MOUSE_4", side1));
+
+            sideGroup.appendChild(side2);
+            sideGroup.appendChild(side1);
+            shellWrap.appendChild(sideGroup);
+
+            // Mouse Body
+            const mBody = document.createElement("div");
+            mBody.className = "mouse-body";
+
+            const topBtns = document.createElement("div");
+            topBtns.className = "mouse-top-buttons";
+
+            const lmb = document.createElement("button");
+            lmb.type = "button";
+            lmb.className = "mouse-btn-top" + (currentVal === "MOUSE_LEFT" ? " is-selected-key" : "");
+            lmb.textContent = "LMB";
+            lmb.addEventListener("click", () => applyKeySelection("MOUSE_LEFT", lmb));
+
+            const rmb = document.createElement("button");
+            rmb.type = "button";
+            rmb.className = "mouse-btn-top" + (currentVal === "MOUSE_RIGHT" ? " is-selected-key" : "");
+            rmb.textContent = "RMB";
+            rmb.addEventListener("click", () => applyKeySelection("MOUSE_RIGHT", rmb));
+
+            const mmb = document.createElement("button");
+            mmb.type = "button";
+            mmb.className = "mouse-wheel-btn" + (currentVal === "MOUSE_MIDDLE" ? " is-selected-key" : "");
+            mmb.textContent = "MMB";
+            mmb.addEventListener("click", () => applyKeySelection("MOUSE_MIDDLE", mmb));
+
+            topBtns.appendChild(lmb);
+            topBtns.appendChild(rmb);
+            topBtns.appendChild(mmb);
+            mBody.appendChild(topBtns);
+
+            const palm = document.createElement("div");
+            palm.className = "mouse-palm";
+            const wheelRow = document.createElement("div");
+            wheelRow.className = "mouse-wheel-subrow";
+
+            const wUp = document.createElement("button");
+            wUp.type = "button";
+            wUp.className = "mouse-scroll-pill" + (currentVal === "WHEEL_UP" ? " is-selected-key" : "");
+            wUp.textContent = "WHL↑";
+            wUp.addEventListener("click", () => applyKeySelection("WHEEL_UP", wUp));
+
+            const wDown = document.createElement("button");
+            wDown.type = "button";
+            wDown.className = "mouse-scroll-pill" + (currentVal === "WHEEL_DOWN" ? " is-selected-key" : "");
+            wDown.textContent = "WHL↓";
+            wDown.addEventListener("click", () => applyKeySelection("WHEEL_DOWN", wDown));
+
+            wheelRow.appendChild(wUp);
+            wheelRow.appendChild(wDown);
+            palm.appendChild(wheelRow);
+
+            const sideHint = document.createElement("div");
+            sideHint.textContent = "SIDE: MB4 / MB5";
+            palm.appendChild(sideHint);
+
+            mBody.appendChild(palm);
+            shellWrap.appendChild(mBody);
+            mousePanel.appendChild(shellWrap);
+            stage.appendChild(mousePanel);
+
+            body.appendChild(stage);
+
+            modalKeyListener = (e) => {
+              e.preventDefault();
+              const mapped = mapKeyboardEventCode(e);
+              const matchedBtn = stage.querySelector(`[data-keyval="${CSS.escape(mapped)}"]`);
+              applyKeySelection(mapped, matchedBtn);
+            };
+            window.addEventListener("keydown", modalKeyListener);
+          },
+          [
+            {
+              label: "クリア (UNKNOWN)",
+              variant: "danger",
+              onClick: () => {
+                ctrl.keybinds[slotIndex] = "UNKNOWN";
+                slotBtn.textContent = "UNKNOWN";
+                closeModal();
+              },
+            },
+            { label: "キャンセル", onClick: closeModal },
+          ],
+          { wide: true }
+        );
+      }
+
+      /* ---------- Orientation Modal ---------- */
+      function openOrientationModal(ctrl, triggerBtn) {
+        const directions = ["LEFT", "RIGHT", "UP", "DOWN"];
+        openModal("向き (ドロワー展開方向)", (body) => {
+          const list = document.createElement("div");
+          list.className = "modal-option-list";
+          directions.forEach((dir) => {
+            const opt = document.createElement("button");
+            opt.type = "button";
+            opt.className = "modal-option-btn" + (ctrl.orientation === dir ? " is-active" : "");
+            opt.innerHTML = `<span>${dir}</span><span>${ctrl.orientation === dir ? "✓" : ""}</span>`;
+            opt.addEventListener("click", () => {
+              ctrl.orientation = dir;
+              triggerBtn.textContent = dir;
+              renderCanvas({ animateSubExpandFor: ctrl.id });
+              updatePanelSidePosition(true);
+              closeModal();
+            });
+            list.appendChild(opt);
+          });
+          body.appendChild(list);
+        }, [{ label: "閉じる", onClick: closeModal }]);
+      }
+
+      /* ---------- External Library Color Palette Modal (iro.js) ---------- */
+      function openColorModal(ctrl, colorKey, alphaKey, title) {
+        const swatches = [
+          "#000000", "#222222", "#555555", "#FFFFFF",
+          "#6CC5BF", "#72D6EE", "#E05252", "#52B864",
+          "#4A8FE7", "#E6C24C", "#A86AD9", "#E88B48",
+          "#1B1B1B", "#343434", "#9E9E9E", "#FF4081"
+        ];
+        const originalColor = ctrl[colorKey] || "#000000";
+        const originalAlpha = Number(ctrl[alphaKey] ?? 100);
+        let draftColor = originalColor;
+        let draftAlpha = originalAlpha;
+        let committed = false;
+
+        openModal(
+          title,
+          (body) => {
+            const layout = document.createElement("div");
+            layout.className = "color-modal-layout";
+
+            const iroHost = document.createElement("div");
+            iroHost.className = "iro-host";
+            layout.appendChild(iroHost);
+
+            const metaCol = document.createElement("div");
+            metaCol.className = "color-meta-col";
+
+            const previewBox = document.createElement("div");
+            previewBox.className = "checker-preview-box";
+            const previewFill = document.createElement("div");
+            previewFill.className = "checker-preview-fill";
+            previewBox.appendChild(previewFill);
+            metaCol.appendChild(previewBox);
+
+            const hexInput = document.createElement("input");
+            hexInput.type = "text";
+            hexInput.className = "modal-input";
+            hexInput.value = draftColor.toUpperCase();
+            metaCol.appendChild(hexInput);
+
+            const alphaReadout = document.createElement("div");
+            alphaReadout.style.cssText = "display:flex; justify-content:space-between; color:#cccccc; font-size:12px;";
+            alphaReadout.innerHTML = `<span>不透明度 (Alpha)</span><span id="iro-alpha-pct">${draftAlpha}%</span>`;
+            metaCol.appendChild(alphaReadout);
+
+            const swatchGrid = document.createElement("div");
+            swatchGrid.className = "color-swatches";
+            metaCol.appendChild(swatchGrid);
+
+            layout.appendChild(metaCol);
+            body.appendChild(layout);
+
+            function syncPreviewAndLiveCanvas() {
+              previewFill.style.backgroundColor = hexToRgba(draftColor, draftAlpha);
+              previewFill.textContent = `${draftColor.toUpperCase()}  (${draftAlpha}%)`;
+              const pctEl = alphaReadout.querySelector("#iro-alpha-pct");
+              if (pctEl) pctEl.textContent = `${draftAlpha}%`;
+              ctrl[colorKey] = draftColor;
+              ctrl[alphaKey] = draftAlpha;
+              syncControlVisual(ctrl);
+            }
+
+            if (typeof window.iro !== "undefined") {
+              const pickerSize = clamp(Math.round(window.innerHeight * 0.4), 120, 200);
+              activeIroPicker = new window.iro.ColorPicker(iroHost, {
+                width: pickerSize,
+                color: hexToRgbObj(draftColor, draftAlpha),
+                layoutDirection: "horizontal",
+                borderWidth: 1,
+                borderColor: "#444444",
+                layout: [
+                  { component: window.iro.ui.Box },
+                  { component: window.iro.ui.Slider, options: { sliderType: "hue" } },
+                  { component: window.iro.ui.Slider, options: { sliderType: "alpha" } },
+                ],
+              });
+
+              activeIroPicker.on("color:change", (color) => {
+                draftColor = color.hexString.toUpperCase();
+                draftAlpha = Math.round((color.alpha ?? 1) * 100);
+                if (document.activeElement !== hexInput) {
+                  hexInput.value = draftColor;
+                }
+                syncPreviewAndLiveCanvas();
+              });
+
+              hexInput.addEventListener("input", () => {
+                const v = hexInput.value.trim();
+                if (/^#[0-9A-Fa-f]{6}$/.test(v) && activeIroPicker) {
+                  activeIroPicker.color.hexString = v;
+                }
+              });
+            } else {
+              // Offline fallback if CDN unreachable
+              const nativeColor = document.createElement("input");
+              nativeColor.type = "color";
+              nativeColor.value = draftColor;
+              nativeColor.style.cssText = "width:64px; height:42px; border:none; background:transparent;";
+              const alphaSlider = document.createElement("input");
+              alphaSlider.type = "range";
+              alphaSlider.min = "0";
+              alphaSlider.max = "100";
+              alphaSlider.value = String(draftAlpha);
+              iroHost.style.flexDirection = "column";
+              iroHost.style.gap = "10px";
+              iroHost.appendChild(nativeColor);
+              iroHost.appendChild(alphaSlider);
+
+              nativeColor.addEventListener("input", () => {
+                draftColor = nativeColor.value.toUpperCase();
+                hexInput.value = draftColor;
+                syncPreviewAndLiveCanvas();
+              });
+              alphaSlider.addEventListener("input", () => {
+                draftAlpha = Number(alphaSlider.value);
+                syncPreviewAndLiveCanvas();
+              });
+              hexInput.addEventListener("input", () => {
+                const v = hexInput.value.trim();
+                if (/^#[0-9A-Fa-f]{6}$/.test(v)) {
+                  draftColor = v.toUpperCase();
+                  nativeColor.value = draftColor;
+                  syncPreviewAndLiveCanvas();
+                }
+              });
+            }
+
+            swatches.forEach((swHex) => {
+              const sw = document.createElement("button");
+              sw.type = "button";
+              sw.className = "color-swatch";
+              sw.style.backgroundColor = swHex;
+              sw.addEventListener("click", () => {
+                draftColor = swHex.toUpperCase();
+                hexInput.value = draftColor;
+                if (activeIroPicker) {
+                  activeIroPicker.color.hexString = draftColor;
+                } else {
+                  syncPreviewAndLiveCanvas();
+                }
+              });
+              swatchGrid.appendChild(sw);
+            });
+
+            syncPreviewAndLiveCanvas();
+          },
+          [
+            {
+              label: "キャンセル",
+              onClick: () => {
+                ctrl[colorKey] = originalColor;
+                ctrl[alphaKey] = originalAlpha;
+                syncControlVisual(ctrl);
+                closeModal();
+              },
+            },
+            {
+              label: "適用",
+              variant: "primary",
+              onClick: () => {
+                committed = true;
+                ctrl[colorKey] = draftColor;
+                ctrl[alphaKey] = draftAlpha;
+                syncControlVisual(ctrl);
+                closeModal();
+              },
+            },
+          ],
+          {
+            onCloseCleanup: () => {
+              if (!committed) {
+                ctrl[colorKey] = originalColor;
+                ctrl[alphaKey] = originalAlpha;
+                syncControlVisual(ctrl);
+              }
+            },
+          }
+        );
+      }
+
+      /* ---------- Background Image Modal ---------- */
+      function openBackgroundImageModal(ctrl) {
+        openModal("Background image", (body) => {
+          const info = document.createElement("div");
+          info.style.color = "#cccccc";
+          info.textContent = ctrl.bgImage
+            ? "現在カスタム背景画像が設定されています。"
+            : "ボタンの背景に表示する画像ファイルを選択してください。";
+          body.appendChild(info);
+
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = "image/*";
+          fileInput.style.color = "#ffffff";
+          fileInput.addEventListener("change", () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              ctrl.bgImage = String(reader.result || "");
+              syncControlVisual(ctrl);
+              showToast("背景画像を設定しました");
+              closeModal();
+            };
+            reader.readAsDataURL(file);
+          });
+          body.appendChild(fileInput);
+        }, [
+          {
+            label: "画像をクリア",
+            variant: "danger",
+            onClick: () => {
+              ctrl.bgImage = "";
+              syncControlVisual(ctrl);
+              showToast("背景画像をクリアしました");
+              closeModal();
+            },
+          },
+          { label: "閉じる", onClick: closeModal },
+        ]);
+      }
+
+      /* ---------- Layout Storage / Import / Export ---------- */
+      function getSavedMaps() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || "{}");
+        } catch {
+          return {};
+        }
+      }
+
+      function setSavedMaps(obj) {
+        try {
+          localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(obj));
+        } catch {
+          // ignore
+        }
+      }
+
+      function serializeControls() {
+        return JSON.stringify({
+          version: 1,
+          screen: "Custom Controls Editor",
+          controls: state.controls,
+        }, null, 2);
+      }
+
+      function applyLoadedData(raw) {
+        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+        const list = Array.isArray(parsed) ? parsed : parsed?.controls;
+        if (!Array.isArray(list)) throw new Error("Invalid controlmap");
+        state.controls = list;
+        clearSelection();
+      }
+
+      function openSaveModal() {
+        let nameVal = "custom_controlmap";
+        openModal("保存", (body) => {
+          const lbl = document.createElement("div");
+          lbl.textContent = "保存するレイアウト名を入力してください：";
+          body.appendChild(lbl);
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "modal-input";
+          input.value = nameVal;
+          input.addEventListener("input", () => { nameVal = input.value; });
+          body.appendChild(input);
+        }, [
+          { label: "キャンセル", onClick: closeModal },
+          {
+            label: "保存",
+            variant: "primary",
+            onClick: () => {
+              const key = (nameVal || "").trim() || "custom_controlmap";
+              const maps = getSavedMaps();
+              maps[key] = JSON.parse(serializeControls());
+              setSavedMaps(maps);
+              showToast(`「${key}」を保存しました`);
+              closeModal();
+            },
+          },
+        ]);
+      }
+
+      function openLoadModal() {
+        openModal("読み込む", (body) => {
+          const maps = getSavedMaps();
+          const names = Object.keys(maps);
+
+          const fileWrap = document.createElement("div");
+          fileWrap.innerHTML = `<div style="margin-bottom:8px;color:#cccccc;">JSONファイルから読み込む：</div>`;
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = ".json,application/json";
+          fileInput.style.color = "#ffffff";
+          fileInput.addEventListener("change", () => {
+            const f = fileInput.files && fileInput.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                applyLoadedData(String(reader.result || ""));
+                showToast("コントロールマップを読み込みました");
+                closeModal();
+              } catch {
+                showToast("JSONの読み込みに失敗しました");
+              }
+            };
+            reader.readAsText(f);
+          });
+          fileWrap.appendChild(fileInput);
+          body.appendChild(fileWrap);
+
+          const savedTitle = document.createElement("div");
+          savedTitle.style.color = "#cccccc";
+          savedTitle.textContent = "保存済みレイアウト：";
+          body.appendChild(savedTitle);
+
+          const list = document.createElement("div");
+          list.className = "modal-option-list";
+          if (names.length === 0) {
+            const empty = document.createElement("div");
+            empty.style.color = "#888888";
+            empty.textContent = "保存済みのレイアウトはありません。";
+            list.appendChild(empty);
+          } else {
+            names.forEach((n) => {
+              const row = document.createElement("div");
+              row.style.cssText = "display:flex; gap:8px;";
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "modal-option-btn";
+              btn.textContent = n;
+              btn.addEventListener("click", () => {
+                applyLoadedData(maps[n]);
+                showToast(`「${n}」を読み込みました`);
+                closeModal();
+              });
+              const del = document.createElement("button");
+              del.type = "button";
+              del.className = "modal-btn danger";
+              del.textContent = "削除";
+              del.addEventListener("click", () => {
+                delete maps[n];
+                setSavedMaps(maps);
+                closeModal();
+                openLoadModal();
+              });
+              row.appendChild(btn);
+              row.appendChild(del);
+              list.appendChild(row);
+            });
+          }
+          body.appendChild(list);
+        }, [{ label: "閉じる", onClick: closeModal }]);
+      }
+
+      function getSamplePreset() {
+        const wBtn = createButtonControl({ name: "W", x: 180, y: 540, keybinds: ["W", "UNKNOWN", "UNKNOWN", "UNKNOWN"] });
+        const aBtn = createButtonControl({ name: "A", x: 44, y: 676, keybinds: ["A", "UNKNOWN", "UNKNOWN", "UNKNOWN"] });
+        const sBtn = createButtonControl({ name: "S", x: 180, y: 676, keybinds: ["S", "UNKNOWN", "UNKNOWN", "UNKNOWN"] });
+        const dBtn = createButtonControl({ name: "D", x: 316, y: 676, keybinds: ["D", "UNKNOWN", "UNKNOWN", "UNKNOWN"] });
+        const drawer = createDrawerControl({
+          name: "Drawer",
+          x: 1960,
+          y: 220,
+          orientation: "LEFT",
+          subButtons: [createSubButton({ name: "INV", keybinds: ["E", "UNKNOWN", "UNKNOWN", "UNKNOWN"] })],
+        });
+        return [wBtn, aBtn, sBtn, dBtn, drawer];
+      }
+
+      function openDefaultMapModal() {
+        const currentDefault = localStorage.getItem(STORAGE_DEFAULT_KEY) || "empty";
+        const saved = getSavedMaps();
+        const options = [
+          { id: "empty", label: "Empty (初期状態)" },
+          { id: "sample", label: "Sample Preset (WASD + Drawer)" },
+          ...Object.keys(saved).map((k) => ({ id: `saved:${k}`, label: `保存済み: ${k}` })),
+        ];
+
+        openModal("Select default controlmap", (body) => {
+          const list = document.createElement("div");
+          list.className = "modal-option-list";
+          options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "modal-option-btn" + (currentDefault === opt.id ? " is-active" : "");
+            btn.innerHTML = `<span>${opt.label}</span><span>${currentDefault === opt.id ? "✓" : ""}</span>`;
+            btn.addEventListener("click", () => {
+              localStorage.setItem(STORAGE_DEFAULT_KEY, opt.id);
+              if (opt.id === "empty") {
+                state.controls = [];
+                clearSelection();
+              } else if (opt.id === "sample") {
+                state.controls = getSamplePreset();
+                clearSelection();
+              } else if (opt.id.startsWith("saved:")) {
+                const name = opt.id.slice(6);
+                if (saved[name]) applyLoadedData(saved[name]);
+              }
+              showToast(`デフォルトを「${opt.label}」に設定しました`);
+              closeModal();
+            });
+            list.appendChild(btn);
+          });
+          body.appendChild(list);
+        }, [{ label: "閉じる", onClick: closeModal }]);
+      }
+
+      function openExportModal() {
+        const jsonText = serializeControls();
+        openModal("Export controlmap", (body) => {
+          const info = document.createElement("div");
+          info.style.color = "#cccccc";
+          info.textContent = "現在のコントロールマップをJSONとしてダウンロードまたはコピーできます。";
+          body.appendChild(info);
+
+          const ta = document.createElement("textarea");
+          ta.className = "json-textarea";
+          ta.readOnly = true;
+          ta.value = jsonText;
+          body.appendChild(ta);
+        }, [
+          {
+            label: "コピー",
+            onClick: async () => {
+              try {
+                await navigator.clipboard.writeText(jsonText);
+                showToast("JSONをクリップボードにコピーしました");
+              } catch {
+                showToast("テキストエリアからコピーしてください");
+              }
+            },
+          },
+          {
+            label: "ダウンロード (.json)",
+            variant: "primary",
+            onClick: () => {
+              const blob = new Blob([jsonText], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "controlmap.json";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(url);
+              showToast("controlmap.json をエクスポートしました");
+            },
+          },
+          { label: "閉じる", onClick: closeModal },
+        ]);
+      }
+
+      /* ---------- Context Menu Animation & Events ---------- */
+      function openContextMenu() {
+        state.menuOpen = true;
+        clearSelection();
+        contextMenu.classList.add("is-open");
+
+        if (hasGsap) {
+          gsap.killTweensOf(contextMenu);
+          gsap.killTweensOf(cogwheelSvg);
+          gsap.to(cogwheelSvg, { rotation: 90, duration: 0.25, ease: "power2.out" });
+          gsap.fromTo(
+            contextMenu,
+            { xPercent: 100 },
+            { xPercent: 0, duration: 0.25, ease: "power3.out" }
+          );
+          gsap.fromTo(
+            contextMenu.querySelectorAll(".context-menu-item"),
+            { x: 18, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.22, stagger: 0.025, ease: "power2.out", clearProps: "transform" }
+          );
+        }
+      }
+
+      function closeContextMenu() {
+        if (!state.menuOpen) return;
+        state.menuOpen = false;
+        if (hasGsap) {
+          gsap.killTweensOf(contextMenu);
+          gsap.killTweensOf(cogwheelSvg);
+          gsap.to(cogwheelSvg, { rotation: 0, duration: 0.22, ease: "power2.out" });
+          gsap.to(contextMenu, {
+            xPercent: 100,
+            duration: 0.2,
+            ease: "power2.in",
+            onComplete: () => {
+              if (!state.menuOpen) {
+                contextMenu.classList.remove("is-open");
+              }
+            },
+          });
+        } else {
+          contextMenu.classList.remove("is-open");
+        }
+      }
+
+      cogwheelBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (state.menuOpen) {
+          closeContextMenu();
+        } else {
+          openContextMenu();
+        }
+      });
+
+      contextMenu.addEventListener("click", (e) => {
+        const item = e.target.closest(".context-menu-item");
+        if (!item) return;
+        e.stopPropagation();
+        const action = item.dataset.menu;
+        closeContextMenu();
+
+        if (action === "add-button") {
+          const ctrl = createButtonControl();
+          state.controls.push(ctrl);
+          selectControl(ctrl.id, null, { animateNewId: ctrl.id });
+        } else if (action === "add-drawer") {
+          const ctrl = createDrawerControl();
+          state.controls.push(ctrl);
+          selectControl(ctrl.id, null, { animateNewId: ctrl.id });
+        } else if (action === "add-joystick") {
+          const ctrl = createJoystickControl();
+          state.controls.push(ctrl);
+          selectControl(ctrl.id, null, { animateNewId: ctrl.id });
+        } else if (action === "load") {
+          openLoadModal();
+        } else if (action === "save") {
+          openSaveModal();
+        } else if (action === "default-map") {
+          openDefaultMapModal();
+        } else if (action === "export") {
+          openExportModal();
+        }
+      });
+
+      editorCanvas.addEventListener("pointerdown", (e) => {
+        if (e.target === editorCanvas) {
+          if (state.menuOpen) {
+            closeContextMenu();
+          }
+          if (state.selectedId) {
+            clearSelection();
+          }
+        }
+      });
+
+      btnDelete.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const target = getSelectedTarget();
+        if (!target) return;
+
+        const targetEl = editorCanvas.querySelector(`.control-item[data-id="${target.control.id}"]`);
+        const performDelete = () => {
+          if (target.isSub) {
+            const parent = target.parentDrawer;
+            parent.subButtons = parent.subButtons.filter((s) => s.id !== target.control.id);
+            selectControl(parent.id, null);
+          } else {
+            state.controls = state.controls.filter((c) => c.id !== target.control.id);
+            clearSelection();
+          }
+        };
+
+        if (hasGsap && targetEl) {
+          gsap.to(targetEl, {
+            scale: 0.45,
+            opacity: 0,
+            duration: 0.16,
+            ease: "power2.in",
+            onComplete: performDelete,
+          });
+        } else {
+          performDelete();
+        }
+      });
+
+      btnDuplicate.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const target = getSelectedTarget();
+        if (!target) return;
+
+        if (target.isSub) {
+          const cloneSub = JSON.parse(JSON.stringify(target.control));
+          cloneSub.id = nextId("sub");
+          target.parentDrawer.subButtons.push(cloneSub);
+          selectControl(cloneSub.id, target.parentDrawer.id, { animateSubId: cloneSub.id });
+          return;
+        }
+
+        const bounds = getVirtualCanvasBounds();
+        const orig = target.control;
+        const clone = JSON.parse(JSON.stringify(orig));
+        clone.id = nextId(orig.type === "ControlJoystick" ? "joy" : orig.type === "ControlDrawer" ? "drawer" : "btn");
+        clone.x = clamp(orig.x + orig.width + 24, 12, Math.max(12, bounds.w - orig.width - 12));
+        clone.y = clamp(orig.y + 24, 80, Math.max(80, bounds.h - orig.height - 12));
+        if (Array.isArray(clone.subButtons)) {
+          clone.subButtons = clone.subButtons.map((s) => ({ ...s, id: nextId("sub") }));
+        }
+        state.controls.push(clone);
+        selectControl(clone.id, null, { animateNewId: clone.id });
+      });
+
+      btnAddSub.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const target = getSelectedTarget();
+        if (!target || target.isSub || target.control.type !== "ControlDrawer") return;
+
+        const drawer = target.control;
+        if (!Array.isArray(drawer.subButtons)) drawer.subButtons = [];
+        const newSub = createSubButton();
+        drawer.subButtons.push(newSub);
+
+        const bounds = getVirtualCanvasBounds();
+        const lastIdx = drawer.subButtons.length - 1;
+        const rect = getSubButtonRect(drawer, lastIdx);
+        if (drawer.orientation === "LEFT" && rect.x < 12) {
+          drawer.x = clamp(drawer.x + (12 - rect.x), 12, Math.max(12, bounds.w - drawer.width - 12));
+        } else if (drawer.orientation === "UP" && rect.y < 12) {
+          drawer.y = clamp(drawer.y + (12 - rect.y), 80, Math.max(80, bounds.h - drawer.height - 12));
+        }
+
+        renderCanvas({ animateSubId: newSub.id });
+        updatePanelSidePosition(true);
+      });
+
+      /* ---------- Fullscreen & Orientation Support ---------- */
+      async function requestFullscreenLandscape() {
+        try {
+          const docEl = document.documentElement;
+          if (!document.fullscreenElement) {
+            if (docEl.requestFullscreen) {
+              await docEl.requestFullscreen();
+            } else if (docEl.webkitRequestFullscreen) {
+              await docEl.webkitRequestFullscreen();
+            }
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          }
+        } catch {
+          // Ignore browsers that restrict orientation lock outside PWA
+        }
+      }
+
+      leftCapsule.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        try {
+          if (!document.fullscreenElement) {
+            await requestFullscreenLandscape();
+          } else if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch {
+          // Ignore
+        }
+      });
+
+      enterFullscreenBtn.addEventListener("click", async () => {
+        await requestFullscreenLandscape();
+        portraitNotice.classList.remove("is-active");
+      });
+
+      dismissPortraitBtn.addEventListener("click", () => {
+        portraitNotice.classList.remove("is-active");
+      });
+
+      function handleResize() {
+        renderCanvas();
+        updatePanelSidePosition(false);
+      }
+
+      window.addEventListener("resize", handleResize);
+      window.addEventListener("orientationchange", () => {
+        setTimeout(handleResize, 120);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", handleResize);
+      }
+
+      /* ---------- Initialize ---------- */
+      (function init() {
+        const defaultSetting = localStorage.getItem(STORAGE_DEFAULT_KEY);
+        if (defaultSetting === "sample") {
+          state.controls = getSamplePreset();
+        } else if (defaultSetting && defaultSetting.startsWith("saved:")) {
+          const saved = getSavedMaps();
+          const name = defaultSetting.slice(6);
+          if (saved[name]) {
+            try {
+              applyLoadedData(saved[name]);
+              return;
+            } catch {
+              state.controls = [];
+            }
+          }
+        }
+        renderCanvas();
+      })();
+    })();
+  </script>
+</body>
+</html>
