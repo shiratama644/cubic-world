@@ -190,13 +190,16 @@
 
     .control-box-label {
       width: 100%;
+      max-height: 100%;
       padding: 0 18%;
       font-size: 2.35vh;
       line-height: 1.22;
       font-weight: 400;
       text-transform: uppercase;
+      white-space: pre-line;
       word-break: break-all;
       overflow-wrap: anywhere;
+      overflow: hidden;
       pointer-events: none;
       letter-spacing: 0.01em;
     }
@@ -396,6 +399,19 @@
 
     .panel-underlined-input:focus {
       border-bottom-color: var(--accent-teal);
+    }
+
+    /* 名前入力: 改行を受け付ける複数行の入力欄 */
+    .panel-name-input {
+      display: block;
+      resize: none;
+      overflow: hidden;
+      min-height: 3.4vh;
+      max-height: 24vh;
+      line-height: 1.32;
+      font-size: 2.6vh;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .dual-size-row {
@@ -691,16 +707,16 @@
       flex-shrink: 0;
     }
 
-    .pixel-checkbox.is-checked {
-      background: var(--accent-teal);
-      border-color: var(--accent-teal);
-    }
-
     .pixel-checkbox svg {
       width: 2.7vh;
       height: 2.7vh;
       display: none;
       color: #141414;
+    }
+
+    .pixel-checkbox.is-checked {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
     }
 
     .pixel-checkbox.is-checked svg {
@@ -771,6 +787,7 @@
     .modal-body {
       padding: 2vh 1.8vw;
       overflow-y: auto;
+      overflow-x: hidden;
       touch-action: pan-y;
       display: flex;
       flex-direction: column;
@@ -851,6 +868,26 @@
       color: var(--accent-teal);
     }
 
+    /* 読み込み一覧の行: 名称は伸縮、削除ボタンは折り返さず必要な幅を確保する */
+    .load-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .load-row .modal-option-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .load-row .modal-btn.danger {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 1.2vh 1.6vw;
+    }
+
     /* Color Modal with iro.js */
     .color-modal-layout {
       display: flex;
@@ -919,14 +956,23 @@
 
     /* Full-size Keyboard + 5-Button Mouse Modal */
     .kb-mouse-stage {
-      --ku: min(calc((94vw - 36px) / 29.2), calc((66vh - 16px) / 6.9), 36px);
+      /* キーボード（約 25.8u）＋ マウス（約 6.1u）＋ 間隔（0.75u）が
+         モーダル本文の幅に収まる単位サイズを選ぶ。ダイアログは min(97vw, 1060px)。
+         収まらない時はマウスを下段へ折り返し、キーボードは縮小して全体を表示する。 */
+      --ku: min(
+        calc((97vw - 3.6vw - 12px) / 33.5),
+        calc((1060px - 3.6vw - 12px) / 33.5),
+        calc((62vh - 12px) / 7.8),
+        34px
+      );
       display: flex;
       align-items: flex-end;
       justify-content: center;
+      flex-wrap: wrap;
       gap: calc(var(--ku) * 0.75);
       padding: 0.6vh 0;
       width: 100%;
-      overflow-x: auto;
+      overflow: visible;
     }
 
     .full-keyboard {
@@ -1303,7 +1349,7 @@
     <div id="helper-instruction-overlay" aria-hidden="true">
       <div class="helper-line">
         <span>Touch the cogwheel icon to open the context menu</span>
-        <svg class="inline-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <svg class="inline-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="3.2"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
@@ -1314,7 +1360,7 @@
     <!-- Top Cogwheel Button -->
     <button id="cogwheel-menu-button" type="button" aria-label="Open context menu">
       <div class="cog-pill">
-        <svg id="cogwheel-svg" viewBox="0 0 24 24" fill="currentColor">
+        <svg id="cogwheel-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
           <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54a7.2 7.2 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
         </svg>
       </div>
@@ -1329,7 +1375,7 @@
       <button class="action-bar-btn" data-action="duplicate" type="button">複製</button>
       <button class="action-bar-btn" data-action="add-sub" type="button" style="display: none;">サブボタン</button>
     </div>
-    <div id="resize-handle" aria-label="Resize control"></div>
+    <div id="resize-handle" title="Resize control"></div>
 
     <!-- Right-Edge Context Menu -->
     <nav id="cogwheel-context-menu" aria-label="Context Menu">
@@ -1372,7 +1418,7 @@
   </div>
 
   <script>
-    (function () {
+    (() => {
       const STORAGE_SAVED_KEY = "custom_controls_saved_maps_v1";
       const STORAGE_DEFAULT_KEY = "custom_controls_default_map_v1";
 
@@ -1671,7 +1717,6 @@
             return { x: drawer.x, y: drawer.y - step * (h + gap), width: w, height: h };
           case "DOWN":
             return { x: drawer.x, y: drawer.y + step * (h + gap), width: w, height: h };
-          case "LEFT":
           default:
             return { x: drawer.x - step * (w + gap), y: drawer.y, width: w, height: h };
         }
@@ -2278,17 +2323,29 @@
 
       function addNameField(ctrl) {
         const wrap = createFieldWrapper("名前");
-        const input = document.createElement("input");
-        input.type = "text";
-        input.className = "panel-underlined-input";
+        const input = document.createElement("textarea");
+        input.className = "panel-underlined-input panel-name-input";
+        input.rows = 1;
         input.value = ctrl.name || "";
+        input.setAttribute("aria-label", "ボタン名（改行できます）");
+        input.spellcheck = false;
+
+        const autoGrow = () => {
+          input.style.height = "auto";
+          input.style.height = `${clamp(input.scrollHeight, 0, window.innerHeight * 0.24)}px`;
+          input.style.overflowY = input.scrollHeight > window.innerHeight * 0.24 ? "auto" : "hidden";
+        };
+
         input.addEventListener("input", () => {
           ctrl.name = input.value;
           const el = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"] .control-box-label`);
           if (el) el.textContent = ctrl.name;
+          autoGrow();
         });
+
         wrap.appendChild(input);
         propertyPanel.appendChild(wrap);
+        requestAnimationFrame(autoGrow);
       }
 
       function addSizeField(ctrl) {
@@ -2412,7 +2469,7 @@
         label.textContent = labelText;
 
         const sw = document.createElement("div");
-        sw.className = "pixel-switch" + (ctrl[propKey] ? " is-on" : "");
+        sw.className = `pixel-switch${ctrl[propKey] ? " is-on" : ""}`;
         const thumb = document.createElement("div");
         thumb.className = "pixel-switch-thumb";
         sw.appendChild(thumb);
@@ -2514,7 +2571,7 @@
           row.setAttribute("aria-checked", String(Boolean(ctrl[opt.key])));
 
           const box = document.createElement("div");
-          box.className = "pixel-checkbox" + (ctrl[opt.key] ? " is-checked" : "");
+          box.className = `pixel-checkbox${ctrl[opt.key] ? " is-checked" : ""}`;
           box.innerHTML = checkIconSVG();
 
           const lbl = document.createElement("span");
@@ -2742,7 +2799,7 @@
         if (codeMap[code]) return codeMap[code];
         if (code.startsWith("Key")) return code.slice(3);
         if (code.startsWith("Digit")) return code.slice(5);
-        if (code.startsWith("Numpad") && /^Numpad\d$/.test(code)) return "NP" + code.slice(6);
+        if (code.startsWith("Numpad") && /^Numpad\d$/.test(code)) return `NP${code.slice(6)}`;
         if (/^F\d{1,2}$/.test(code)) return code;
         return key || code || "UNKNOWN";
       }
@@ -2765,7 +2822,7 @@
         function makeKeyBtn(label, val, widthU = 1, extraClass = "") {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "kb-key" + (extraClass ? " " + extraClass : "") + (currentVal === val ? " is-selected-key" : "");
+          btn.className = `kb-key${extraClass ? ` ${extraClass}` : ""}${currentVal === val ? " is-selected-key" : ""}`;
           btn.style.width = `calc(var(--ku) * ${widthU} + var(--ku) * 0.12 * ${Math.max(0, Math.floor(widthU) - 1)})`;
           btn.textContent = label;
           btn.dataset.keyval = val;
@@ -2802,25 +2859,31 @@
             fGap1.className = "kb-spacer";
             fGap1.style.width = "calc(var(--ku) * 0.88)";
             fRow.appendChild(fGap1);
-            ["F1", "F2", "F3", "F4"].forEach((k) => fRow.appendChild(makeKeyBtn(k, k, 1)));
+            ["F1", "F2", "F3", "F4"].forEach((k) => {
+              fRow.appendChild(makeKeyBtn(k, k, 1));
+            });
             const fGap2 = document.createElement("div");
             fGap2.className = "kb-spacer";
             fGap2.style.width = "calc(var(--ku) * 0.44)";
             fRow.appendChild(fGap2);
-            ["F5", "F6", "F7", "F8"].forEach((k) => fRow.appendChild(makeKeyBtn(k, k, 1)));
+            ["F5", "F6", "F7", "F8"].forEach((k) => {
+              fRow.appendChild(makeKeyBtn(k, k, 1));
+            });
             const fGap3 = document.createElement("div");
             fGap3.className = "kb-spacer";
             fGap3.style.width = "calc(var(--ku) * 0.44)";
             fRow.appendChild(fGap3);
-            ["F9", "F10", "F11", "F12"].forEach((k) => fRow.appendChild(makeKeyBtn(k, k, 1)));
+            ["F9", "F10", "F11", "F12"].forEach((k) => {
+              fRow.appendChild(makeKeyBtn(k, k, 1));
+            });
             mainSec.appendChild(fRow);
 
             // Number Row
             const row1 = document.createElement("div");
             row1.className = "kb-row";
-            ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="].forEach((k) =>
-              row1.appendChild(makeKeyBtn(k, k, 1))
-            );
+            ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="].forEach((k) => {
+              row1.appendChild(makeKeyBtn(k, k, 1));
+            });
             row1.appendChild(makeKeyBtn("BKSP", "BACKSPACE", 2.0, "small-lbl"));
             mainSec.appendChild(row1);
 
@@ -2828,9 +2891,9 @@
             const row2 = document.createElement("div");
             row2.className = "kb-row";
             row2.appendChild(makeKeyBtn("TAB", "TAB", 1.5, "small-lbl"));
-            ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]"].forEach((k) =>
-              row2.appendChild(makeKeyBtn(k, k, 1))
-            );
+            ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]"].forEach((k) => {
+              row2.appendChild(makeKeyBtn(k, k, 1));
+            });
             row2.appendChild(makeKeyBtn("\\", "\\", 1.5));
             mainSec.appendChild(row2);
 
@@ -2838,9 +2901,9 @@
             const row3 = document.createElement("div");
             row3.className = "kb-row";
             row3.appendChild(makeKeyBtn("CAPS", "CAPS", 1.75, "small-lbl"));
-            ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'"].forEach((k) =>
-              row3.appendChild(makeKeyBtn(k, k, 1))
-            );
+            ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'"].forEach((k) => {
+              row3.appendChild(makeKeyBtn(k, k, 1));
+            });
             row3.appendChild(makeKeyBtn("ENTER", "ENTER", 2.25, "small-lbl"));
             mainSec.appendChild(row3);
 
@@ -2848,9 +2911,9 @@
             const row4 = document.createElement("div");
             row4.className = "kb-row";
             row4.appendChild(makeKeyBtn("LSHIFT", "LSHIFT", 2.25, "small-lbl"));
-            ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"].forEach((k) =>
-              row4.appendChild(makeKeyBtn(k, k, 1))
-            );
+            ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"].forEach((k) => {
+              row4.appendChild(makeKeyBtn(k, k, 1));
+            });
             row4.appendChild(makeKeyBtn("RSHIFT", "RSHIFT", 2.75, "small-lbl"));
             mainSec.appendChild(row4);
 
@@ -2955,7 +3018,7 @@
             numItems.forEach((item) => {
               const btn = document.createElement("button");
               btn.type = "button";
-              btn.className = "kb-key" + (item.cls ? " " + item.cls : "") + (currentVal === item.val ? " is-selected-key" : "");
+              btn.className = `kb-key${item.cls ? ` ${item.cls}` : ""}${currentVal === item.val ? " is-selected-key" : ""}`;
               btn.style.gridArea = item.area;
               btn.textContent = item.label;
               btn.dataset.keyval = item.val;
@@ -2985,14 +3048,14 @@
 
             const side2 = document.createElement("button");
             side2.type = "button";
-            side2.className = "mouse-side-btn" + (currentVal === "MOUSE_5" ? " is-selected-key" : "");
+            side2.className = `mouse-side-btn${currentVal === "MOUSE_5" ? " is-selected-key" : ""}`;
             side2.textContent = "MB5";
             side2.title = "Side Button 2 (Forward / Mouse 5)";
             side2.addEventListener("click", () => applyKeySelection("MOUSE_5", side2));
 
             const side1 = document.createElement("button");
             side1.type = "button";
-            side1.className = "mouse-side-btn" + (currentVal === "MOUSE_4" ? " is-selected-key" : "");
+            side1.className = `mouse-side-btn${currentVal === "MOUSE_4" ? " is-selected-key" : ""}`;
             side1.textContent = "MB4";
             side1.title = "Side Button 1 (Back / Mouse 4)";
             side1.addEventListener("click", () => applyKeySelection("MOUSE_4", side1));
@@ -3010,19 +3073,19 @@
 
             const lmb = document.createElement("button");
             lmb.type = "button";
-            lmb.className = "mouse-btn-top" + (currentVal === "MOUSE_LEFT" ? " is-selected-key" : "");
+            lmb.className = `mouse-btn-top${currentVal === "MOUSE_LEFT" ? " is-selected-key" : ""}`;
             lmb.textContent = "LMB";
             lmb.addEventListener("click", () => applyKeySelection("MOUSE_LEFT", lmb));
 
             const rmb = document.createElement("button");
             rmb.type = "button";
-            rmb.className = "mouse-btn-top" + (currentVal === "MOUSE_RIGHT" ? " is-selected-key" : "");
+            rmb.className = `mouse-btn-top${currentVal === "MOUSE_RIGHT" ? " is-selected-key" : ""}`;
             rmb.textContent = "RMB";
             rmb.addEventListener("click", () => applyKeySelection("MOUSE_RIGHT", rmb));
 
             const mmb = document.createElement("button");
             mmb.type = "button";
-            mmb.className = "mouse-wheel-btn" + (currentVal === "MOUSE_MIDDLE" ? " is-selected-key" : "");
+            mmb.className = `mouse-wheel-btn${currentVal === "MOUSE_MIDDLE" ? " is-selected-key" : ""}`;
             mmb.textContent = "MMB";
             mmb.addEventListener("click", () => applyKeySelection("MOUSE_MIDDLE", mmb));
 
@@ -3038,13 +3101,13 @@
 
             const wUp = document.createElement("button");
             wUp.type = "button";
-            wUp.className = "mouse-scroll-pill" + (currentVal === "WHEEL_UP" ? " is-selected-key" : "");
+            wUp.className = `mouse-scroll-pill${currentVal === "WHEEL_UP" ? " is-selected-key" : ""}`;
             wUp.textContent = "WHL↑";
             wUp.addEventListener("click", () => applyKeySelection("WHEEL_UP", wUp));
 
             const wDown = document.createElement("button");
             wDown.type = "button";
-            wDown.className = "mouse-scroll-pill" + (currentVal === "WHEEL_DOWN" ? " is-selected-key" : "");
+            wDown.className = `mouse-scroll-pill${currentVal === "WHEEL_DOWN" ? " is-selected-key" : ""}`;
             wDown.textContent = "WHL↓";
             wDown.addEventListener("click", () => applyKeySelection("WHEEL_DOWN", wDown));
 
@@ -3096,7 +3159,7 @@
           directions.forEach((dir) => {
             const opt = document.createElement("button");
             opt.type = "button";
-            opt.className = "modal-option-btn" + (ctrl.orientation === dir ? " is-active" : "");
+            opt.className = `modal-option-btn${ctrl.orientation === dir ? " is-active" : ""}`;
             opt.innerHTML = `<span>${dir}</span><span>${ctrl.orientation === dir ? "✓" : ""}</span>`;
             opt.addEventListener("click", () => {
               ctrl.orientation = dir;
@@ -3350,6 +3413,22 @@
         }
       }
 
+      function getDefaultMapId() {
+        try {
+          return localStorage.getItem(STORAGE_DEFAULT_KEY) || "empty";
+        } catch {
+          return "empty";
+        }
+      }
+
+      function setDefaultMapId(id) {
+        try {
+          localStorage.setItem(STORAGE_DEFAULT_KEY, id);
+        } catch {
+          // ignore
+        }
+      }
+
       function serializeControls() {
         return JSON.stringify({
           version: 1,
@@ -3395,10 +3474,38 @@
         ]);
       }
 
+      function createSavedMapRow(name, maps, onDeleted) {
+        const row = document.createElement("div");
+        row.className = "load-row";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "modal-option-btn";
+        loadBtn.textContent = name;
+        loadBtn.addEventListener("click", () => {
+          applyLoadedData(maps[name]);
+          showToast(`「${name}」を読み込みました`);
+          closeModal();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "modal-btn danger";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", () => {
+          delete maps[name];
+          setSavedMaps(maps);
+          onDeleted();
+        });
+
+        row.appendChild(loadBtn);
+        row.appendChild(delBtn);
+        return row;
+      }
+
       function openLoadModal() {
         openModal("読み込む", (body) => {
           const maps = getSavedMaps();
-          const names = Object.keys(maps);
 
           const fileWrap = document.createElement("div");
           fileWrap.innerHTML = `<div style="margin-bottom:8px;color:#cccccc;">JSONファイルから読み込む：</div>`;
@@ -3431,40 +3538,23 @@
 
           const list = document.createElement("div");
           list.className = "modal-option-list";
-          if (names.length === 0) {
-            const empty = document.createElement("div");
-            empty.style.color = "#888888";
-            empty.textContent = "保存済みのレイアウトはありません。";
-            list.appendChild(empty);
-          } else {
-            names.forEach((n) => {
-              const row = document.createElement("div");
-              row.style.cssText = "display:flex; gap:8px;";
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "modal-option-btn";
-              btn.textContent = n;
-              btn.addEventListener("click", () => {
-                applyLoadedData(maps[n]);
-                showToast(`「${n}」を読み込みました`);
-                closeModal();
-              });
-              const del = document.createElement("button");
-              del.type = "button";
-              del.className = "modal-btn danger";
-              del.textContent = "削除";
-              del.addEventListener("click", () => {
-                delete maps[n];
-                setSavedMaps(maps);
-                closeModal();
-                openLoadModal();
-              });
-              row.appendChild(btn);
-              row.appendChild(del);
-              list.appendChild(row);
-            });
-          }
           body.appendChild(list);
+
+          const renderList = () => {
+            list.innerHTML = "";
+            const names = Object.keys(maps);
+            if (names.length === 0) {
+              const empty = document.createElement("div");
+              empty.style.color = "#888888";
+              empty.textContent = "保存済みのレイアウトはありません。";
+              list.appendChild(empty);
+              return;
+            }
+            names.forEach((name) => {
+              list.appendChild(createSavedMapRow(name, maps, renderList));
+            });
+          };
+          renderList();
         }, [{ label: "閉じる", onClick: closeModal }]);
       }
 
@@ -3484,7 +3574,6 @@
       }
 
       function openDefaultMapModal() {
-        const currentDefault = localStorage.getItem(STORAGE_DEFAULT_KEY) || "empty";
         const saved = getSavedMaps();
         const options = [
           { id: "empty", label: "Empty (初期状態)" },
@@ -3493,32 +3582,84 @@
         ];
 
         openModal("Select default controlmap", (body) => {
+          const info = document.createElement("div");
+          info.style.color = "#cccccc";
+          info.textContent =
+            "次にこのエディターを開いたとき読み込むマップを選びます。現在表示中のマップは切り替わりません（切り替えは「読み込み」から行います）。";
+          body.appendChild(info);
+
           const list = document.createElement("div");
           list.className = "modal-option-list";
+          const buttons = [];
+
+          const syncSelection = () => {
+            const currentDefault = getDefaultMapId();
+            options.forEach((opt, index) => {
+              const isActive = currentDefault === opt.id;
+              buttons[index].classList.toggle("is-active", isActive);
+              buttons[index].querySelector("[data-check]").textContent = isActive ? "✓" : "";
+            });
+          };
+
           options.forEach((opt) => {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "modal-option-btn" + (currentDefault === opt.id ? " is-active" : "");
-            btn.innerHTML = `<span>${opt.label}</span><span>${currentDefault === opt.id ? "✓" : ""}</span>`;
+            btn.className = "modal-option-btn";
+
+            const label = document.createElement("span");
+            label.textContent = opt.label;
+            const check = document.createElement("span");
+            check.dataset.check = "";
+
+            btn.appendChild(label);
+            btn.appendChild(check);
             btn.addEventListener("click", () => {
-              localStorage.setItem(STORAGE_DEFAULT_KEY, opt.id);
-              if (opt.id === "empty") {
-                state.controls = [];
-                clearSelection();
-              } else if (opt.id === "sample") {
-                state.controls = getSamplePreset();
-                clearSelection();
-              } else if (opt.id.startsWith("saved:")) {
-                const name = opt.id.slice(6);
-                if (saved[name]) applyLoadedData(saved[name]);
-              }
-              showToast(`デフォルトを「${opt.label}」に設定しました`);
-              closeModal();
+              setDefaultMapId(opt.id);
+              syncSelection();
+              showToast(`デフォルトを「${opt.label}」に設定しました（現在のマップは変更していません）`);
             });
+
+            buttons.push(btn);
             list.appendChild(btn);
           });
+
+          syncSelection();
           body.appendChild(list);
         }, [{ label: "閉じる", onClick: closeModal }]);
+      }
+
+      function downloadControlmap(jsonText) {
+        const blob = new Blob([jsonText], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "controlmap.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      /**
+       * OS 標準の共有画面を呼び出す。共有 API が無い・ファイル共有に未対応の環境では
+       * 従来どおりダウンロードにフォールバックする。
+       * 戻り値: "shared" | "canceled" | "downloaded"
+       */
+      async function shareControlmap(jsonText) {
+        const file = new File([jsonText], "controlmap.json", { type: "application/json" });
+        const canShareFiles =
+          typeof navigator.share === "function" &&
+          (typeof navigator.canShare !== "function" || navigator.canShare({ files: [file] }));
+        if (canShareFiles) {
+          try {
+            await navigator.share({ files: [file], title: "controlmap.json" });
+            return "shared";
+          } catch (err) {
+            if (err && err.name === "AbortError") return "canceled";
+          }
+        }
+        downloadControlmap(jsonText);
+        return "downloaded";
       }
 
       function openExportModal() {
@@ -3526,7 +3667,8 @@
         openModal("Export controlmap", (body) => {
           const info = document.createElement("div");
           info.style.color = "#cccccc";
-          info.textContent = "現在のコントロールマップをJSONとしてダウンロードまたはコピーできます。";
+          info.textContent =
+            "「共有」でOS標準の共有画面を開きます（対応していない環境ではファイルとして保存します）。JSONはコピーもできます。";
           body.appendChild(info);
 
           const ta = document.createElement("textarea");
@@ -3547,19 +3689,12 @@
             },
           },
           {
-            label: "ダウンロード (.json)",
+            label: "共有",
             variant: "primary",
-            onClick: () => {
-              const blob = new Blob([jsonText], { type: "application/json" });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = "controlmap.json";
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              URL.revokeObjectURL(url);
-              showToast("controlmap.json をエクスポートしました");
+            onClick: async () => {
+              const result = await shareControlmap(jsonText);
+              if (result === "shared") showToast("共有画面を開きました");
+              else if (result === "downloaded") showToast("共有に対応していないため controlmap.json を保存しました");
             },
           },
           { label: "閉じる", onClick: closeModal },
@@ -3796,7 +3931,7 @@
 
       /* ---------- Initialize ---------- */
       (function init() {
-        const defaultSetting = localStorage.getItem(STORAGE_DEFAULT_KEY);
+        const defaultSetting = getDefaultMapId();
         if (defaultSetting === "sample") {
           state.controls = getSamplePreset();
         } else if (defaultSetting && defaultSetting.startsWith("saved:")) {

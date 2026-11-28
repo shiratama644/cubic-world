@@ -40,6 +40,18 @@ bun run knip                    # 未使用コード・依存
 | `bun run format` | Biome で整形 |
 | `make check` | `bun run check` と同じ入口 |
 
+## デモ: コントロールマップ編集画面
+
+[`upload/controlmap.html`](upload/controlmap.html) は、モバイル対応時に使う**コントロールマップのカスタマイズ画面**を単一 HTML で動かすデモです。ビルド不要で、ブラウザで直接開けば動作します（GSAP と iro.js を CDN から読み込みます）。
+
+| 操作 | 内容 |
+| :--- | :--- |
+| Select default controlmap | **次回起動時に読み込むマップを設定するだけ**（現在のマップは切り替えない） |
+| 読み込む | 保存済みマップの選択で切り替え、JSON ファイルの読み込み、行ごとの削除 |
+| Export controlmap | OS 標準の共有画面（Web Share API）。未対応の環境では `controlmap.json` として保存 |
+| キー割り当て | フルキーボード＋5 ボタンマウスの図から選択（小さい画面でも全体を縮小表示） |
+| 名前 | 複数行の入力に対応（ボタン上でも改行して表示） |
+
 ## ドキュメント
 
 | 目的 | 文書 |
