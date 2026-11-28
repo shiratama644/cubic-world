@@ -1,66 +1,60 @@
 ---
 name: project-overview
-description: このリポジトリの全体像（目的・構成・ドキュメント・進捗管理）を掴む。テンプレートのままなら新規セッションの最初に読む。実プロジェクトへ合わせる初期設定は project-init。プロジェクト固有の内容は AGENTS.md §6 を参照。Use when starting a new session or needing overall context.
+description: cubic-world（Vite + React + Babylon.js の 3D・ボクセル系 Web アプリ）の全体像（目的・構成・検証・進捗管理）を掴む。新規セッションの最初や全体像の確認に使う。プロジェクト固有の規約は AGENTS.md §6、初期設定の記録は docs/planning/INIT_PLAN.md。Use when starting a new session or needing overall context.
 ---
 
-# Project Overview — Bun / TypeScript 用の空テンプレート
+# Project Overview — cubic-world
 
-> このリポジトリは、AI Agent に**ソフトウェア開発だけでなく、文書作成・調査・データ整理・設定作業などを規律立てて進めさせる**ためのテンプレートです。
-> GitHub の「Use this template」から新しいリポジトリを作成し、プロジェクトごとに書き換えて使うことを想定しています。
->
-> **実プロジェクトへ合わせるときは、本ファイルを読む前に [`project-init`](../project-init/SKILL.md) を使う。**
-> 初期設定が終わると、本ファイル自体が「このプロジェクトの全体像」に書き換えられる。
+> ブラウザで動く 3D・ボクセル系の Web アプリ。Vite + React + Babylon.js で構成し、静的な成果物を Cloudflare Pages で公開する。
+> **現在は初期設定だけが完了**した状態で、アプリのコードと依存はまだ無い。次の作業は `docs/task-list.md` の T1。
 
 ## 目的
 
-- **速く大量に作ることではなく、常に復旧可能で、壊れた状態を長時間維持しないこと**を最優先とする。
-- 小さく実行 → 検証 → 修正 → 記録 → 次の作業、のサイクルを徹底する。
-- タスク管理・ドキュメント・Agent 設定を統一し、どの分野のプロジェクトでも同じ運用を流用できる状態を保つ。
+- ブラウザで開くだけで動く 3D の世界を作る。最初の成功条件は「ワールドが表示され、WASD で移動できる」。
+- 速く大量に作ることより、**常に復旧可能で、壊れた状態を長時間維持しない**ことを優先する。
+- 小さく実行 → 検証 → 修正 → 記録 → 次の作業、のサイクルを守る。
 
-## このテンプレートに含まれるもの
+## リポジトリの構成
 
 | パス | 役割 |
-|---|---|
-| `AGENTS.md` | Agent が必ず守る作業規約。§1〜§5・§7・§8 は汎用、§6 はプロジェクトごとに記入 |
-| `.agent/` | Agent 設定（rules / skills / hooks / agents など） |
-| `docs/` | ドキュメント一式。`task-list.md`（進捗の正本）・`arch/`（仕様）・`planning/`（計画）・`research/`（調査）・`audit/`（監査）・`ops/`（運用） |
-| `README.md` | 最小限の stub（テンプレート利用時に書き換える） |
-| `scripts/` | 検証ゲート（`bun run check` の 9 本）・コミットメッセージ検査・Git フック導入・OS 判定・GitHub 設定と Git レポートの CLI |
-| `.githooks/` | `pre-commit`（`bun run check`）と `commit-msg`（言語・形式）。既存フックは連鎖実行 |
-| `.github/` | CI（check・gitleaks・actionlint/zizmor・OSV）・依存レビュー・Dependabot |
-| `Makefile` | `make check` などの互換入口（中身は `bun run`） |
-| `package.json` / `bun.lock` | Bun の依存とコマンドの正本 |
-| `LICENSE` | ライセンス |
+| :--- | :--- |
+| `AGENTS.md` | Agent が守る作業規約。**§6 がこのプロジェクト固有**（環境・サンドボックス制約・実装ルール） |
+| `.agent/` | Agent 設定（rules / skills / hooks / agents / commands） |
+| `docs/` | 仕様（`arch/`）・計画（`planning/`）・調査・監査・運用（`ops/`）・進捗（`task-list.md`） |
+| `scripts/` | 検証ゲート（`bun run check` の 9 本）と運用 CLI（GitHub 設定・Git レポート・OS 判定） |
+| `.githooks/` | `pre-commit`（`bun run check`）と `commit-msg` |
+| `.github/` | CI・依存レビュー・Dependabot・`SECURITY.md` |
+| `package.json` / `bun.lock` | Bun 1.4.4 の依存とコマンド、その固定 |
 
-検証と CLI には Bun と TypeScript を使います（`bun run check` の 9 ゲートと `bun run knip`）。**アプリのコード・テスト・サンプルは同梱しません**。プロジェクト固有の設定と技術選定は初期設定で追加します（[`tech-stack`](../tech-stack/SKILL.md) 参照）。
+アプリ用のディレクトリ（画面・3D シーンなど）は T1 以降に追加し、決まった時点で [`docs/arch/architecture.md`](../../../docs/arch/architecture.md) に書く。
 
-## ドキュメント構成
+## 技術スタック
 
-```
-docs/
-├── README.md          # 全ドキュメントの目次
-├── task-list.md       # タスク管理の唯一の正本（進捗・証拠）
-├── arch/              # 仕様書（どう作るか / 何を作るか）
-├── planning/          # 計画書（_TEMPLATE.md 形式）
-├── research/          # 調査結果
-├── audit/             # 差分・バグ・品質の監査
-├── ops/               # 運用手順
-```
+| 層 | 採用 | 状態 |
+| :--- | :--- | :--- |
+| 3D | `@babylonjs/core` 9.38.0 | 未導入（T1） |
+| UI | React 19.3.1 + Vite 8.4.0 + `@vitejs/plugin-react` 6.3.0 | 未導入（T1） |
+| スタイル | Tailwind CSS 4.3.5（`@tailwindcss/vite`） | 未導入（T1） |
+| 言語 | TypeScript 6.0.3 | 導入済み（検証スクリプト） |
+| 検証 | `bun run check`（9 ゲート）と `bun run knip` | 導入済み |
+| 公開 | Cloudflare Pages（`bun run build` → `dist`） | 手順のみ |
+
+## 検証と環境
+
+- 検証の正本は [`AGENTS.md`](../../../AGENTS.md) §6.1。`bun run check`（内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査）と `bun run knip`。
+- サンドボックスには Bun が最初から入っていない。`npm install -g bun@1.4.4` で導入してから `bun install --frozen-lockfile`。
+- ブラウザ・GPU が無いため、描画と操作の実機確認は人間が行う（§6.2）。
 
 ## 進捗管理
 
-- 正本は `docs/task-list.md`。チャット・Issue・AI の完了報告と矛盾する場合は本ファイルを正とする。
-- 進行中タスクは原則 1 件。複数を同時に進めない。
-- タスク ID は再利用しない。中止したタスクは行を消さず「対象外」にして理由を残す。
-- 完了は AI の自己申告ではなく、証拠（検証結果 / コミット SHA / 成果物 / 実測値）で判定する。
+- 正本は [`docs/task-list.md`](../../../docs/task-list.md)。T0（初期設定）は完了、T1〜T4 が未着手。
+- 進行中のタスクは原則 1 件。完了は検証結果・成果物・コミット SHA などの証拠で判定する。
+- 初期設定の決定内容と根拠は [`docs/planning/INIT_PLAN.md`](../../../docs/planning/INIT_PLAN.md) にある。
 
 ## 関連
 
-- 新規プロジェクトの初期設定: [`project-init`](../project-init/SKILL.md)
-- 開発規約: `AGENTS.md`（§6 はプロジェクト固有）
-- ルール: `.agent/rules/`（トピック別）
-- スキル: `.agent/skills/`（ノウハウ・手順）
-- フック: `.agent/hooks/`（トリガー別の定型手順）
-- 記録: `docs/task-list.md`（進捗・証拠）と `docs/adr/`（判断）
-- 検証: `bun run check`（9 ゲート）と `bun run knip`。個別には `bun run links` / `mermaid` / `agents` / `lang` / `index` / `shell` / `length`
-- 運用: `docs/ops/index.md`（CI・Dependabot・GitHub 設定・Git フック）
+- 開発規約: [`AGENTS.md`](../../../AGENTS.md)（§6 がプロジェクト固有）
+- 仕様: [`docs/arch/product.md`](../../../docs/arch/product.md) / [`docs/arch/architecture.md`](../../../docs/arch/architecture.md)
+- デプロイ: [`docs/ops/CLOUDFLARE_PAGES.md`](../../../docs/ops/CLOUDFLARE_PAGES.md)
+- 運用手順: [`docs/ops/index.md`](../../../docs/ops/index.md)
+- スキル一覧: [`../index.md`](../index.md)

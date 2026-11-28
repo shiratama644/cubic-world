@@ -1,3 +1,65 @@
-# TEMPLATE_REPO
+# cubic-world
 
-Bun と TypeScript のプロジェクトを始めるための空テンプレート。作業規約は [`AGENTS.md`](AGENTS.md)、検証の入口は `bun run check`、初期設定の手順は [`project-init`](.agent/skills/project-init/SKILL.md)。
+ブラウザで動く 3D・ボクセル系の Web アプリ。Vite + React + Babylon.js で構成し、静的な成果物を Cloudflare Pages で公開する。
+
+> 現在は**初期設定だけが完了**した状態です。アプリのコードと依存はまだ入っていません。最初の実装タスクは [docs/task-list.md](docs/task-list.md) の T1 にあります。
+
+## 技術構成
+
+| 層 | 採用 | 状態 |
+| :--- | :--- | :--- |
+| 3D エンジン | [Babylon.js](https://doc.babylonjs.com/) `@babylonjs/core` 9.38.0 | 未導入（T1） |
+| UI | React 19.3.1 + Vite 8.4.0（`@vitejs/plugin-react` 6.3.0） | 未導入（T1） |
+| スタイル | Tailwind CSS 4.3.5（`@tailwindcss/vite`） | 未導入（T1） |
+| 言語 | TypeScript 6.0.3 | 導入済み（検証スクリプト用） |
+| パッケージ管理 | Bun 1.4.4（`packageManager` で固定） | 導入済み |
+| 検証 | `bun run check`（9 ゲート）と `bun run knip` | 導入済み |
+| 公開 | Cloudflare Pages | 手順のみ |
+
+バージョンは 2026-11-28 時点の npm レジストリの `latest` です。追加するときに最新を確認し、`bun.lock` を同じ変更に含めてください。
+
+## セットアップ
+
+Bun 1.4.4 以降が必要です。
+
+```bash
+bun install --frozen-lockfile   # postinstall が .githooks を有効化する
+bun run check                   # 9 ゲート。commit 前に必須
+bun run knip                    # 未使用コード・依存
+```
+
+アプリのコードを追加したあとは `bun run dev`（Vite）と `bun run build`（`dist/` を生成）を使います。両スクリプトは T1 で追加します。
+
+## 検証とよく使うコマンド
+
+| コマンド | 内容 |
+| :--- | :--- |
+| `bun run check` | 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査の 9 ゲート |
+| `bun run knip` | 未使用のコードと依存 |
+| `bun run links` / `mermaid` / `lang` / `agents` / `index` / `shell` / `length` | 個別ゲート |
+| `bun run format` | Biome で整形 |
+| `make check` | `bun run check` と同じ入口 |
+
+## ドキュメント
+
+| 目的 | 文書 |
+| :--- | :--- |
+| 作業規約（Agent が必ず守る） | [AGENTS.md](AGENTS.md) |
+| プロダクトの目的・非目標・用語 | [docs/arch/product.md](docs/arch/product.md) |
+| 構成と責務 | [docs/arch/architecture.md](docs/arch/architecture.md) |
+| 進捗の正本 | [docs/task-list.md](docs/task-list.md) |
+| 初期設定の記録 | [docs/planning/INIT_PLAN.md](docs/planning/INIT_PLAN.md) |
+| デプロイ手順（Cloudflare Pages） | [docs/ops/CLOUDFLARE_PAGES.md](docs/ops/CLOUDFLARE_PAGES.md) |
+| 一覧の入口 | [docs/README.md](docs/README.md) |
+
+## デプロイ
+
+Cloudflare Pages のビルドコマンドは `bun run build`、出力ディレクトリは `dist` です。ダッシュボードの Git 連携と GitHub Actions + wrangler の 2 経路を [docs/ops/CLOUDFLARE_PAGES.md](docs/ops/CLOUDFLARE_PAGES.md) にまとめています。
+
+## どのツールで読まれるか
+
+指示ファイルの正本は [AGENTS.md](AGENTS.md)（Linux Foundation の Agentic AI Foundation が管理する公開標準）です。`CLAUDE.md` は `AGENTS.md` への symlink、`.claude/` は `.agent/` への symlink なので、Claude Code からも同じ内容が読まれます。詳しい対応は AGENTS.md §8.2 と [.agent/README.md](.agent/README.md) を参照してください。
+
+## ライセンス
+
+[MIT](LICENSE)

@@ -1,29 +1,28 @@
 # docs/arch — 仕様書
 
-ここはテンプレートの **目的と構成** の説明です。派生先では利用者の仕様に書き換えてください。進捗は `../task-list.md`、個別の計画は `../planning/`。
+`cubic-world` の**何を作るか**（[product.md](./product.md)）と**どう作るか**（[architecture.md](./architecture.md)）を置きます。進捗は [`../task-list.md`](../task-list.md)、個別の計画は [`../planning/`](../planning/README.md)。
 
-TEMPLATE_REPO は、AI Agent に作業を任せる際の**規約・知識・進捗管理・ドキュメントの土台**を提供する、Bun と TypeScript 用の空テンプレートです。ソフトウェア開発に限らず、文書作成・調査・データ整理・設定作業など、分野を問わず使えることを目指しています。アプリのコード・テスト・サンプルは同梱しません（派生先で追加します）。
+cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリです。Vite + React + Babylon.js を予定し、静的成果物を Cloudflare Pages で公開します。現在は初期設定が終わった段階で、アプリのコードはまだありません。
 
 ## 実装・変更時に守ること
 
-1. **仕様と実物を一致させる**。構成を変えたら、本ディレクトリと `../README.md`・`../../AGENTS.md` を同じ変更で更新する。
-2. **ADR に反する変更をしない**。覆す場合は `../adr/` に新しい ADR を追加してから変える。
-3. **分野固有の内容を共通部分に混ぜない**。特定の言語・ツール・分野の手順は、`AGENTS.md §6` またはプロジェクト側の文書に書く。
+1. **仕様と実物を一致させる**。構成を変えたら、本ディレクトリと [`../../README.md`](../../README.md)・[`../../AGENTS.md §6`](../../AGENTS.md) を同じ変更で更新する。
+2. **存在しないパスや予定を断定で書かない**。未導入の構成は「未導入」「予定」と明示する。
+3. **ADR に反する変更をしない**。覆す場合は [`../adr/`](../adr/README.md) に新しい ADR を追加してから変える。
 4. **ファイル名は短く正確に**。単語の区切りはハイフン 1 つ（`--` のような連続は使わない）。
 
 ## 読み方
 
 | 状況 | 最初に読むもの |
-|---|---|
-| テンプレートの目的を知りたい | [product.md](./product.md) |
-| 構成を知りたい | [architecture.md](./architecture.md)（初期設定で埋める。今は最小限） |
-| 新規プロジェクトを実プロジェクトへ合わせたい | [`../../.agent/skills/project-init/SKILL.md`](../../.agent/skills/project-init/SKILL.md) |
-| なぜそうなっているか知りたい | [`../adr/`](../adr/README.md) |
-| 派生プロジェクトの進捗を知りたい | [`../task-list.md`](../task-list.md) |
+| :--- | :--- |
+| 何を作るのかを知りたい | [product.md](./product.md) |
+| 構成と責務を知りたい | [architecture.md](./architecture.md) |
+| 次にやることを知りたい | [`../task-list.md`](../task-list.md) |
+| なぜそう決めたかを知りたい | [`../adr/`](../adr/README.md) |
 
 ## 仕様書一覧
 
 | ファイル | 内容 |
-|---|---|
-| [product.md](./product.md) | テンプレートの目的・対象・用語 |
-| [architecture.md](./architecture.md) | ディレクトリ構成と責務の分担（初期設定で埋める） |
+| :--- | :--- |
+| [product.md](./product.md) | 目的・対象・最初のマイルストーン・非目標・用語 |
+| [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |

@@ -1,3 +1,47 @@
 # アーキテクチャ
 
-構成と設計判断はまだ決まっていない。初期設定（[`project-init`](../../.agent/skills/project-init/SKILL.md)）で、実在するディレクトリと責務の分担だけをここに書く。存在しないパスや予定を書かない。
+> 現在は**初期設定だけが完了**した状態です。アプリのコードはまだ無く、ここには実在するディレクトリと責務だけを書きます。アプリの構成が決まったら、同じ変更でこの文書を更新します。
+
+## 1. 現在の構成
+
+```
+cubic-world/
+├── AGENTS.md            # Agent が守る作業規約（§6 がこのプロジェクト固有）
+├── README.md            # 概要・セットアップ・デプロイの入口
+├── .agent/              # Agent 設定（rules / skills / hooks / agents / commands）
+├── docs/                # 仕様・計画・調査・監査・運用・進捗
+├── scripts/             # 検証ゲート（bun run check の 9 本）と運用 CLI
+├── .githooks/           # pre-commit（bun run check）と commit-msg
+├── .github/             # CI・依存レビュー・Dependabot・SECURITY.md
+├── package.json         # 依存とコマンドの正本（Bun 1.4.4）
+├── bun.lock             # 依存の固定
+├── tsconfig.json        # 検証スクリプトの型検査
+├── biome.json           # 整形と Lint
+├── knip.jsonc           # 未使用コード・依存の除外設定
+└── Makefile             # bun run への互換入口
+```
+
+## 2. 責務の分担
+
+| 層 | 実体 | 責務 |
+| :--- | :--- | :--- |
+| 指示 | `AGENTS.md`・`.agent/` | 進め方の規約、分野別の手順、トリガー別のチェック |
+| 記録 | `docs/` | 仕様・計画・進捗・判断（`task-list.md` が正本） |
+| 検証 | `scripts/`・`.githooks/`・`.github/workflows/` | ローカルと CI で同じゲートを通す |
+| 依存 | `package.json`・`bun.lock` | 実行環境の再現 |
+
+## 3. 実行環境
+
+| 項目 | 値 |
+| :--- | :--- |
+| ランタイム | Bun 1.4.4（`packageManager`。Node.js は npm bin の実行経路のみ） |
+| 検証 | `bun run check`（9 ゲート）と `bun run knip` |
+| 公開 | Cloudflare Pages（ビルド `bun run build`、出力 `dist`）。手順は [`docs/ops/CLOUDFLARE_PAGES.md`](../ops/CLOUDFLARE_PAGES.md) |
+
+## 4. アプリの構成（未導入）
+
+Vite + React + Babylon.js の構成は T1（[`docs/task-list.md`](../task-list.md)）で追加します。追加時は次の 3 点を同じ変更で記録します。
+
+1. 実際に作ったディレクトリと責務を本節に書く。
+2. `package.json` の scripts（開発サーバー・ビルド）と `AGENTS.md §6.1` を一致させる。
+3. 依存の方向（UI 層 → 3D 層 → Babylon.js）と、境界をまたぐ import のルールを決めて書く。

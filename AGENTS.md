@@ -113,33 +113,57 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 - [ ] `git push origin <セッション固定ブランチ>` が完了している（§4.4）
 - [ ] `main` 向け PR を作成し、URL を報告している（§4.4）
 
-## 6. プロジェクト固有の遵守事項（テンプレート利用時に追記する）
+## 6. プロジェクト固有の遵守事項（cubic-world）
 
-> この節だけ**プロジェクトごとに書き換える**。過去に踏んだ地雷・確立した運用ルールの集約場所。計画書と矛盾すれば計画書を優先し、それ以外は本節を厳守する。不要な小節は削除してよい。
+> `cubic-world`（ブラウザで動く 3D・ボクセル系 Web アプリ）固有の規約。過去に踏んだ地雷・確立した運用ルールの集約場所。計画書と矛盾すれば計画書を優先し、それ以外は本節を厳守する。
 
 ### 6.1 環境・ツールチェーン・検証コマンド（Commands / Setup）
-- **検証の正本**: `bun run check`（内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査の 9 ゲート）。`make check` は同じ入口。個別検査は `bun run links` / `mermaid` / `agents` / `lang` / `index` / `shell` / `length`。未使用コード・依存は `bun run knip`。CI も Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` と `bun run knip` を実行する。CI 専用ゲート（actionlint / zizmor・OSV-Scanner・gitleaks）と Dependabot・GitHub 設定の運用は `docs/ops/index.md` を参照。**テストはまだ無い**: アプリのコードと一緒に追加し、`package.json` の `test` と `scripts/check.ts` のゲートに載せてから本節に書く。
-- **Git フック**: `bun install` の postinstall が `.githooks` を有効化する。既存の commit-msg / pre-commit は上書きせず連鎖実行し、再実行は `bun run hooks:install`。実行可能なフックの無い `core.hooksPath`（Husky を外したあとの残骸など）は旧値と戻し方を表示して切り替え、実行中のフックがある `core.hooksPath` は変えずに止まる（置き換えは `bun run hooks:install --force`）。postinstall は導入できないときも警告だけで `bun install` を失敗させない。詳細は `docs/ops/index.md`。
-- **セットアップ**: Bun 1.4.4 以降が前提（`package.json` の `packageManager`）。依存は `bun install --frozen-lockfile` で固定し、postinstall が `.githooks` を有効化する。**このリポジトリは空のテンプレート**で、アプリのコードもテストもサンプルも入っていない。初期設定（README・本節・`docs/`・`project-overview` の書き換え）は対話 UI や生成 CLI を使わず、`.agent/skills/project-init/SKILL.md` の手順で Agent が直接書く。OS とパッケージマネージャの判定（Termux / apt / Homebrew / winget）は `scripts/setup-env.ts`、GitHub 側の一括設定は `bun run github:settings --apply`（画面手順は `docs/ops/GITHUB_SETTINGS.md`）、読み取り専用の Git/PR レポートは `bun run git:report -- --json`。
-- 初期セットアップ手順 / 言語・ランタイムのバージョン / パッケージマネージャ / 主要ライブラリのバージョン方針
-- **検証コマンド**（§3.1 の正本。追加した検査は `bun run check` のゲートと本節の両方に書く）
+
+- **前提**: Bun 1.4.4 以降（`package.json` の `packageManager`）。Node.js は CI の補助経路（npm bin の実行経路）にだけ使う。
+- **セットアップ**: `bun install --frozen-lockfile`。postinstall が `.githooks` を有効化し、既存の commit-msg / pre-commit は連鎖実行する（再実行は `bun run hooks:install`）。
+- **アプリ構成（予定・未導入）**: Vite 8.4.0 / React 19.3.1 / @vitejs/plugin-react 6.3.0 / @babylonjs/core 9.38.0 / Tailwind CSS 4.3.5 / TypeScript 6.0.3（npm のスコープ付きパッケージ名はそのまま書く）。導入は `docs/task-list.md` の T1 で行い、`package.json`・本節・[docs/arch/architecture.md](docs/arch/architecture.md) を同じ変更で更新する。**導入前の依存を「使える」前提で書かない。**
+- **検証の正本**: `bun run check`（内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査の 9 ゲート）と `bun run knip`。`make check` は同じ入口。個別は `bun run links` / `mermaid` / `lang` / `agents` / `index` / `shell` / `length`。
+- **テストはまだ無い**: T1 以降でアプリコードと一緒に追加し、`package.json` の `test` と `scripts/check.ts` のゲートに載せてから本節に書く。
+- **Git フック**: `bun install` の postinstall が `.githooks` を有効化する。既存の commit-msg / pre-commit は上書きせず連鎖実行し、再実行は `bun run hooks:install`。実行可能なフックの無い `core.hooksPath` は旧値を表示して切り替え、実行中のフックがある場合は変えずに止まる（置き換えは `bun run hooks:install --force`）。postinstall は失敗させない。
+- **CI**: `.github/workflows/ci.yml` が Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` と `bun run knip` を実行する。CI 専用ゲート（actionlint / zizmor・OSV-Scanner・gitleaks）と Dependabot・GitHub 設定の運用は [docs/ops/index.md](docs/ops/index.md) を参照。
+- **運用 CLI**: `bun run github:settings`（GitHub 側の設定。既定は dry-run で、`--apply` で適用と検証）、`bun run git:report -- --json`（読み取り専用の Git/PR レポート）、OS とパッケージマネージャの判定は `scripts/setup-env.ts`。
+- **デプロイ**: Cloudflare Pages（ビルド `bun run build`、出力 `dist`）。手順は [docs/ops/CLOUDFLARE_PAGES.md](docs/ops/CLOUDFLARE_PAGES.md)。Pages の v3 ビルドイメージは Bun 1.4.4 を既定で含む。
 
 ### 6.2 サンドボックス制約（乗り越えず、迂回する）
-（例）外部 API に到達不可 / ブラウザバイナリの install 不可 等、修正対象ではない恒常的制約とその対処。
+
+| 制約 | 対処 |
+| :--- | :--- |
+| サンドボックスに Bun が最初から入っていない | `npm install -g bun@1.4.4` で導入してから `bun install`。導入は環境設定だけで、リポジトリは変更しない |
+| ブラウザ・GPU・WebGL が無い | 描画と操作の実機確認は人間が行う。Agent はビルド成功・型検査・単体テストまでを証拠にする |
+| Cloudflare のアカウントと API トークンが無い | デプロイは人間が実行する。Agent は手順と設定の文書化まで |
+| 到達できる外部ホストが限られる（github.com / npm / PyPI など） | 依存は npm レジストリ経由で取得する。Web 検索と公式ドキュメントの取得は読み取りだけに使う |
 
 ### 6.3 リポジトリ固有の Git 制約
-（例）特定ディレクトリへの書き込み不可・不変ディレクトリの存在など。
+
+- 作業ブランチはセッション固定（§4.4）。`main` には直接 push しない。
+- `dist/`・`node_modules/`・生成物は commit しない（`.gitignore`）。
+- `bun.lock` は commit 対象。依存を変えたら同じ commit に含める。
 
 ### 6.4 実装ルール
-（例）設計方針・命名規則・依存の方向、過去に踏んだ地雷と回避策など。
+
+- Babylon.js は ES6 パッケージ（@babylonjs/core）から**必要なモジュールだけ** import する。副作用 import（MeshBuilder などのモジュール）が要る API は、その import を明示して書く。
+- React からエンジンを扱うときは、マウント時に生成し、アンマウントで `dispose()` する。1 画面 1 エンジン 1 シーンを守る。
+- 依存は最小限に追加する。追加した依存は実際に import される状態にしてから commit する（未使用の依存は `bun run knip` が落とす）。
+- 実機で見ていない描画を「表示できる」「動く」と書かない（§7.3）。
+- 座標は右手系・Y 上、単位は m（Babylon の既定）で扱う。
 
 ### 6.5 Lint・フォーマット特有ルール（Code Style）
-（例）ignore コメントの置き場所・自動生成ファイルの除外設定、文書の校正ルールなど。
+
+- Biome 2.5.15 が正本。整形は `bun run format`、検査は `bun run check`。`dist/` は対象外。
+- 抑制コメント（`biome-ignore`）は対象行の直前に置き、理由を 1 行で書く。無効化で逃げず根本原因を直す（§3.2）。
 
 ### 6.6 成果物・表現ルール
-（例）出力形式・用語集・表記ゆれの統一方針、図表の規格、データの単位など。
+
+- 用語は [docs/arch/product.md](docs/arch/product.md) の用語表に合わせる（ワールド / ボクセル / チャンク / プレイヤー）。
+- 3D の見た目に関する記述は、実機で確認したか未確認かを明示する。
 
 ### 6.7 ドキュメント運用
+
 - 目次と運用ルール `docs/README.md` / 進捗の正本 `docs/task-list.md`（状態定義・証拠記録のルールは冒頭）/ 仕様 `docs/arch/` / 計画 `docs/planning/`（`docs/planning/_TEMPLATE.md` 形式）/ 調査 `docs/research/` / 監査 `docs/audit/` / 運用 `docs/ops/`
 - ドキュメントを追加・削除・移動したら `docs/README.md` の目次を必ず更新する。ファイル名は短く正確、単語の区切りはハイフン 1 つ（`--` のような連続は使わない）。
 

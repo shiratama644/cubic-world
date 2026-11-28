@@ -1,6 +1,6 @@
 # docs/planning — プロジェクトの計画書
 
-利用者が新しいプロジェクトで決めた作業の目的・範囲・完了条件を記録します。テンプレート本体の開発計画は同梱しません。
+`cubic-world` で決めた作業の目的・範囲・完了条件を記録します。進捗の正本は [`../task-list.md`](../task-list.md) で、計画書はその補助です。
 
 1. [`../task-list.md`](../task-list.md) に新しいタスク ID と完了条件を登録します。
 2. [`_TEMPLATE.md`](./_TEMPLATE.md) をコピーし、対象タスクの計画書を作ります。ファイル名は `{TOPIC}_PLAN.md`。まだ計画の承認を得ていない場合、[`project-init`](../../.agent/skills/project-init/SKILL.md) の手順に従います。
@@ -11,5 +11,7 @@
 | 文書 | 用途 |
 |---|---|
 | [`_TEMPLATE.md`](./_TEMPLATE.md) | 新しい計画書の書式 |
+| [`INIT_PLAN.md`](./INIT_PLAN.md) | 初期設定の承認済み計画（2026-11-28） |
+| [`INIT_STATE.md`](./INIT_STATE.md) | 初期設定の作業記憶（スロット・予算・承認記録） |
 
-プロジェクト固有の計画書はまだありません。初期設定時に必要なら `INIT_STATE.md`（承認前の作業記憶）と `INIT_PLAN.md`（承認された計画）を作成します。これらはテンプレート本体には含めません。
+個別機能の計画書はまだありません。新しい計画は `_TEMPLATE.md` をコピーして作り、[`../task-list.md`](../task-list.md) にタスク ID を登録してから書き始めます。

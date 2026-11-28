@@ -1,5 +1,5 @@
 {
-  "name": "template-repo",
+  "name": "cubic-world",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -39,5 +39,6 @@
   },
   "patchedDependencies": {
     "agents-md-lint@1.0.1": "patches/agents-md-lint@1.0.1.patch"
-  }
+  },
+  "description": "ブラウザで動く 3D・ボクセル系の Web アプリ（Vite + React + Babylon.js）"
 }
