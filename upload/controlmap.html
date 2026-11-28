@@ -432,43 +432,69 @@
       flex-shrink: 0;
     }
 
-    /* Keybind 2x2 Grid */
-    .keybind-grid {
+    /* Keybind combo (multi-key chips) */
+    .keybind-combo {
       display: flex;
       flex-direction: column;
-      gap: 2.4vh;
+      gap: 1.2vh;
       padding-top: 0.5vh;
     }
 
-    .keybind-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+    .keybind-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5vw 0.6vw;
       align-items: center;
-      gap: 0.6vw;
+      min-height: 4vh;
     }
 
-    .keybind-slot {
+    .keybind-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4vw;
+      background: #232323;
+      border: 1px solid #4a4a4a;
+      color: #ffffff;
+      font-size: 2.6vh;
+      padding: 0.4vh 0.7vw;
+      white-space: nowrap;
+    }
+
+    .keybind-chip-remove {
       background: transparent;
       border: none;
-      color: #ffffff;
+      color: #9a9a9a;
       font-family: var(--font-main);
-      font-size: 3.0vh;
-      text-align: center;
-      padding: 0.4vh 0.2vw;
+      font-size: 2.2vh;
+      line-height: 1;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      padding: 0;
     }
 
-    .keybind-slot:active {
+    .keybind-chip-remove:hover {
       color: var(--accent-teal);
     }
 
-    .keybind-plus {
-      color: #cccccc;
+    .keybind-empty {
+      color: #8b8b8b;
       font-size: 2.6vh;
-      text-align: center;
+    }
+
+    .keybind-edit-btn {
+      align-self: flex-start;
+      background: #2b2b2b;
+      border: 1px solid #5a5a5a;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: 2.5vh;
+      padding: 0.7vh 1.2vw;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .keybind-edit-btn:hover {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
     }
 
     .orientation-trigger {
@@ -1288,6 +1314,378 @@
       resize: vertical;
     }
 
+    /* Keybind combo (property panel) */
+    .keybind-combo {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2vh;
+      align-items: flex-start;
+      max-width: 100%;
+    }
+
+    .keybind-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8vh 0.6vw;
+      min-height: 2.6vh;
+      align-items: center;
+    }
+
+    .keybind-empty {
+      color: #8b8b8b;
+      font-size: 2.4vh;
+    }
+
+    .keybind-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5vw;
+      padding: 0.5vh 0.9vw;
+      background: #2f2f2f;
+      border: 1px solid #4a4a4a;
+      color: #ffffff;
+      font-size: 2.4vh;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .keybind-chip-remove {
+      background: transparent;
+      border: none;
+      color: #bdbdbd;
+      font-size: 2.8vh;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .keybind-chip-remove:hover,
+    .keybind-chip-remove:active {
+      color: #ffffff;
+    }
+
+    .keybind-edit-btn {
+      padding: 1.1vh 1.6vw;
+      background: #3a3a3a;
+      border: 1px solid #5a5a5a;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: 2.5vh;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .keybind-edit-btn:active {
+      background: #4a4a4a;
+    }
+
+    /* Keybind modal: multi-select state */
+    .kb-selection {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.8vh 0.6vw;
+      min-height: 3.4vh;
+    }
+
+    .kb-selection-empty {
+      color: #8b8b8b;
+      font-size: clamp(10px, 2.3vh, 13px);
+    }
+
+    .kb-selection-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5vw;
+      padding: 0.45vh 0.9vw;
+      background: #2f2f2f;
+      border: 1px solid #4a4a4a;
+      font-size: clamp(10px, 2.3vh, 13px);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .kb-selection-chip-remove {
+      background: transparent;
+      border: none;
+      color: #bdbdbd;
+      font-size: clamp(12px, 2.6vh, 15px);
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .kb-selection-chip-remove:hover {
+      color: #ffffff;
+    }
+
+    .kb-conflict-note {
+      color: #e0a400;
+      font-size: clamp(10px, 2.2vh, 12px);
+      line-height: 1.45;
+    }
+
+    .kb-key.is-conflict-key {
+      border-color: #e0a400;
+      color: #ffd166;
+    }
+
+    .kb-key.is-conflict-key.is-selected-key {
+      color: #111111;
+    }
+
+    /* Demo overlay (log + interactive controls) */
+    #demo-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      background: var(--bg-canvas);
+    }
+
+    #demo-overlay.is-open {
+      display: flex;
+    }
+
+    .demo-header {
+      display: flex;
+      align-items: center;
+      gap: 1.2vw;
+      padding: 1.2vh 1.6vw;
+      background: #1b1b1b;
+      border-bottom: 1px solid #3a3a3a;
+      flex-shrink: 0;
+    }
+
+    .demo-title {
+      font-size: clamp(12px, 3vh, 16px);
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .demo-hint {
+      font-size: clamp(10px, 2.2vh, 12px);
+      color: #8f8f8f;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .demo-held {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: auto;
+      margin-right: 1vw;
+      align-items: center;
+    }
+
+    .demo-held-chip {
+      background: #2f2f2f;
+      border: 1px solid #4a4a4a;
+      padding: 0.4vh 0.7vw;
+      font-size: clamp(10px, 2.2vh, 12px);
+      white-space: nowrap;
+    }
+
+    .demo-held-empty {
+      color: #8b8b8b;
+      font-size: clamp(10px, 2.2vh, 12px);
+    }
+
+    .demo-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    #demo-stage {
+      position: relative;
+      flex: 1 1 auto;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .demo-control {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4vh;
+      padding: 4px;
+      border: 1px solid #4a4a4a;
+      border-radius: 6px;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: inherit;
+      cursor: pointer;
+      touch-action: none;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .demo-control:hover {
+      border-color: var(--accent-teal);
+    }
+
+    .demo-control.is-sub {
+      border-style: dashed;
+    }
+
+    .demo-control-name {
+      font-size: clamp(11px, 2.7vh, 16px);
+      font-weight: 600;
+      text-align: center;
+      white-space: pre-line;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .demo-control-keys {
+      font-size: clamp(9px, 2vh, 12px);
+      color: #d0d0d0;
+      text-align: center;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .demo-sub-tray {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1vw;
+      padding: 1.2vh 1.4vw;
+      background: rgba(12, 12, 12, 0.9);
+      border-top: 1px solid #333333;
+      z-index: 2;
+    }
+
+    .demo-sub-tray-title {
+      font-size: clamp(10px, 2.2vh, 13px);
+      color: #9a9a9a;
+      white-space: nowrap;
+    }
+
+    .demo-control.in-tray {
+      position: static;
+      width: auto;
+      min-width: 96px;
+      height: auto;
+      min-height: 60px;
+      padding: 1vh 1.2vw;
+    }
+
+    .demo-control.is-active {
+      outline: 2px solid var(--accent-teal);
+      outline-offset: 2px;
+    }
+
+    .demo-empty {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      color: #8b8b8b;
+      font-size: clamp(12px, 3vh, 15px);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .demo-log-wrap {
+      width: clamp(220px, 30vw, 400px);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #3a3a3a;
+      background: #151515;
+      min-height: 0;
+    }
+
+    .demo-log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 1vh 1vw;
+      border-bottom: 1px solid #333333;
+      font-size: clamp(11px, 2.4vh, 13px);
+      color: #cccccc;
+      flex-shrink: 0;
+    }
+
+    .demo-log {
+      list-style: none;
+      margin: 0;
+      padding: 0.8vh 1vw;
+      overflow-y: auto;
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(10px, 2.2vh, 12px);
+    }
+
+    .demo-log li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8vw;
+      padding: 0.5vh 0;
+      border-bottom: 1px solid #232323;
+      line-height: 1.4;
+    }
+
+    .log-time {
+      color: #777777;
+      flex: 0 0 auto;
+    }
+
+    .log-kind {
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .kind-press {
+      color: var(--accent-teal);
+    }
+
+    .kind-release {
+      color: #e08e8e;
+    }
+
+    .kind-wheel {
+      color: var(--slider-cyan);
+    }
+
+    .kind-fire {
+      color: #7ddc8a;
+    }
+
+    .kind-end {
+      color: #9a9a9a;
+    }
+
+    .kind-info {
+      color: #cfcfcf;
+    }
+
+    .log-name {
+      color: #ffffff;
+      flex: 0 1 auto;
+    }
+
+    .log-keys {
+      color: #bdbdbd;
+      flex: 1 1 auto;
+      text-align: right;
+    }
+
     /* Toast */
     #toast {
       position: fixed;
@@ -1379,6 +1777,7 @@
 
     <!-- Right-Edge Context Menu -->
     <nav id="cogwheel-context-menu" aria-label="Context Menu">
+      <button class="context-menu-item" data-menu="demo" type="button">デモを実行</button>
       <button class="context-menu-item" data-menu="add-button" type="button">ボタンを追加</button>
       <button class="context-menu-item" data-menu="add-drawer" type="button">ボタンドロワーの追加</button>
       <button class="context-menu-item" data-menu="add-joystick" type="button">ジョイスティックを追加</button>
@@ -1401,6 +1800,26 @@
       </div>
       <div id="modal-body" class="modal-body"></div>
       <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Demo overlay (interactive controls + log) -->
+  <div id="demo-overlay" role="dialog" aria-modal="true" aria-label="デモを実行">
+    <div class="demo-header">
+      <span class="demo-title">デモを実行 — コントロールマップ</span>
+      <span class="demo-hint">パッド・キー・マウス・ホイールで操作（Esc で終了）</span>
+      <div id="demo-held" class="demo-held"></div>
+      <button id="demo-close" class="modal-btn" type="button">閉じる</button>
+    </div>
+    <div class="demo-body">
+      <div id="demo-stage"></div>
+      <div class="demo-log-wrap">
+        <div class="demo-log-head">
+          <span>ログ（押下・解放・ホイール）</span>
+          <button id="demo-log-clear" class="modal-btn" type="button">クリア</button>
+        </div>
+        <ol id="demo-log" class="demo-log"></ol>
+      </div>
     </div>
   </div>
 
@@ -1458,6 +1877,127 @@
         menuOpen: false,
         panelSide: null, // "right" | "left" | null
       };
+
+      /* ---------- Key Combo Model ---------- */
+      // 優先順位: 1 Ctrl / 2 Alt / 3 Shift / 4 Win / 5 マウスボタン / 6 キーボード / 7 ホイール。
+      // 登録時は選択順を無視してこの順序へ正規化し、押下は昇順・解放は逆順で扱う。
+      const KEY_META = {
+        LCTRL: { priority: 1, order: 0 },
+        RCTRL: { priority: 1, order: 1 },
+        LALT: { priority: 2, order: 0 },
+        RALT: { priority: 2, order: 1 },
+        LSHIFT: { priority: 3, order: 0 },
+        RSHIFT: { priority: 3, order: 1 },
+        WIN: { priority: 4, order: 0 },
+        MOUSE_LEFT: { priority: 5, order: 0 },
+        MOUSE_RIGHT: { priority: 5, order: 1 },
+        MOUSE_MIDDLE: { priority: 5, order: 2 },
+        MOUSE_4: { priority: 5, order: 3 },
+        MOUSE_5: { priority: 5, order: 4 },
+        WHEEL_UP: { priority: 7, order: 0 },
+        WHEEL_DOWN: { priority: 7, order: 1 },
+      };
+
+      // キーボードの図と同じ並び。同じ優先度の中を安定して並べるために使う。
+      const KEYBOARD_ORDER = [
+        "ESC",
+        "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
+        "F13", "F14", "F15", "F16", "F17", "F18", "F19", "F20", "F21", "F22", "F23", "F24",
+        "PRTSC", "SCRLK", "PAUSE",
+        "`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "BACKSPACE",
+        "TAB", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "\\",
+        "CAPS", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "ENTER",
+        "LSHIFT", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "RSHIFT",
+        "LCTRL", "WIN", "LALT", "SPACE", "RALT", "FN", "MENU", "RCTRL",
+        "INS", "HOME", "PGUP", "DEL", "END", "PGDN", "UP", "LEFT", "DOWN", "RIGHT",
+        "NUM", "NP/", "NP*", "NP-", "NP7", "NP8", "NP9", "NP+", "NP4", "NP5", "NP6",
+        "NP1", "NP2", "NP3", "NP_ENTER", "NP0", "NP.",
+      ];
+
+      const KEYBOARD_ORDER_INDEX = new Map(KEYBOARD_ORDER.map((key, index) => [key, index]));
+
+      /** キーボードキー内の並び（英字 → 数字 → F キー → 記号・特殊キー）。 */
+      function keyboardOrderOf(key) {
+        if (/^[A-Z]$/.test(key)) return key.charCodeAt(0) - 65;
+        if (/^\d$/.test(key)) return 100 + Number(key);
+        const fnMatch = /^F(\d{1,2})$/.exec(key);
+        if (fnMatch) return 200 + Number(fnMatch[1]);
+        const index = KEYBOARD_ORDER_INDEX.get(key);
+        return 400 + (index === undefined ? 900 : index);
+      }
+
+      function keyMeta(key) {
+        if (KEY_META[key]) return KEY_META[key];
+        return { priority: 6, order: keyboardOrderOf(key) };
+      }
+
+      function compareKeys(a, b) {
+        const ma = keyMeta(a);
+        const mb = keyMeta(b);
+        if (ma.priority !== mb.priority) return ma.priority - mb.priority;
+        if (ma.order !== mb.order) return ma.order - mb.order;
+        return a.localeCompare(b);
+      }
+
+      /** 重複を除き、優先順位の昇順へ正規化する（登録時の選択順は無視する）。 */
+      function sortKeybinds(keys) {
+        const unique = [];
+        (Array.isArray(keys) ? keys : []).forEach((raw) => {
+          const key = String(raw ?? "").trim();
+          if (!key || key === "UNKNOWN" || unique.includes(key)) return;
+          unique.push(key);
+        });
+        return unique.sort(compareKeys);
+      }
+
+      /** 旧形式（4 スロットの配列）を含む保存データを現行形式へ移行する。 */
+      function normalizeKeybinds(raw) {
+        return sortKeybinds(raw);
+      }
+
+      function keybindsOf(ctrl) {
+        return normalizeKeybinds(ctrl?.keybinds);
+      }
+
+      function isWheelKey(key) {
+        return keyMeta(key).priority === 7;
+      }
+
+      /** 押し続ける必要があるキー（ホイールは独立イベントなので除外する）。 */
+      function keybindsRequiringHold(ctrl) {
+        return keybindsOf(ctrl).filter((key) => !isWheelKey(key));
+      }
+
+      function keybindsUsingWheel(ctrl) {
+        return keybindsOf(ctrl).filter(isWheelKey);
+      }
+
+      function keybindLabel(key) {
+        const labels = {
+          LCTRL: "Ctrl",
+          RCTRL: "Ctrl",
+          LALT: "Alt",
+          RALT: "Alt",
+          LSHIFT: "Shift",
+          RSHIFT: "Shift",
+          WIN: "Win",
+          SPACE: "Space",
+          MOUSE_LEFT: "左クリック",
+          MOUSE_RIGHT: "右クリック",
+          MOUSE_MIDDLE: "中クリック",
+          MOUSE_4: "サイド1",
+          MOUSE_5: "サイド2",
+          WHEEL_UP: "ホイール↑",
+          WHEEL_DOWN: "ホイール↓",
+        };
+        return labels[key] || key;
+      }
+
+      /** "Ctrl → A" の形。順序は渡された配列のまま（押下は昇順、解放は逆順）。 */
+      function comboLabel(keys) {
+        if (!keys.length) return "（キーなし）";
+        return keys.map(keybindLabel).join(" → ");
+      }
 
       /* ---------- Coordinate & Scale Helpers ---------- */
       function getScale() {
@@ -1590,7 +2130,7 @@
           name: "New",
           width,
           height,
-          keybinds: ["UNKNOWN", "UNKNOWN", "UNKNOWN", "UNKNOWN"],
+          keybinds: [],
           toggleable: false,
           mousePassthrough: false,
           swipeable: false,
@@ -1672,7 +2212,7 @@
         return {
           type: "SubButton",
           name: "Sub",
-          keybinds: ["UNKNOWN", "UNKNOWN", "UNKNOWN", "UNKNOWN"],
+          keybinds: [],
           toggleable: false,
           mousePassthrough: false,
           swipeable: false,
@@ -2412,38 +2952,51 @@
 
       function addKeybindsField(ctrl) {
         const wrap = createFieldWrapper("割り当て");
-        const grid = document.createElement("div");
-        grid.className = "keybind-grid";
+        const combo = document.createElement("div");
+        combo.className = "keybind-combo";
 
-        for (let r = 0; r < 2; r++) {
-          const row = document.createElement("div");
-          row.className = "keybind-row";
-          const idx1 = r * 2;
-          const idx2 = r * 2 + 1;
+        const chips = document.createElement("div");
+        chips.className = "keybind-chips";
+        const keys = keybindsOf(ctrl);
 
-          const btn1 = document.createElement("button");
-          btn1.type = "button";
-          btn1.className = "keybind-slot";
-          btn1.textContent = ctrl.keybinds[idx1] || "UNKNOWN";
-          btn1.addEventListener("click", () => openKeybindModal(ctrl, idx1, btn1));
+        if (keys.length === 0) {
+          const empty = document.createElement("span");
+          empty.className = "keybind-empty";
+          empty.textContent = "未割り当て";
+          chips.appendChild(empty);
+        } else {
+          keys.forEach((key) => {
+            const chip = document.createElement("span");
+            chip.className = "keybind-chip";
 
-          const plus = document.createElement("span");
-          plus.className = "keybind-plus";
-          plus.textContent = "+";
+            const label = document.createElement("span");
+            label.textContent = keybindLabel(key);
 
-          const btn2 = document.createElement("button");
-          btn2.type = "button";
-          btn2.className = "keybind-slot";
-          btn2.textContent = ctrl.keybinds[idx2] || "UNKNOWN";
-          btn2.addEventListener("click", () => openKeybindModal(ctrl, idx2, btn2));
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "keybind-chip-remove";
+            remove.textContent = "×";
+            remove.setAttribute("aria-label", `${keybindLabel(key)} を外す`);
+            remove.addEventListener("click", () => {
+              ctrl.keybinds = keybindsOf(ctrl).filter((k) => k !== key);
+              renderPropertyPanel();
+            });
 
-          row.appendChild(btn1);
-          row.appendChild(plus);
-          row.appendChild(btn2);
-          grid.appendChild(row);
+            chip.appendChild(label);
+            chip.appendChild(remove);
+            chips.appendChild(chip);
+          });
         }
 
-        wrap.appendChild(grid);
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "keybind-edit-btn";
+        edit.textContent = keys.length ? "キーを変更" : "キーを割り当て";
+        edit.addEventListener("click", () => openKeybindModal(ctrl, () => renderPropertyPanel()));
+
+        combo.appendChild(chips);
+        combo.appendChild(edit);
+        wrap.appendChild(combo);
         propertyPanel.appendChild(wrap);
       }
 
@@ -2744,7 +3297,7 @@
         if (e.target === modalBackdrop) closeModal();
       });
 
-      /* ---------- Full-Size ANSI Keyboard + 5-Button Mouse Keybind Modal ---------- */
+      /* ---------- Keybind Modal (multi-key combo) ---------- */
       function mapKeyboardEventCode(e) {
         const code = e.code || "";
         const key = (e.key || "").toUpperCase();
@@ -2804,351 +3357,852 @@
         return key || code || "UNKNOWN";
       }
 
-      function openKeybindModal(ctrl, slotIndex, slotBtn) {
-        const currentVal = ctrl.keybinds[slotIndex] || "UNKNOWN";
+      const KEYBOARD_MAIN_ROWS = [
+        {
+          className: "kb-row kb-frow",
+          items: [
+            { key: "ESC", cls: "small-lbl" },
+            { spacer: 0.88 },
+            { keys: ["F1", "F2", "F3", "F4"] },
+            { spacer: 0.44 },
+            { keys: ["F5", "F6", "F7", "F8"] },
+            { spacer: 0.44 },
+            { keys: ["F9", "F10", "F11", "F12"] },
+          ],
+        },
+        {
+          className: "kb-row",
+          items: [
+            { keys: ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="] },
+            { key: "BACKSPACE", label: "BKSP", width: 2, cls: "small-lbl" },
+          ],
+        },
+        {
+          className: "kb-row",
+          items: [
+            { key: "TAB", width: 1.5, cls: "small-lbl" },
+            { keys: ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]"] },
+            { key: "\\", width: 1.5 },
+          ],
+        },
+        {
+          className: "kb-row",
+          items: [
+            { key: "CAPS", width: 1.75, cls: "small-lbl" },
+            { keys: ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'"] },
+            { key: "ENTER", width: 2.25, cls: "small-lbl" },
+          ],
+        },
+        {
+          className: "kb-row",
+          items: [
+            { key: "LSHIFT", width: 2.25, cls: "small-lbl" },
+            { keys: ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"] },
+            { key: "RSHIFT", width: 2.75, cls: "small-lbl" },
+          ],
+        },
+        {
+          className: "kb-row",
+          items: [
+            { key: "LCTRL", width: 1.25, cls: "small-lbl" },
+            { key: "WIN", width: 1.25, cls: "small-lbl" },
+            { key: "LALT", width: 1.25, cls: "small-lbl" },
+            { key: "SPACE", width: 6.25, cls: "small-lbl" },
+            { key: "RALT", width: 1.25, cls: "small-lbl" },
+            { key: "FN", width: 1.25, cls: "small-lbl" },
+            { key: "MENU", width: 1.25, cls: "small-lbl" },
+            { key: "RCTRL", width: 1.25, cls: "small-lbl" },
+          ],
+        },
+      ];
 
-        function applyKeySelection(keyCode, sourceEl) {
-          ctrl.keybinds[slotIndex] = keyCode;
-          slotBtn.textContent = keyCode;
-          if (sourceEl && hasGsap) {
-            sourceEl.classList.add("is-selected-key");
-            gsap.fromTo(sourceEl, { scale: 0.9 }, { scale: 1, duration: 0.14, ease: "back.out(2)" });
-            setTimeout(() => closeModal(), 120);
-          } else {
-            closeModal();
-          }
-        }
+      const KEYBOARD_NAV_ROWS = [
+        { className: "kb-row kb-frow", items: [{ keys: ["PRTSC", "SCRLK", "PAUSE"] }] },
+        { className: "kb-row", items: [{ keys: ["INS", "HOME", "PGUP"] }] },
+        { className: "kb-row", items: [{ keys: ["DEL", "END", "PGDN"] }] },
+        { className: "kb-row", items: [] },
+        { className: "kb-row", items: [{ spacer: 1 }, { key: "UP", label: "↑" }] },
+        {
+          className: "kb-row",
+          items: [
+            { key: "LEFT", label: "←" },
+            { key: "DOWN", label: "↓" },
+            { key: "RIGHT", label: "→" },
+          ],
+        },
+      ];
 
-        function makeKeyBtn(label, val, widthU = 1, extraClass = "") {
+      const NUMPAD_ITEMS = [
+        { label: "NUM", val: "NUM", cls: "small-lbl", area: "1 / 1 / 2 / 2" },
+        { label: "/", val: "NP/", cls: "", area: "1 / 2 / 2 / 3" },
+        { label: "*", val: "NP*", cls: "", area: "1 / 3 / 2 / 4" },
+        { label: "-", val: "NP-", cls: "", area: "1 / 4 / 2 / 5" },
+        { label: "7", val: "NP7", cls: "", area: "2 / 1 / 3 / 2" },
+        { label: "8", val: "NP8", cls: "", area: "2 / 2 / 3 / 3" },
+        { label: "9", val: "NP9", cls: "", area: "2 / 3 / 3 / 4" },
+        { label: "+", val: "NP+", cls: "", area: "2 / 4 / 4 / 5" },
+        { label: "4", val: "NP4", cls: "", area: "3 / 1 / 4 / 2" },
+        { label: "5", val: "NP5", cls: "", area: "3 / 2 / 4 / 3" },
+        { label: "6", val: "NP6", cls: "", area: "3 / 3 / 4 / 4" },
+        { label: "1", val: "NP1", cls: "", area: "4 / 1 / 5 / 2" },
+        { label: "2", val: "NP2", cls: "", area: "4 / 2 / 5 / 3" },
+        { label: "3", val: "NP3", cls: "", area: "4 / 3 / 5 / 4" },
+        { label: "ENT", val: "NP_ENTER", cls: "small-lbl", area: "4 / 4 / 6 / 5" },
+        { label: "0", val: "NP0", cls: "", area: "5 / 1 / 6 / 3" },
+        { label: ".", val: "NP.", cls: "", area: "5 / 3 / 6 / 4" },
+      ];
+
+      /** キーボード図＋5 ボタンマウスを組み立て、キー要素を返す。 */
+      function createKeybindStage(onToggle, conflictedKeys) {
+        const stage = document.createElement("div");
+        stage.className = "kb-mouse-stage";
+        const keyEls = new Map();
+
+        const bind = (el, val) => {
+          el.dataset.keyval = val;
+          if (conflictedKeys.has(val)) el.classList.add("is-conflict-key");
+          el.addEventListener("click", () => onToggle(val));
+          keyEls.set(val, el);
+        };
+
+        const makeKey = ({ key, label, width = 1, cls = "" }) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = `kb-key${extraClass ? ` ${extraClass}` : ""}${currentVal === val ? " is-selected-key" : ""}`;
-          btn.style.width = `calc(var(--ku) * ${widthU} + var(--ku) * 0.12 * ${Math.max(0, Math.floor(widthU) - 1)})`;
-          btn.textContent = label;
-          btn.dataset.keyval = val;
-          btn.addEventListener("click", () => applyKeySelection(val, btn));
+          btn.className = `kb-key${cls ? ` ${cls}` : ""}`;
+          const extra = Math.max(0, Math.floor(width) - 1);
+          btn.style.width = `calc(var(--ku) * ${width} + var(--ku) * 0.12 * ${extra})`;
+          btn.textContent = label ?? key;
+          bind(btn, key);
           return btn;
-        }
+        };
+
+        const appendRow = (section, row) => {
+          const el = document.createElement("div");
+          el.className = row.className;
+          row.items.forEach((item) => {
+            if (item.spacer !== undefined) {
+              const spacer = document.createElement("div");
+              spacer.className = "kb-spacer";
+              spacer.style.width = `calc(var(--ku) * ${item.spacer})`;
+              el.appendChild(spacer);
+              return;
+            }
+            if (item.keys) {
+              item.keys.forEach((key) => {
+                el.appendChild(makeKey({ key }));
+              });
+              return;
+            }
+            el.appendChild(makeKey(item));
+          });
+          section.appendChild(el);
+        };
+
+        const keyboard = document.createElement("div");
+        keyboard.className = "full-keyboard";
+
+        const mainSection = document.createElement("div");
+        mainSection.className = "kb-section";
+        KEYBOARD_MAIN_ROWS.forEach((row) => {
+          appendRow(mainSection, row);
+        });
+
+        const navSection = document.createElement("div");
+        navSection.className = "kb-section";
+        KEYBOARD_NAV_ROWS.forEach((row) => {
+          appendRow(navSection, row);
+        });
+
+        const numSection = document.createElement("div");
+        numSection.className = "kb-section";
+        const leds = document.createElement("div");
+        leds.className = "kb-numpad-top-leds";
+        leds.innerHTML = `
+          <span><i class="kb-led-dot"></i>NUM</span>
+          <span><i class="kb-led-dot"></i>CAPS</span>
+          <span><i class="kb-led-dot"></i>SCRL</span>
+        `;
+        numSection.appendChild(leds);
+        const numGrid = document.createElement("div");
+        numGrid.className = "kb-numpad-grid";
+        NUMPAD_ITEMS.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `kb-key${item.cls ? ` ${item.cls}` : ""}`;
+          btn.style.gridArea = item.area;
+          btn.textContent = item.label;
+          bind(btn, item.val);
+          numGrid.appendChild(btn);
+        });
+        numSection.appendChild(numGrid);
+
+        keyboard.appendChild(mainSection);
+        keyboard.appendChild(navSection);
+        keyboard.appendChild(numSection);
+        stage.appendChild(keyboard);
+
+        /* 5 ボタンマウス（サイドボタン・ホイールは独立イベント） */
+        const mousePanel = document.createElement("div");
+        mousePanel.className = "mouse-panel";
+        const mouseTitle = document.createElement("div");
+        mouseTitle.className = "mouse-title";
+        mouseTitle.textContent = "MOUSE (5-BTN)";
+        mousePanel.appendChild(mouseTitle);
+
+        const shellWrap = document.createElement("div");
+        shellWrap.className = "mouse-shell-wrap";
+
+        const sideGroup = document.createElement("div");
+        sideGroup.className = "mouse-side-buttons";
+        [
+          { label: "MB5", val: "MOUSE_5", title: "Side Button 2 (Forward / Mouse 5)" },
+          { label: "MB4", val: "MOUSE_4", title: "Side Button 1 (Back / Mouse 4)" },
+        ].forEach((spec) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mouse-side-btn";
+          btn.textContent = spec.label;
+          btn.title = spec.title;
+          bind(btn, spec.val);
+          sideGroup.appendChild(btn);
+        });
+        shellWrap.appendChild(sideGroup);
+
+        const mouseBody = document.createElement("div");
+        mouseBody.className = "mouse-body";
+        const topButtons = document.createElement("div");
+        topButtons.className = "mouse-top-buttons";
+
+        const left = document.createElement("button");
+        left.type = "button";
+        left.className = "mouse-btn-top";
+        left.textContent = "LMB";
+        bind(left, "MOUSE_LEFT");
+
+        const right = document.createElement("button");
+        right.type = "button";
+        right.className = "mouse-btn-top";
+        right.textContent = "RMB";
+        bind(right, "MOUSE_RIGHT");
+
+        const middle = document.createElement("button");
+        middle.type = "button";
+        middle.className = "mouse-wheel-btn";
+        middle.textContent = "MMB";
+        bind(middle, "MOUSE_MIDDLE");
+
+        topButtons.appendChild(left);
+        topButtons.appendChild(right);
+        topButtons.appendChild(middle);
+        mouseBody.appendChild(topButtons);
+
+        const palm = document.createElement("div");
+        palm.className = "mouse-palm";
+        const wheelRow = document.createElement("div");
+        wheelRow.className = "mouse-wheel-subrow";
+        [
+          { label: "WHL↑", val: "WHEEL_UP" },
+          { label: "WHL↓", val: "WHEEL_DOWN" },
+        ].forEach((spec) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mouse-scroll-pill";
+          btn.textContent = spec.label;
+          bind(btn, spec.val);
+          wheelRow.appendChild(btn);
+        });
+        palm.appendChild(wheelRow);
+        const sideHint = document.createElement("div");
+        sideHint.textContent = "SIDE: MB4 / MB5";
+        palm.appendChild(sideHint);
+        mouseBody.appendChild(palm);
+
+        shellWrap.appendChild(mouseBody);
+        mousePanel.appendChild(shellWrap);
+        stage.appendChild(mousePanel);
+
+        return { stage, keyEls };
+      }
+
+      /** 他のコントロールが使っているキー（重複の注意表示に使う）。 */
+      function collectKeyConflicts(target) {
+        const conflicts = new Map();
+        forEachControl((ctrl) => {
+          if (!ctrl || ctrl === target) return;
+          keybindsOf(ctrl).forEach((key) => {
+            const names = conflicts.get(key) || [];
+            if (!names.includes(ctrl.name || "(無名)")) names.push(ctrl.name || "(無名)");
+            conflicts.set(key, names);
+          });
+        });
+        return conflicts;
+      }
+
+      function openKeybindModal(ctrl, onSaved) {
+        let draft = keybindsOf(ctrl);
+        let rerender = () => {};
+        const conflicts = collectKeyConflicts(ctrl);
 
         openModal(
-          `キー割り当て — スロット ${slotIndex + 1} (現在: ${currentVal})`,
+          `キー割り当て — ${ctrl.name || "ボタン"}`,
           (body) => {
-            const hintBar = document.createElement("div");
-            hintBar.className = "kb-hint-bar";
-            hintBar.innerHTML = `
-              <span>フルサイズキーボードのキー、または右側のマウス（サイドボタン2つ含む）を押して設定できます</span>
-              <span>物理キーボード入力にも対応</span>
-            `;
-            body.appendChild(hintBar);
+            const hint = document.createElement("div");
+            hint.className = "kb-hint-bar";
+            hint.textContent =
+              "複数のキーを選べます（4 つ以上も可）。選択順は無視され、保存時に優先順位の順へ並びます。押下は優先順位の昇順、解放は押下順の逆順になります。ホイールは押下・解放とは別イベントとして扱います。";
+            body.appendChild(hint);
 
-            const stage = document.createElement("div");
-            stage.className = "kb-mouse-stage";
+            const selection = document.createElement("div");
+            selection.className = "kb-selection";
+            body.appendChild(selection);
 
-            const kb = document.createElement("div");
-            kb.className = "full-keyboard";
+            const conflictNote = document.createElement("div");
+            conflictNote.className = "kb-conflict-note";
+            body.appendChild(conflictNote);
 
-            /* --- 1. Main 60%+F-Row Section (15u wide) --- */
-            const mainSec = document.createElement("div");
-            mainSec.className = "kb-section";
+            const toggleKey = (val) => {
+              draft = draft.includes(val) ? draft.filter((key) => key !== val) : [...draft, val];
+              rerender();
+            };
 
-            // F-Row
-            const fRow = document.createElement("div");
-            fRow.className = "kb-row kb-frow";
-            fRow.appendChild(makeKeyBtn("ESC", "ESC", 1, "small-lbl"));
-            const fGap1 = document.createElement("div");
-            fGap1.className = "kb-spacer";
-            fGap1.style.width = "calc(var(--ku) * 0.88)";
-            fRow.appendChild(fGap1);
-            ["F1", "F2", "F3", "F4"].forEach((k) => {
-              fRow.appendChild(makeKeyBtn(k, k, 1));
-            });
-            const fGap2 = document.createElement("div");
-            fGap2.className = "kb-spacer";
-            fGap2.style.width = "calc(var(--ku) * 0.44)";
-            fRow.appendChild(fGap2);
-            ["F5", "F6", "F7", "F8"].forEach((k) => {
-              fRow.appendChild(makeKeyBtn(k, k, 1));
-            });
-            const fGap3 = document.createElement("div");
-            fGap3.className = "kb-spacer";
-            fGap3.style.width = "calc(var(--ku) * 0.44)";
-            fRow.appendChild(fGap3);
-            ["F9", "F10", "F11", "F12"].forEach((k) => {
-              fRow.appendChild(makeKeyBtn(k, k, 1));
-            });
-            mainSec.appendChild(fRow);
-
-            // Number Row
-            const row1 = document.createElement("div");
-            row1.className = "kb-row";
-            ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="].forEach((k) => {
-              row1.appendChild(makeKeyBtn(k, k, 1));
-            });
-            row1.appendChild(makeKeyBtn("BKSP", "BACKSPACE", 2.0, "small-lbl"));
-            mainSec.appendChild(row1);
-
-            // QWERTY Row
-            const row2 = document.createElement("div");
-            row2.className = "kb-row";
-            row2.appendChild(makeKeyBtn("TAB", "TAB", 1.5, "small-lbl"));
-            ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]"].forEach((k) => {
-              row2.appendChild(makeKeyBtn(k, k, 1));
-            });
-            row2.appendChild(makeKeyBtn("\\", "\\", 1.5));
-            mainSec.appendChild(row2);
-
-            // ASDF Row
-            const row3 = document.createElement("div");
-            row3.className = "kb-row";
-            row3.appendChild(makeKeyBtn("CAPS", "CAPS", 1.75, "small-lbl"));
-            ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'"].forEach((k) => {
-              row3.appendChild(makeKeyBtn(k, k, 1));
-            });
-            row3.appendChild(makeKeyBtn("ENTER", "ENTER", 2.25, "small-lbl"));
-            mainSec.appendChild(row3);
-
-            // ZXCV Row
-            const row4 = document.createElement("div");
-            row4.className = "kb-row";
-            row4.appendChild(makeKeyBtn("LSHIFT", "LSHIFT", 2.25, "small-lbl"));
-            ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"].forEach((k) => {
-              row4.appendChild(makeKeyBtn(k, k, 1));
-            });
-            row4.appendChild(makeKeyBtn("RSHIFT", "RSHIFT", 2.75, "small-lbl"));
-            mainSec.appendChild(row4);
-
-            // Bottom Row (total 15u)
-            const row5 = document.createElement("div");
-            row5.className = "kb-row";
-            row5.appendChild(makeKeyBtn("LCTRL", "LCTRL", 1.25, "small-lbl"));
-            row5.appendChild(makeKeyBtn("WIN", "WIN", 1.25, "small-lbl"));
-            row5.appendChild(makeKeyBtn("LALT", "LALT", 1.25, "small-lbl"));
-            row5.appendChild(makeKeyBtn("SPACE", "SPACE", 6.25, "small-lbl"));
-            row5.appendChild(makeKeyBtn("RALT", "RALT", 1.25, "small-lbl"));
-            row5.appendChild(makeKeyBtn("FN", "FN", 1.25, "small-lbl"));
-            row5.appendChild(makeKeyBtn("MENU", "MENU", 1.25, "small-lbl"));
-            row5.appendChild(makeKeyBtn("RCTRL", "RCTRL", 1.25, "small-lbl"));
-            mainSec.appendChild(row5);
-
-            kb.appendChild(mainSec);
-
-            /* --- 2. Navigation + Arrow Cluster (3u wide) --- */
-            const navSec = document.createElement("div");
-            navSec.className = "kb-section";
-
-            const navF = document.createElement("div");
-            navF.className = "kb-row kb-frow";
-            navF.appendChild(makeKeyBtn("PRTSC", "PRTSC", 1, "small-lbl"));
-            navF.appendChild(makeKeyBtn("SCRLK", "SCRLK", 1, "small-lbl"));
-            navF.appendChild(makeKeyBtn("PAUSE", "PAUSE", 1, "small-lbl"));
-            navSec.appendChild(navF);
-
-            const navR1 = document.createElement("div");
-            navR1.className = "kb-row";
-            navR1.appendChild(makeKeyBtn("INS", "INS", 1, "small-lbl"));
-            navR1.appendChild(makeKeyBtn("HOME", "HOME", 1, "small-lbl"));
-            navR1.appendChild(makeKeyBtn("PGUP", "PGUP", 1, "small-lbl"));
-            navSec.appendChild(navR1);
-
-            const navR2 = document.createElement("div");
-            navR2.className = "kb-row";
-            navR2.appendChild(makeKeyBtn("DEL", "DEL", 1, "small-lbl"));
-            navR2.appendChild(makeKeyBtn("END", "END", 1, "small-lbl"));
-            navR2.appendChild(makeKeyBtn("PGDN", "PGDN", 1, "small-lbl"));
-            navSec.appendChild(navR2);
-
-            const navBlank = document.createElement("div");
-            navBlank.className = "kb-row";
-            navSec.appendChild(navBlank);
-
-            const navUp = document.createElement("div");
-            navUp.className = "kb-row";
-            const upGap = document.createElement("div");
-            upGap.className = "kb-spacer";
-            upGap.style.width = "var(--ku)";
-            navUp.appendChild(upGap);
-            navUp.appendChild(makeKeyBtn("↑", "UP", 1));
-            navSec.appendChild(navUp);
-
-            const navArrows = document.createElement("div");
-            navArrows.className = "kb-row";
-            navArrows.appendChild(makeKeyBtn("←", "LEFT", 1));
-            navArrows.appendChild(makeKeyBtn("↓", "DOWN", 1));
-            navArrows.appendChild(makeKeyBtn("→", "RIGHT", 1));
-            navSec.appendChild(navArrows);
-
-            kb.appendChild(navSec);
-
-            /* --- 3. Numpad Section (4u wide) --- */
-            const numSec = document.createElement("div");
-            numSec.className = "kb-section";
-
-            const leds = document.createElement("div");
-            leds.className = "kb-numpad-top-leds";
-            leds.innerHTML = `
-              <span><i class="kb-led-dot"></i>NUM</span>
-              <span><i class="kb-led-dot"></i>CAPS</span>
-              <span><i class="kb-led-dot"></i>SCRL</span>
-            `;
-            numSec.appendChild(leds);
-
-            const numGrid = document.createElement("div");
-            numGrid.className = "kb-numpad-grid";
-
-            const numItems = [
-              { label: "NUM", val: "NUM", cls: "small-lbl", area: "1 / 1 / 2 / 2" },
-              { label: "/", val: "NP/", cls: "", area: "1 / 2 / 2 / 3" },
-              { label: "*", val: "NP*", cls: "", area: "1 / 3 / 2 / 4" },
-              { label: "-", val: "NP-", cls: "", area: "1 / 4 / 2 / 5" },
-              { label: "7", val: "NP7", cls: "", area: "2 / 1 / 3 / 2" },
-              { label: "8", val: "NP8", cls: "", area: "2 / 2 / 3 / 3" },
-              { label: "9", val: "NP9", cls: "", area: "2 / 3 / 3 / 4" },
-              { label: "+", val: "NP+", cls: "", area: "2 / 4 / 4 / 5" },
-              { label: "4", val: "NP4", cls: "", area: "3 / 1 / 4 / 2" },
-              { label: "5", val: "NP5", cls: "", area: "3 / 2 / 4 / 3" },
-              { label: "6", val: "NP6", cls: "", area: "3 / 3 / 4 / 4" },
-              { label: "1", val: "NP1", cls: "", area: "4 / 1 / 5 / 2" },
-              { label: "2", val: "NP2", cls: "", area: "4 / 2 / 5 / 3" },
-              { label: "3", val: "NP3", cls: "", area: "4 / 3 / 5 / 4" },
-              { label: "ENT", val: "NP_ENTER", cls: "small-lbl", area: "4 / 4 / 6 / 5" },
-              { label: "0", val: "NP0", cls: "", area: "5 / 1 / 6 / 3" },
-              { label: ".", val: "NP.", cls: "", area: "5 / 3 / 6 / 4" },
-            ];
-
-            numItems.forEach((item) => {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = `kb-key${item.cls ? ` ${item.cls}` : ""}${currentVal === item.val ? " is-selected-key" : ""}`;
-              btn.style.gridArea = item.area;
-              btn.textContent = item.label;
-              btn.dataset.keyval = item.val;
-              btn.addEventListener("click", () => applyKeySelection(item.val, btn));
-              numGrid.appendChild(btn);
-            });
-
-            numSec.appendChild(numGrid);
-            kb.appendChild(numSec);
-            stage.appendChild(kb);
-
-            /* --- 4. Interactive 5-Button Mouse (LMB, MMB, RMB + 2 Side Buttons) --- */
-            const mousePanel = document.createElement("div");
-            mousePanel.className = "mouse-panel";
-
-            const mTitle = document.createElement("div");
-            mTitle.className = "mouse-title";
-            mTitle.textContent = "MOUSE (5-BTN)";
-            mousePanel.appendChild(mTitle);
-
-            const shellWrap = document.createElement("div");
-            shellWrap.className = "mouse-shell-wrap";
-
-            // Side Buttons (2 protruding left-side buttons)
-            const sideGroup = document.createElement("div");
-            sideGroup.className = "mouse-side-buttons";
-
-            const side2 = document.createElement("button");
-            side2.type = "button";
-            side2.className = `mouse-side-btn${currentVal === "MOUSE_5" ? " is-selected-key" : ""}`;
-            side2.textContent = "MB5";
-            side2.title = "Side Button 2 (Forward / Mouse 5)";
-            side2.addEventListener("click", () => applyKeySelection("MOUSE_5", side2));
-
-            const side1 = document.createElement("button");
-            side1.type = "button";
-            side1.className = `mouse-side-btn${currentVal === "MOUSE_4" ? " is-selected-key" : ""}`;
-            side1.textContent = "MB4";
-            side1.title = "Side Button 1 (Back / Mouse 4)";
-            side1.addEventListener("click", () => applyKeySelection("MOUSE_4", side1));
-
-            sideGroup.appendChild(side2);
-            sideGroup.appendChild(side1);
-            shellWrap.appendChild(sideGroup);
-
-            // Mouse Body
-            const mBody = document.createElement("div");
-            mBody.className = "mouse-body";
-
-            const topBtns = document.createElement("div");
-            topBtns.className = "mouse-top-buttons";
-
-            const lmb = document.createElement("button");
-            lmb.type = "button";
-            lmb.className = `mouse-btn-top${currentVal === "MOUSE_LEFT" ? " is-selected-key" : ""}`;
-            lmb.textContent = "LMB";
-            lmb.addEventListener("click", () => applyKeySelection("MOUSE_LEFT", lmb));
-
-            const rmb = document.createElement("button");
-            rmb.type = "button";
-            rmb.className = `mouse-btn-top${currentVal === "MOUSE_RIGHT" ? " is-selected-key" : ""}`;
-            rmb.textContent = "RMB";
-            rmb.addEventListener("click", () => applyKeySelection("MOUSE_RIGHT", rmb));
-
-            const mmb = document.createElement("button");
-            mmb.type = "button";
-            mmb.className = `mouse-wheel-btn${currentVal === "MOUSE_MIDDLE" ? " is-selected-key" : ""}`;
-            mmb.textContent = "MMB";
-            mmb.addEventListener("click", () => applyKeySelection("MOUSE_MIDDLE", mmb));
-
-            topBtns.appendChild(lmb);
-            topBtns.appendChild(rmb);
-            topBtns.appendChild(mmb);
-            mBody.appendChild(topBtns);
-
-            const palm = document.createElement("div");
-            palm.className = "mouse-palm";
-            const wheelRow = document.createElement("div");
-            wheelRow.className = "mouse-wheel-subrow";
-
-            const wUp = document.createElement("button");
-            wUp.type = "button";
-            wUp.className = `mouse-scroll-pill${currentVal === "WHEEL_UP" ? " is-selected-key" : ""}`;
-            wUp.textContent = "WHL↑";
-            wUp.addEventListener("click", () => applyKeySelection("WHEEL_UP", wUp));
-
-            const wDown = document.createElement("button");
-            wDown.type = "button";
-            wDown.className = `mouse-scroll-pill${currentVal === "WHEEL_DOWN" ? " is-selected-key" : ""}`;
-            wDown.textContent = "WHL↓";
-            wDown.addEventListener("click", () => applyKeySelection("WHEEL_DOWN", wDown));
-
-            wheelRow.appendChild(wUp);
-            wheelRow.appendChild(wDown);
-            palm.appendChild(wheelRow);
-
-            const sideHint = document.createElement("div");
-            sideHint.textContent = "SIDE: MB4 / MB5";
-            palm.appendChild(sideHint);
-
-            mBody.appendChild(palm);
-            shellWrap.appendChild(mBody);
-            mousePanel.appendChild(shellWrap);
-            stage.appendChild(mousePanel);
-
+            const { stage, keyEls } = createKeybindStage(toggleKey, new Set(conflicts.keys()));
             body.appendChild(stage);
 
+            rerender = () => {
+              selection.innerHTML = "";
+              const ordered = sortKeybinds(draft);
+
+              if (ordered.length === 0) {
+                const empty = document.createElement("span");
+                empty.className = "kb-selection-empty";
+                empty.textContent = "未選択（キー・マウス・ホイールをクリック）";
+                selection.appendChild(empty);
+              } else {
+                ordered.forEach((key) => {
+                  const chip = document.createElement("span");
+                  chip.className = "kb-selection-chip";
+
+                  const label = document.createElement("span");
+                  label.textContent = keybindLabel(key);
+
+                  const remove = document.createElement("button");
+                  remove.type = "button";
+                  remove.className = "kb-selection-chip-remove";
+                  remove.textContent = "×";
+                  remove.setAttribute("aria-label", `${keybindLabel(key)} を外す`);
+                  remove.addEventListener("click", () => toggleKey(key));
+
+                  chip.appendChild(label);
+                  chip.appendChild(remove);
+                  selection.appendChild(chip);
+                });
+              }
+
+              keyEls.forEach((el, val) => {
+                el.classList.toggle("is-selected-key", draft.includes(val));
+              });
+
+              const used = ordered.filter((key) => conflicts.has(key));
+              conflictNote.textContent = used.length
+                ? `他のボタンと重複: ${used
+                    .map((key) => `${keybindLabel(key)}（${conflicts.get(key).join(" / ")}）`)
+                    .join("、")}`
+                : "";
+            };
+
+            rerender();
+
             modalKeyListener = (e) => {
+              if (e.key === "Escape") {
+                closeModal();
+                return;
+              }
               e.preventDefault();
+              if (e.repeat) return;
               const mapped = mapKeyboardEventCode(e);
-              const matchedBtn = stage.querySelector(`[data-keyval="${CSS.escape(mapped)}"]`);
-              applyKeySelection(mapped, matchedBtn);
+              if (!mapped || mapped === "UNKNOWN") return;
+              if (!draft.includes(mapped)) {
+                draft = [...draft, mapped];
+                rerender();
+              }
             };
             window.addEventListener("keydown", modalKeyListener);
           },
           [
             {
-              label: "クリア (UNKNOWN)",
+              label: "クリア",
               variant: "danger",
               onClick: () => {
-                ctrl.keybinds[slotIndex] = "UNKNOWN";
-                slotBtn.textContent = "UNKNOWN";
-                closeModal();
+                draft = [];
+                rerender();
               },
             },
             { label: "キャンセル", onClick: closeModal },
+            {
+              label: "保存",
+              variant: "primary",
+              onClick: () => {
+                ctrl.keybinds = sortKeybinds(draft);
+                closeModal();
+                showToast(
+                  ctrl.keybinds.length
+                    ? `「${ctrl.name || "ボタン"}」に ${comboLabel(ctrl.keybinds)} を割り当てました`
+                    : `「${ctrl.name || "ボタン"}」の割り当てを外しました`
+                );
+                if (onSaved) onSaved();
+              },
+            },
           ],
           { wide: true }
         );
       }
+
+      /* ---------- Demo Mode (interactive pads + input log) ---------- */
+      const demoOverlay = document.getElementById("demo-overlay");
+      const demoStage = document.getElementById("demo-stage");
+      const demoHeldBar = document.getElementById("demo-held");
+      const demoLogList = document.getElementById("demo-log");
+      const demoCloseBtn = document.getElementById("demo-close");
+      const demoLogClearBtn = document.getElementById("demo-log-clear");
+
+      const MOUSE_BUTTON_KEYS = {
+        0: "MOUSE_LEFT",
+        1: "MOUSE_MIDDLE",
+        2: "MOUSE_RIGHT",
+        3: "MOUSE_4",
+        4: "MOUSE_5",
+      };
+      const LOG_KIND_LABEL = {
+        info: "情報",
+        press: "押下",
+        release: "解放",
+        wheel: "ホイール",
+        fire: "発火",
+        end: "終了",
+      };
+
+      const demoState = {
+        isOpen: false,
+        held: [],
+        active: [],
+        pads: new Map(),
+        virtual: new Map(),
+        cleanups: [],
+      };
+
+      function forEachControl(fn) {
+        const visit = (ctrl) => {
+          fn(ctrl);
+          if (Array.isArray(ctrl.subButtons)) ctrl.subButtons.forEach(visit);
+        };
+        state.controls.forEach(visit);
+      }
+
+      function padLabel(ctrl) {
+        return ctrl.name || "(無名)";
+      }
+
+      function demoLogEntry(kind, name, detail) {
+        const li = document.createElement("li");
+        li.className = `log-entry log-${kind}`;
+
+        const now = new Date();
+        const time = document.createElement("span");
+        time.className = "log-time";
+        time.textContent = now.toLocaleTimeString("ja-JP", { hour12: false }) +
+          `.${String(now.getMilliseconds()).padStart(3, "0")}`;
+
+        const kindEl = document.createElement("span");
+        kindEl.className = `log-kind kind-${kind}`;
+        kindEl.textContent = LOG_KIND_LABEL[kind] || kind;
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "log-name";
+        nameEl.textContent = name;
+
+        li.appendChild(time);
+        li.appendChild(kindEl);
+        li.appendChild(nameEl);
+
+        if (detail) {
+          const detailEl = document.createElement("span");
+          detailEl.className = "log-keys";
+          detailEl.textContent = detail;
+          li.appendChild(detailEl);
+        }
+
+        demoLogList.appendChild(li);
+        while (demoLogList.children.length > 300) {
+          demoLogList.removeChild(demoLogList.firstElementChild);
+        }
+        demoLogList.scrollTop = demoLogList.scrollHeight;
+      }
+
+      function renderDemoHeld() {
+        demoHeldBar.innerHTML = "";
+        const head = document.createElement("span");
+        head.className = "demo-held-empty";
+        head.textContent = demoState.held.length ? "押下中:" : "押下中: なし";
+        demoHeldBar.appendChild(head);
+
+        demoState.held.forEach(({ key }) => {
+          const chip = document.createElement("span");
+          chip.className = "demo-held-chip";
+          chip.textContent = keybindLabel(key);
+          demoHeldBar.appendChild(chip);
+        });
+      }
+
+      function demoHeldKeySet() {
+        return new Set(demoState.held.map((entry) => entry.key));
+      }
+
+      function flashDemoPad(ctrl) {
+        const pad = demoState.pads.get(ctrl.id);
+        if (!pad) return;
+        pad.classList.add("is-active");
+        if (hasGsap) {
+          gsap.killTweensOf(pad);
+          gsap.fromTo(pad, { scale: 0.94 }, { scale: 1, duration: 0.2, ease: "back.out(2)", clearProps: "scale" });
+        }
+      }
+
+      function demoActivate(ctrl, keys, source) {
+        if (source !== "wheel") {
+          if (demoState.active.some((action) => action.ctrl.id === ctrl.id)) return;
+          demoState.active.push({ ctrl, keys });
+        }
+        demoLogEntry(
+          "fire",
+          padLabel(ctrl),
+          source === "wheel" ? `${comboLabel(keys)}（独立イベント）` : comboLabel(keys)
+        );
+        flashDemoPad(ctrl);
+      }
+
+      function demoEvaluate(lastKey) {
+        const heldSet = demoHeldKeySet();
+        forEachControl((ctrl) => {
+          const keys = keybindsRequiringHold(ctrl);
+          if (keys.length === 0) return;
+          if (keys[keys.length - 1] !== lastKey) return;
+          if (!keys.every((key) => heldSet.has(key))) return;
+          demoActivate(ctrl, keys, "keys");
+        });
+      }
+
+      function demoReleaseUnsatisfied() {
+        const heldSet = demoHeldKeySet();
+        for (let i = demoState.active.length - 1; i >= 0; i--) {
+          const action = demoState.active[i];
+          if (action.keys.every((key) => heldSet.has(key))) continue;
+          demoState.active.splice(i, 1);
+
+          const reverseOrder = [...action.keys].reverse().map(keybindLabel).join(" → ");
+          demoLogEntry("release", padLabel(action.ctrl), `解放順: ${reverseOrder}`);
+          demoLogEntry("end", padLabel(action.ctrl), comboLabel(action.keys));
+
+          const pad = demoState.pads.get(action.ctrl.id);
+          if (pad) pad.classList.remove("is-active");
+        }
+      }
+
+      function demoPressKey(key, source) {
+        if (demoState.held.some((entry) => entry.key === key)) return;
+        demoState.held.push({ key, source });
+        demoLogEntry("press", keybindLabel(key), source === "pad" ? "パッド操作" : "");
+        renderDemoHeld();
+        demoEvaluate(key);
+      }
+
+      function demoReleaseKey(key, source) {
+        const index = demoState.held.findIndex((entry) => entry.key === key && entry.source === source);
+        if (index === -1) return;
+        demoState.held.splice(index, 1);
+        demoLogEntry("release", keybindLabel(key), source === "pad" ? "パッド操作" : "");
+        renderDemoHeld();
+        demoReleaseUnsatisfied();
+      }
+
+      function demoWheel(direction) {
+        const key = direction === "up" ? "WHEEL_UP" : "WHEEL_DOWN";
+        demoLogEntry("wheel", keybindLabel(key), "独立イベント（押下・解放とは別扱い）");
+
+        const heldSet = demoHeldKeySet();
+        forEachControl((ctrl) => {
+          const keys = keybindsOf(ctrl);
+          if (!keybindsUsingWheel(ctrl).includes(key)) return;
+          if (!keys.filter((other) => other !== key).every((other) => heldSet.has(other))) return;
+          demoActivate(ctrl, [key], "wheel");
+        });
+      }
+
+      function demoVirtualPress(ctrl) {
+        const all = keybindsOf(ctrl);
+        if (all.length === 0) {
+          demoLogEntry("info", padLabel(ctrl), "キーが未割り当てです");
+          return;
+        }
+        const wheels = keybindsUsingWheel(ctrl);
+        const holdKeys = keybindsRequiringHold(ctrl);
+        if (holdKeys.length === 0) {
+          wheels.forEach((key) => {
+            demoWheel(key === "WHEEL_UP" ? "up" : "down");
+          });
+          return;
+        }
+        demoState.virtual.set(ctrl.id, holdKeys);
+        holdKeys.forEach((key) => {
+          demoPressKey(key, "pad");
+        });
+      }
+
+      function demoVirtualRelease(ctrl) {
+        const keys = demoState.virtual.get(ctrl.id);
+        if (!keys) return;
+        demoState.virtual.delete(ctrl.id);
+        [...keys].reverse().forEach((key) => {
+          demoReleaseKey(key, "pad");
+        });
+      }
+
+      function createDemoPad(ctrl, { inTray = false } = {}) {
+        const pad = document.createElement("button");
+        pad.type = "button";
+        pad.className = `demo-control${inTray ? " in-tray" : ""}${ctrl.type === "SubButton" ? " is-sub" : ""}`;
+        pad.dataset.id = ctrl.id;
+        pad.style.background = hexToRgba(ctrl.bgColor || "#000000", Math.min(100, (ctrl.bgAlpha ?? 45) + 25));
+        pad.style.borderColor = hexToRgba(ctrl.strokeColor || "#FFFFFF", ctrl.strokeAlpha ?? 100);
+
+        const name = document.createElement("span");
+        name.className = "demo-control-name";
+        name.textContent = padLabel(ctrl);
+        pad.appendChild(name);
+
+        const keys = document.createElement("span");
+        keys.className = "demo-control-keys";
+        keys.textContent = comboLabel(keybindsOf(ctrl));
+        pad.appendChild(keys);
+
+        pad.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          pad.blur();
+          pad.setPointerCapture?.(e.pointerId);
+          if (pad.dataset.pressed === "1") return;
+          pad.dataset.pressed = "1";
+          demoVirtualPress(ctrl);
+        });
+
+        const endPress = (e) => {
+          e.stopPropagation();
+          if (pad.dataset.pressed !== "1") return;
+          pad.removeAttribute("data-pressed");
+          demoVirtualRelease(ctrl);
+        };
+        pad.addEventListener("pointerup", endPress);
+        pad.addEventListener("pointercancel", endPress);
+        pad.addEventListener("lostpointercapture", endPress);
+
+        return pad;
+      }
+
+      function layoutDemoStage() {
+        const stageW = demoStage.clientWidth;
+        const stageH = demoStage.clientHeight;
+        if (!stageW || !stageH) return;
+
+        const tray = demoStage.querySelector(".demo-sub-tray");
+        const trayH = tray ? tray.offsetHeight : 0;
+        const usableH = Math.max(80, stageH - trayH - 8);
+
+        const entries = [];
+        demoState.pads.forEach((pad, id) => {
+          if (pad.classList.contains("in-tray")) return;
+          const ctrl = findControlById(id);
+          if (!ctrl || typeof ctrl.x !== "number" || typeof ctrl.y !== "number") return;
+          entries.push({ pad, ctrl });
+        });
+        if (entries.length === 0) return;
+
+        const widthOf = (ctrl) => ctrl.width || 128;
+        const heightOf = (ctrl) => ctrl.height || 128;
+        const minX = Math.min(...entries.map(({ ctrl }) => ctrl.x));
+        const minY = Math.min(...entries.map(({ ctrl }) => ctrl.y));
+        const maxX = Math.max(...entries.map(({ ctrl }) => ctrl.x + widthOf(ctrl)));
+        const maxY = Math.max(...entries.map(({ ctrl }) => ctrl.y + heightOf(ctrl)));
+        const spanX = Math.max(1, maxX - minX);
+        const spanY = Math.max(1, maxY - minY);
+
+        const margin = 24;
+        const scale = Math.min((stageW - margin * 2) / spanX, (usableH - margin * 2) / spanY, 1.4);
+        const usedW = spanX * scale;
+        const usedH = spanY * scale;
+        const offsetX = (stageW - usedW) / 2;
+        const offsetY = Math.max(8, (usableH - usedH) / 2);
+
+        entries.forEach(({ pad, ctrl }) => {
+          pad.style.left = `${offsetX + (ctrl.x - minX) * scale}px`;
+          pad.style.top = `${offsetY + (ctrl.y - minY) * scale}px`;
+          pad.style.width = `${Math.max(56, widthOf(ctrl) * scale)}px`;
+          pad.style.height = `${Math.max(56, heightOf(ctrl) * scale)}px`;
+          pad.style.borderRadius = `${Math.min(48, (ctrl.cornerRadius || 0) * scale + 6)}px`;
+        });
+      }
+
+      function findControlById(id) {
+        let found = null;
+        forEachControl((ctrl) => {
+          if (ctrl.id === id) found = ctrl;
+        });
+        return found;
+      }
+
+      function renderDemoStage() {
+        demoStage.innerHTML = "";
+        demoState.pads.clear();
+
+        const topLevel = state.controls;
+        if (topLevel.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "demo-empty";
+          empty.textContent =
+            "ボタンがまだありません。エディタに戻って「ボタンを追加」し、キーを割り当ててから再度デモを実行してください。";
+          demoStage.appendChild(empty);
+          return;
+        }
+
+        topLevel.forEach((ctrl) => {
+          const pad = createDemoPad(ctrl);
+          demoState.pads.set(ctrl.id, pad);
+          demoStage.appendChild(pad);
+        });
+
+        const trayItems = [];
+        topLevel.forEach((ctrl) => {
+          if (!Array.isArray(ctrl.subButtons)) return;
+          ctrl.subButtons.forEach((sub) => {
+            trayItems.push({ parent: ctrl, sub });
+          });
+        });
+
+        if (trayItems.length) {
+          const tray = document.createElement("div");
+          tray.className = "demo-sub-tray";
+          const title = document.createElement("span");
+          title.className = "demo-sub-tray-title";
+          title.textContent = "ドロワー内ボタン:";
+          tray.appendChild(title);
+          trayItems.forEach(({ parent, sub }) => {
+            const pad = createDemoPad(sub, { inTray: true });
+            pad.title = `${padLabel(parent)} / ${padLabel(sub)}`;
+            demoState.pads.set(sub.id, pad);
+            tray.appendChild(pad);
+          });
+          demoStage.appendChild(tray);
+        }
+      }
+
+      function bindDemoInput() {
+        const onKeyDown = (e) => {
+          if (e.key === "Escape") {
+            closeDemo();
+            return;
+          }
+          const mapped = mapKeyboardEventCode(e);
+          if (!mapped || mapped === "UNKNOWN") return;
+          e.preventDefault();
+          if (e.repeat) return;
+          demoPressKey(mapped, "input");
+        };
+
+        const onKeyUp = (e) => {
+          const mapped = mapKeyboardEventCode(e);
+          if (!mapped || mapped === "UNKNOWN") return;
+          e.preventDefault();
+          demoReleaseKey(mapped, "input");
+        };
+
+        const onMouseDown = (e) => {
+          if (e.target.closest && e.target.closest(".demo-control")) return;
+          const key = MOUSE_BUTTON_KEYS[e.button];
+          if (!key) return;
+          e.preventDefault();
+          demoPressKey(key, "input");
+        };
+
+        const onMouseUp = (e) => {
+          if (e.target.closest && e.target.closest(".demo-control")) return;
+          const key = MOUSE_BUTTON_KEYS[e.button];
+          if (!key) return;
+          e.preventDefault();
+          demoReleaseKey(key, "input");
+        };
+
+        const onWheel = (e) => {
+          e.preventDefault();
+          demoWheel(e.deltaY < 0 ? "up" : "down");
+        };
+
+        const onContextMenu = (e) => e.preventDefault();
+        const onResize = () => layoutDemoStage();
+
+        window.addEventListener("keydown", onKeyDown);
+        window.addEventListener("keyup", onKeyUp);
+        demoOverlay.addEventListener("mousedown", onMouseDown);
+        demoOverlay.addEventListener("mouseup", onMouseUp);
+        demoOverlay.addEventListener("wheel", onWheel, { passive: false });
+        demoOverlay.addEventListener("contextmenu", onContextMenu);
+        window.addEventListener("resize", onResize);
+
+        demoState.cleanups = [
+          () => window.removeEventListener("keydown", onKeyDown),
+          () => window.removeEventListener("keyup", onKeyUp),
+          () => demoOverlay.removeEventListener("mousedown", onMouseDown),
+          () => demoOverlay.removeEventListener("mouseup", onMouseUp),
+          () => demoOverlay.removeEventListener("wheel", onWheel),
+          () => demoOverlay.removeEventListener("contextmenu", onContextMenu),
+          () => window.removeEventListener("resize", onResize),
+        ];
+      }
+
+      function openDemoModal() {
+        if (demoState.isOpen) return;
+        demoState.isOpen = true;
+        demoState.held = [];
+        demoState.active = [];
+        demoState.virtual.clear();
+        demoLogList.innerHTML = "";
+        renderDemoStage();
+        renderDemoHeld();
+        bindDemoInput();
+        demoOverlay.classList.add("is-open");
+        demoLogEntry("info", "デモ開始", "パッド・キー・マウス・ホイールで操作できます");
+        requestAnimationFrame(layoutDemoStage);
+      }
+
+      function closeDemo() {
+        if (!demoState.isOpen) return;
+        demoState.isOpen = false;
+        demoState.cleanups.forEach((fn) => {
+          fn();
+        });
+        demoState.cleanups = [];
+        demoState.held = [];
+        demoState.active = [];
+        demoState.virtual.clear();
+        demoState.pads.forEach((pad) => {
+          pad.classList.remove("is-active");
+        });
+        demoOverlay.classList.remove("is-open");
+        showToast("デモを終了しました");
+      }
+
+      demoCloseBtn.addEventListener("click", closeDemo);
+      demoLogClearBtn.addEventListener("click", () => {
+        demoLogList.innerHTML = "";
+        demoLogEntry("info", "ログをクリア", "");
+      });
 
       /* ---------- Orientation Modal ---------- */
       function openOrientationModal(ctrl, triggerBtn) {
@@ -3431,18 +4485,26 @@
 
       function serializeControls() {
         return JSON.stringify({
-          version: 1,
+          version: 2,
           screen: "Custom Controls Editor",
           controls: state.controls,
         }, null, 2);
+      }
+
+      function normalizeControl(ctrl) {
+        if (!ctrl || typeof ctrl !== "object") return ctrl;
+        ctrl.keybinds = normalizeKeybinds(ctrl.keybinds);
+        if (Array.isArray(ctrl.subButtons)) ctrl.subButtons = ctrl.subButtons.map(normalizeControl);
+        return ctrl;
       }
 
       function applyLoadedData(raw) {
         const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
         const list = Array.isArray(parsed) ? parsed : parsed?.controls;
         if (!Array.isArray(list)) throw new Error("Invalid controlmap");
-        state.controls = list;
+        state.controls = list.map(normalizeControl);
         clearSelection();
+        renderCanvas();
       }
 
       function openSaveModal() {
@@ -3559,18 +4621,19 @@
       }
 
       function getSamplePreset() {
-        const wBtn = createButtonControl({ name: "W", x: 180, y: 540, keybinds: ["W", "UNKNOWN", "UNKNOWN", "UNKNOWN"] });
-        const aBtn = createButtonControl({ name: "A", x: 44, y: 676, keybinds: ["A", "UNKNOWN", "UNKNOWN", "UNKNOWN"] });
-        const sBtn = createButtonControl({ name: "S", x: 180, y: 676, keybinds: ["S", "UNKNOWN", "UNKNOWN", "UNKNOWN"] });
-        const dBtn = createButtonControl({ name: "D", x: 316, y: 676, keybinds: ["D", "UNKNOWN", "UNKNOWN", "UNKNOWN"] });
+        const wBtn = createButtonControl({ name: "W", x: 180, y: 540, keybinds: ["W"] });
+        const aBtn = createButtonControl({ name: "A", x: 44, y: 676, keybinds: ["A"] });
+        const sBtn = createButtonControl({ name: "S", x: 180, y: 676, keybinds: ["S"] });
+        const dBtn = createButtonControl({ name: "D", x: 316, y: 676, keybinds: ["D"] });
+        const jumpBtn = createButtonControl({ name: "DASH", x: 1020, y: 676, keybinds: ["LSHIFT", "SPACE"] });
         const drawer = createDrawerControl({
           name: "Drawer",
           x: 1960,
           y: 220,
           orientation: "LEFT",
-          subButtons: [createSubButton({ name: "INV", keybinds: ["E", "UNKNOWN", "UNKNOWN", "UNKNOWN"] })],
+          subButtons: [createSubButton({ name: "INV", keybinds: ["LALT", "E", "MOUSE_4"] })],
         });
-        return [wBtn, aBtn, sBtn, dBtn, drawer];
+        return [wBtn, aBtn, sBtn, dBtn, jumpBtn, drawer];
       }
 
       function openDefaultMapModal() {
@@ -3782,6 +4845,8 @@
           openDefaultMapModal();
         } else if (action === "export") {
           openExportModal();
+        } else if (action === "demo") {
+          openDemoModal();
         }
       });
 
