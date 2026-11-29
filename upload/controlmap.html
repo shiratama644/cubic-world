@@ -1373,13 +1373,19 @@
     }
 
     .kb-key.is-conflict-key,
-    .mouse-btn-top.is-conflict-key {
+    .mouse-btn-top.is-conflict-key,
+    .mouse-wheel-btn.is-conflict-key,
+    .mouse-side-btn.is-conflict-key,
+    .mouse-scroll-pill.is-conflict-key {
       border-color: #e0a400;
       color: #ffd166;
     }
 
     .kb-key.is-conflict-key.is-selected-key,
-    .mouse-btn-top.is-conflict-key.is-selected-key {
+    .mouse-btn-top.is-conflict-key.is-selected-key,
+    .mouse-wheel-btn.is-conflict-key.is-selected-key,
+    .mouse-side-btn.is-conflict-key.is-selected-key,
+    .mouse-scroll-pill.is-conflict-key.is-selected-key {
       color: #111111;
     }
 
@@ -2689,53 +2695,61 @@
               );
             }
 
-            if (isDrawerOrChildSelected && Array.isArray(ctrl.subButtons)) {
-              ctrl.subButtons.forEach((sub, idx) => {
-                const rect = getSubButtonRect(ctrl, idx);
-                const subEl = document.createElement("div");
-                subEl.className = "control-item control-box";
-                if (state.selectedId === sub.id && state.selectedParentDrawerId === ctrl.id) {
-                  subEl.classList.add("is-selected");
-                }
-                subEl.dataset.id = sub.id;
-                subEl.dataset.parentId = ctrl.id;
-                subEl.style.left = `${rect.x * scale}px`;
-                subEl.style.top = `${rect.y * scale}px`;
-                applyControlBoxStyles(subEl, sub, scale, rect.width, rect.height);
-
-                const subLabel = document.createElement("span");
-                subLabel.className = "control-box-label";
-                subLabel.textContent = sub.name || "";
-                subEl.appendChild(subLabel);
-
-                attachSubButtonPointerHandlers(subEl, sub, ctrl);
-                attachControlA11y(subEl, sub, () => selectControl(sub.id, ctrl.id));
-                editorCanvas.appendChild(subEl);
-
-                if (hasGsap && (animateSubExpandFor === ctrl.id || animateSubId === sub.id)) {
-                  const fromDx = (ctrl.x - rect.x) * scale * 0.45;
-                  const fromDy = (ctrl.y - rect.y) * scale * 0.45;
-                  gsap.fromTo(
-                    subEl,
-                    { x: fromDx, y: fromDy, scale: 0.84, opacity: 0 },
-                    {
-                      x: 0,
-                      y: 0,
-                      scale: 1,
-                      opacity: (sub.opacity ?? 100) / 100,
-                      duration: 0.24,
-                      delay: animateSubId === sub.id ? 0 : idx * 0.035,
-                      ease: "power2.out",
-                      clearProps: "transform",
-                    }
-                  );
-                }
-              });
+            if (isDrawerOrChildSelected) {
+              appendDrawerSubButtons(ctrl, { animateSubExpandFor, animateSubId });
             }
           }
         });
 
         updateSelectionOverlays();
+      }
+
+      /** Render a drawer's sub buttons (used by renderCanvas and by mid-drag selection). */
+      function appendDrawerSubButtons(ctrl, options = {}) {
+        if (ctrl?.type !== "ControlDrawer" || !Array.isArray(ctrl.subButtons)) return;
+        const { animateSubExpandFor = null, animateSubId = null } = options;
+        const { scale } = getVirtualCanvasBounds();
+        ctrl.subButtons.forEach((sub, idx) => {
+          const rect = getSubButtonRect(ctrl, idx);
+          const subEl = document.createElement("div");
+          subEl.className = "control-item control-box";
+          if (state.selectedId === sub.id && state.selectedParentDrawerId === ctrl.id) {
+            subEl.classList.add("is-selected");
+          }
+          subEl.dataset.id = sub.id;
+          subEl.dataset.parentId = ctrl.id;
+          subEl.style.left = `${rect.x * scale}px`;
+          subEl.style.top = `${rect.y * scale}px`;
+          applyControlBoxStyles(subEl, sub, scale, rect.width, rect.height);
+
+          const subLabel = document.createElement("span");
+          subLabel.className = "control-box-label";
+          subLabel.textContent = sub.name || "";
+          subEl.appendChild(subLabel);
+
+          attachSubButtonPointerHandlers(subEl, sub, ctrl);
+          attachControlA11y(subEl, sub, () => selectControl(sub.id, ctrl.id));
+          editorCanvas.appendChild(subEl);
+
+          if (hasGsap && (animateSubExpandFor === ctrl.id || animateSubId === sub.id)) {
+            const fromDx = (ctrl.x - rect.x) * scale * 0.45;
+            const fromDy = (ctrl.y - rect.y) * scale * 0.45;
+            gsap.fromTo(
+              subEl,
+              { x: fromDx, y: fromDy, scale: 0.84, opacity: 0 },
+              {
+                x: 0,
+                y: 0,
+                scale: 1,
+                opacity: (sub.opacity ?? 100) / 100,
+                duration: 0.24,
+                delay: animateSubId === sub.id ? 0 : idx * 0.035,
+                ease: "power2.out",
+                clearProps: "transform",
+              }
+            );
+          }
+        });
       }
 
       function updateSelectionOverlays() {
@@ -3033,8 +3047,10 @@
 
           const widthInput = propertyPanel.querySelector('[data-size-axis="width"]');
           const heightInput = propertyPanel.querySelector('[data-size-axis="height"]');
+          const diameterInput = propertyPanel.querySelector('[data-size-axis="diameter"]');
           if (widthInput) widthInput.value = String(ctrl.width);
           if (heightInput) heightInput.value = String(ctrl.height);
+          if (diameterInput) diameterInput.value = String(joystickDiameter(ctrl));
 
           updateSelectionOverlays();
           updatePanelSidePosition(true);
@@ -3071,15 +3087,21 @@
         renderPropertyPanel();
       }
 
-      /** Select during a drag: update state, classes and the panel only. */
+      /** Select during a drag: update state, classes, sub buttons and the panel only. */
       function selectControlInline(ctrl, el) {
         state.selectedId = ctrl.id;
         state.selectedParentDrawerId = null;
         closeContextMenu();
-        editorCanvas.querySelectorAll(".control-item.is-selected").forEach((node) => {
-          node.classList.remove("is-selected");
+        editorCanvas.querySelectorAll(".control-item").forEach((node) => {
+          const isTarget = node === el;
+          node.classList.toggle("is-selected", isTarget);
+          if (node.hasAttribute("aria-pressed")) node.setAttribute("aria-pressed", String(isTarget));
         });
-        if (el) el.classList.add("is-selected");
+        // A previously open drawer must not leave its sub buttons behind.
+        editorCanvas.querySelectorAll(".control-item[data-parent-id]").forEach((node) => {
+          node.remove();
+        });
+        if (ctrl.type === "ControlDrawer") appendDrawerSubButtons(ctrl);
         renderPropertyPanel();
         updateSelectionOverlays();
       }
@@ -3472,10 +3494,11 @@
             outer.style.borderWidth = `${borderPx}px`;
             outer.style.borderColor = borderPx > 0 ? hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha) : "transparent";
           }
+        } else if (ctrl.type === "SubButton") {
+          const parent = findParentDrawer(ctrl.id);
+          applyControlBoxStyles(el, ctrl, scale, parent?.width ?? 128, parent?.height ?? 128);
         } else {
-          const w = ctrl.width ?? (getSelectedTarget()?.parentDrawer?.width || 128);
-          const h = ctrl.height ?? (getSelectedTarget()?.parentDrawer?.height || 128);
-          applyControlBoxStyles(el, ctrl, scale, w, h);
+          applyControlBoxStyles(el, ctrl, scale, ctrl.width ?? 128, ctrl.height ?? 128);
         }
       }
 
@@ -3589,6 +3612,14 @@
         modalBackdrop.classList.add("is-open");
         modalPreviousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         bindModalKeyboard();
+
+        // focus the first sensible control so keyboard users start inside the dialog
+        window.requestAnimationFrame(() => {
+          if (!modalBackdrop.classList.contains("is-open")) return;
+          const preferred =
+            modalDialog.querySelector("input, textarea, select") || modalFooter.querySelector("button") || modalFocusables()[0];
+          if (preferred && typeof preferred.focus === "function") preferred.focus();
+        });
 
         if (hasGsap) {
           gsap.killTweensOf(modalBackdrop);
@@ -4294,8 +4325,8 @@
           log.y = Math.max(0, demoOverlay.clientHeight - log.h - 20);
           log.initialized = true;
         }
-        clampLogSize();
         clampLogPosition();
+        clampLogSize();
         applyLogGeometry();
       }
 
@@ -4469,9 +4500,9 @@
         const outer = document.createElement("div");
         outer.className = "joystick-outer";
         outer.style.backgroundColor = hexToRgba(ctrl.bgColor, ctrl.bgAlpha);
-        const borderPx = ctrl.strokeWidth > 0 ? Math.max(1, ctrl.strokeWidth * 0.12 * scale) : 1;
+        const borderPx = ctrl.strokeWidth > 0 ? Math.max(1, ctrl.strokeWidth * 0.12 * scale) : 0;
         outer.style.borderWidth = `${borderPx}px`;
-        outer.style.borderColor = hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha);
+        outer.style.borderColor = borderPx > 0 ? hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha) : "transparent";
 
         const knob = document.createElement("div");
         knob.className = "joystick-knob";
@@ -5029,6 +5060,10 @@
         );
 
         on(demoStage, "pointerdown", (e) => {
+          if (state.menuOpen) {
+            closeContextMenu();
+            return;
+          }
           const box = e.target.closest?.(".demo-box, .demo-joystick");
           if (box || (e.button !== undefined && e.button !== 0)) return;
           e.preventDefault();
@@ -5305,6 +5340,8 @@
 
         demoOverlay.classList.add("is-open");
         document.body.classList.add("is-demo");
+        // keep Tab from walking into the hidden editor controls behind the demo
+        editorCanvas.inert = true;
         renderDemoStage();
         initDemoLogPanel();
         bindDemoInput();
@@ -5332,6 +5369,7 @@
         });
         demoOverlay.classList.remove("is-open");
         document.body.classList.remove("is-demo");
+        editorCanvas.inert = false;
         syncDemoMenu();
         const focusTarget = cogwheelBtn || demoState.previousFocus;
         if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
@@ -5564,7 +5602,8 @@
 
           const fileInput = document.createElement("input");
           fileInput.type = "file";
-          fileInput.accept = "image/*";
+          // must match normalizeControl() or the image would vanish on reload
+          fileInput.accept = "image/png,image/jpeg,image/gif,image/webp,image/avif";
           fileInput.style.color = "#ffffff";
           fileInput.addEventListener("change", () => {
             const file = fileInput.files && fileInput.files[0];
@@ -5640,24 +5679,40 @@
         }, null, 2);
       }
 
-      function normalizeControl(ctrl) {
+      const KNOWN_CONTROL_TYPES = new Set(["ControlButton", "ControlJoystick", "ControlDrawer"]);
+
+      /**
+       * Sanitize one control coming from storage or an imported file.
+       * `seenIds` keeps ids unique and `isSub` marks sub buttons (they have no size of their own).
+       */
+      function normalizeControl(ctrl, seenIds = new Set(), isSub = false) {
         if (!ctrl || typeof ctrl !== "object") return ctrl;
         const num = (value, fallback, min, max) => {
+          // Number(null) / Number("") are 0, which would silently become the minimum.
+          if (value === null || value === "" || typeof value === "boolean") return fallback;
           const n = Number(value);
           return Number.isFinite(n) ? clamp(n, min, max) : fallback;
         };
+        ctrl.type = isSub ? "SubButton" : KNOWN_CONTROL_TYPES.has(ctrl.type) ? ctrl.type : "ControlButton";
         ctrl.id = typeof ctrl.id === "string" && ctrl.id ? ctrl.id : nextId("ctrl");
+        if (seenIds.has(ctrl.id)) ctrl.id = nextId("ctrl");
+        seenIds.add(ctrl.id);
         ctrl.name = typeof ctrl.name === "string" ? ctrl.name : "";
         ctrl.x = Math.round(num(ctrl.x, 0, 0, 100000));
         ctrl.y = Math.round(num(ctrl.y, 0, 0, 100000));
-        ctrl.width = Math.round(num(ctrl.width, 128, 24, 800));
-        ctrl.height = Math.round(num(ctrl.height, 128, 24, 800));
+        if (isSub) {
+          // Sub buttons are sized by their parent drawer.
+          delete ctrl.width;
+          delete ctrl.height;
+        } else {
+          ctrl.width = Math.round(num(ctrl.width, 128, 24, 800));
+          ctrl.height = Math.round(num(ctrl.height, 128, 24, 800));
+        }
         ctrl.opacity = num(ctrl.opacity, 100, 0, 100);
         ctrl.strokeWidth = num(ctrl.strokeWidth, 0, 0, 100);
         ctrl.cornerRadius = num(ctrl.cornerRadius, 0, 0, 100);
-        ["bgAlpha", "strokeAlpha"].forEach((key) => {
-          ctrl[key] = num(ctrl[key], 100, 0, 100);
-        });
+        ctrl.bgAlpha = num(ctrl.bgAlpha, 45, 0, 100);
+        ctrl.strokeAlpha = num(ctrl.strokeAlpha, 100, 0, 100);
         ["bgColor", "strokeColor"].forEach((key) => {
           ctrl[key] = /^#[0-9a-f]{6}$/i.test(String(ctrl[key] || "")) ? String(ctrl[key]) : "#000000";
         });
@@ -5666,7 +5721,11 @@
           ? String(ctrl.bgImage)
           : "";
         ctrl.keybinds = normalizeKeybinds(ctrl.keybinds);
-        if (Array.isArray(ctrl.subButtons)) ctrl.subButtons = ctrl.subButtons.map(normalizeControl);
+        if (!isSub && ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
+          ctrl.subButtons = ctrl.subButtons.filter((sub) => sub && typeof sub === "object").map((sub) => normalizeControl(sub, seenIds, true));
+        } else {
+          delete ctrl.subButtons;
+        }
         applyJoystickShape(ctrl);
         return ctrl;
       }
@@ -5675,9 +5734,21 @@
         const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
         const list = Array.isArray(parsed) ? parsed : parsed?.controls;
         if (!Array.isArray(list)) throw new Error("Invalid controlmap");
-        state.controls = list.map(normalizeControl);
+        const seenIds = new Set();
+        state.controls = list
+          .filter((item) => item && typeof item === "object" && KNOWN_CONTROL_TYPES.has(item.type))
+          .map((item) => normalizeControl({ ...item }, seenIds, false));
         clearSelection();
         renderCanvas();
+      }
+
+      /** Find the drawer that owns a sub button. */
+      function findParentDrawer(subId) {
+        return (
+          state.controls.find(
+            (ctrl) => ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons) && ctrl.subButtons.some((sub) => sub.id === subId)
+          ) || null
+        );
       }
 
       function openSaveModal() {
