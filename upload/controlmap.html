@@ -57,11 +57,17 @@
       position: fixed;
       inset: 0;
       width: 100vw;
-      height: 100dvh;
-      min-height: 100vh;
+      height: 100vh;
       background: var(--bg-canvas);
       overflow: hidden;
       touch-action: none;
+    }
+
+    /* Dynamic viewport height where supported (falls back to 100vh above). */
+    @supports (height: 100dvh) {
+      #app {
+        height: 100dvh;
+      }
     }
 
     /* Interactive Canvas */
@@ -86,8 +92,8 @@
       font-size: clamp(9px, 2.75vh, 1.38vw);
       line-height: 1.42;
       font-weight: 400;
-      white-space: nowrap;
-      overflow: visible;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     #helper-instruction-overlay .helper-line {
@@ -238,7 +244,7 @@
 
     .action-bar-btn {
       height: 6.6vh;
-      min-width: 19.5vh;
+      min-width: min(19.5vh, 27vw);
       padding: 0 2.1vh;
       border: none;
       border-radius: 0.45vh;
@@ -436,71 +442,6 @@
       font-size: 2.8vh;
       padding-bottom: 0.7vh;
       flex-shrink: 0;
-    }
-
-    /* Keybind combo (multi-key chips) */
-    .keybind-combo {
-      display: flex;
-      flex-direction: column;
-      gap: 1.2vh;
-      padding-top: 0.5vh;
-    }
-
-    .keybind-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5vw 0.6vw;
-      align-items: center;
-      min-height: 4vh;
-    }
-
-    .keybind-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4vw;
-      background: #232323;
-      border: 1px solid #4a4a4a;
-      color: #ffffff;
-      font-size: 2.6vh;
-      padding: 0.4vh 0.7vw;
-      white-space: nowrap;
-    }
-
-    .keybind-chip-remove {
-      background: transparent;
-      border: none;
-      color: #9a9a9a;
-      font-family: var(--font-main);
-      font-size: 2.2vh;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .keybind-chip-remove:hover {
-      color: var(--accent-teal);
-    }
-
-    .keybind-empty {
-      color: #8b8b8b;
-      font-size: 2.6vh;
-    }
-
-    .keybind-edit-btn {
-      align-self: flex-start;
-      background: #2b2b2b;
-      border: 1px solid #5a5a5a;
-      color: #ffffff;
-      font-family: var(--font-main);
-      font-size: 2.5vh;
-      padding: 0.7vh 1.2vw;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .keybind-edit-btn:hover {
-      border-color: var(--accent-teal);
-      color: var(--accent-teal);
     }
 
     .orientation-trigger {
@@ -1431,12 +1372,14 @@
       line-height: 1.45;
     }
 
-    .kb-key.is-conflict-key {
+    .kb-key.is-conflict-key,
+    .mouse-btn-top.is-conflict-key {
       border-color: #e0a400;
       color: #ffd166;
     }
 
-    .kb-key.is-conflict-key.is-selected-key {
+    .kb-key.is-conflict-key.is-selected-key,
+    .mouse-btn-top.is-conflict-key.is-selected-key {
       color: #111111;
     }
 
@@ -1451,6 +1394,13 @@
       clip: rect(0, 0, 0, 0);
       white-space: nowrap;
       border: 0;
+    }
+
+    /* While the demo runs, the editor's floating chrome is out of the way. */
+    body.is-demo #floating-action-bar,
+    body.is-demo #resize-handle,
+    body.is-demo #property-side-panel {
+      display: none;
     }
 
     /* Demo layer (editor screen kept as-is + live controls + floating log) */
@@ -2193,16 +2143,45 @@
         return labels[key] || key;
       }
 
-      /** "Ctrl → A". The order follows the given array (presses ascending, releases descending). */
+      const MODIFIER_SIDES = [
+        ["LCTRL", "RCTRL", "Ctrl"],
+        ["LALT", "RALT", "Alt"],
+        ["LSHIFT", "RSHIFT", "Shift"],
+        ["WIN", "RMETA", "Win"],
+      ];
+
+      /**
+       * "Ctrl → A". The order follows the given array (presses ascending, releases descending).
+       * When both sides of a modifier are used, they are told apart as "L-Ctrl" / "R-Ctrl".
+       */
       function comboLabel(keys) {
         if (!keys.length) return "(no keys)";
-        return keys.map(keybindLabel).join(" → ");
+        const sided = new Map();
+        MODIFIER_SIDES.forEach(([left, right, name]) => {
+          if (!keys.includes(left) || !keys.includes(right)) return;
+          sided.set(left, `L-${name}`);
+          sided.set(right, `R-${name}`);
+        });
+        return keys.map((key) => sided.get(key) || keybindLabel(key)).join(" → ");
       }
 
       /* ---------- Coordinate & Scale Helpers ---------- */
       function getScale() {
         const h = editorCanvas.clientHeight || window.innerHeight || 1080;
         return h / 1080;
+      }
+
+      /** Joysticks stay circular: one diameter drives both axes (24-800 virtual units). */
+      function joystickDiameter(ctrl) {
+        const raw = Math.min(Number(ctrl.width) || 150, Number(ctrl.height) || 150);
+        return Math.round(clamp(raw, 24, 800));
+      }
+
+      function applyJoystickShape(ctrl) {
+        if (!ctrl || ctrl.type !== "ControlJoystick") return;
+        const size = joystickDiameter(ctrl);
+        ctrl.width = size;
+        ctrl.height = size;
       }
 
       function getVirtualCanvasBounds() {
@@ -2214,6 +2193,13 @@
 
       function clamp(val, min, max) {
         return Math.max(min, Math.min(max, val));
+      }
+
+      /** Escape an id before it is interpolated into a CSS selector (imported JSON can be hostile). */
+      function cssEscape(value) {
+        const text = String(value ?? "");
+        if (typeof CSS !== "undefined" && typeof CSS.escape === "function") return CSS.escape(text);
+        return text.replace(/["\\\]\[#.:>+~*^$|()=]/g, "\\$&");
       }
 
       function nextId(prefix) {
@@ -2462,6 +2448,26 @@
         }
       }
 
+      /** Shift a drawer so it and its expanded sub buttons stay inside the virtual canvas. */
+      function clampDrawerToBounds(drawer) {
+        const bounds = getVirtualCanvasBounds();
+        const subs = (drawer.subButtons || []).map((_, idx) => getSubButtonRect(drawer, idx));
+        const minX = Math.min(drawer.x, ...subs.map((r) => r.x));
+        const minY = Math.min(drawer.y, ...subs.map((r) => r.y));
+        const maxX = Math.max(drawer.x + drawer.width, ...subs.map((r) => r.x + r.width));
+        const maxY = Math.max(drawer.y + drawer.height, ...subs.map((r) => r.y + r.height));
+
+        let dx = 0;
+        let dy = 0;
+        if (minX < 0) dx = -minX;
+        else if (maxX > bounds.w) dx = bounds.w - maxX;
+        if (minY < 0) dy = -minY;
+        else if (maxY > bounds.h) dy = bounds.h - maxY;
+
+        drawer.x = Math.round(clamp(drawer.x + dx, 0, Math.max(0, bounds.w - drawer.width)));
+        drawer.y = Math.round(clamp(drawer.y + dy, 0, Math.max(0, bounds.h - drawer.height)));
+      }
+
       /* ---------- Dynamic Active Panel Positioning (Left <-> Right) ---------- */
       function getPanelMetrics() {
         const vw = editorCanvas.clientWidth || window.innerWidth;
@@ -2612,16 +2618,17 @@
             el.dataset.id = ctrl.id;
             el.style.left = `${ctrl.x * scale}px`;
             el.style.top = `${ctrl.y * scale}px`;
-            el.style.width = `${ctrl.width * scale}px`;
-            el.style.height = `${ctrl.height * scale}px`;
+            const joystickPx = joystickDiameter(ctrl) * scale;
+            el.style.width = `${joystickPx}px`;
+            el.style.height = `${joystickPx}px`;
             el.style.opacity = String((ctrl.opacity ?? 100) / 100);
 
             const outer = document.createElement("div");
             outer.className = "joystick-outer";
             outer.style.backgroundColor = hexToRgba(ctrl.bgColor, ctrl.bgAlpha);
-            const borderPx = ctrl.strokeWidth > 0 ? Math.max(1, ctrl.strokeWidth * 0.12 * scale) : 1;
+            const borderPx = ctrl.strokeWidth > 0 ? Math.max(1, ctrl.strokeWidth * 0.12 * scale) : 0;
             outer.style.borderWidth = `${borderPx}px`;
-            outer.style.borderColor = hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha);
+            outer.style.borderColor = borderPx > 0 ? hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha) : "transparent";
 
             const knob = document.createElement("div");
             knob.className = "joystick-knob";
@@ -2829,7 +2836,7 @@
           e.stopPropagation();
           activate();
           window.requestAnimationFrame(() => {
-            const next = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"]`);
+            const next = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(ctrl.id)}"]`);
             if (next && typeof next.focus === "function") next.focus();
           });
         });
@@ -2866,7 +2873,9 @@
           if (!moved && Math.hypot(dx, dy) > 4) {
             moved = true;
             if (state.selectedId !== ctrl.id || state.selectedParentDrawerId) {
-              selectControl(ctrl.id, null);
+              // Select without re-rendering: rebuilding the canvas would detach `el`
+              // and the pointer capture, so the drag would stop dead.
+              selectControlInline(ctrl, el);
             }
           }
           if (moved) {
@@ -2878,7 +2887,7 @@
 
             if (ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
               ctrl.subButtons.forEach((sub, idx) => {
-                const subEl = editorCanvas.querySelector(`.control-item[data-id="${sub.id}"]`);
+                const subEl = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(sub.id)}"]`);
                 if (subEl) {
                   const rect = getSubButtonRect(ctrl, idx);
                   subEl.style.left = `${rect.x * bounds.scale}px`;
@@ -2934,13 +2943,13 @@
             const bounds = getVirtualCanvasBounds();
             parentDrawer.x = clamp(origDrawerX + dx / bounds.scale, 0, Math.max(0, bounds.w - parentDrawer.width));
             parentDrawer.y = clamp(origDrawerY + dy / bounds.scale, 0, Math.max(0, bounds.h - parentDrawer.height));
-            const parentEl = editorCanvas.querySelector(`.control-item[data-id="${parentDrawer.id}"]`);
+            const parentEl = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(parentDrawer.id)}"]`);
             if (parentEl) {
               parentEl.style.left = `${parentDrawer.x * bounds.scale}px`;
               parentEl.style.top = `${parentDrawer.y * bounds.scale}px`;
             }
             parentDrawer.subButtons.forEach((s, idx) => {
-              const sEl = editorCanvas.querySelector(`.control-item[data-id="${s.id}"]`);
+              const sEl = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(s.id)}"]`);
               if (sEl) {
                 const rect = getSubButtonRect(parentDrawer, idx);
                 sEl.style.left = `${rect.x * bounds.scale}px`;
@@ -2993,10 +3002,17 @@
           const dx = (e.clientX - startX) / bounds.scale;
           const dy = (e.clientY - startY) / bounds.scale;
 
-          ctrl.width = Math.round(clamp(origW + dx, 48, Math.min(512, bounds.w - ctrl.x)));
-          ctrl.height = Math.round(clamp(origH + dy, 48, Math.min(512, bounds.h - ctrl.y)));
+          if (ctrl.type === "ControlJoystick") {
+            const maxSize = Math.min(800, bounds.w - ctrl.x, bounds.h - ctrl.y);
+            const size = Math.round(clamp(origW + Math.max(dx, dy), 24, Math.max(24, maxSize)));
+            ctrl.width = size;
+            ctrl.height = size;
+          } else {
+            ctrl.width = Math.round(clamp(origW + dx, 24, Math.min(800, bounds.w - ctrl.x)));
+            ctrl.height = Math.round(clamp(origH + dy, 24, Math.min(800, bounds.h - ctrl.y)));
+          }
 
-          const el = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"]`);
+          const el = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(ctrl.id)}"]`);
           if (el) {
             el.style.width = `${ctrl.width * bounds.scale}px`;
             el.style.height = `${ctrl.height * bounds.scale}px`;
@@ -3004,7 +3020,7 @@
 
           if (ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
             ctrl.subButtons.forEach((sub, idx) => {
-              const sEl = editorCanvas.querySelector(`.control-item[data-id="${sub.id}"]`);
+              const sEl = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(sub.id)}"]`);
               if (sEl) {
                 const rect = getSubButtonRect(ctrl, idx);
                 sEl.style.left = `${rect.x * bounds.scale}px`;
@@ -3053,6 +3069,19 @@
           animateSubExpandFor: renderOpts.animateSubExpandFor || (isFreshDrawerOpen ? target.control.id : null),
         });
         renderPropertyPanel();
+      }
+
+      /** Select during a drag: update state, classes and the panel only. */
+      function selectControlInline(ctrl, el) {
+        state.selectedId = ctrl.id;
+        state.selectedParentDrawerId = null;
+        closeContextMenu();
+        editorCanvas.querySelectorAll(".control-item.is-selected").forEach((node) => {
+          node.classList.remove("is-selected");
+        });
+        if (el) el.classList.add("is-selected");
+        renderPropertyPanel();
+        updateSelectionOverlays();
       }
 
       function clearSelection() {
@@ -3111,7 +3140,7 @@
 
         input.addEventListener("input", () => {
           ctrl.name = input.value;
-          const el = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"] .control-box-label`);
+          const el = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(ctrl.id)}"] .control-box-label`);
           if (el) el.textContent = ctrl.name;
           autoGrow();
         });
@@ -3122,6 +3151,10 @@
       }
 
       function addSizeField(ctrl) {
+        if (ctrl.type === "ControlJoystick") {
+          addJoystickSizeField(ctrl);
+          return;
+        }
         const wrap = createFieldWrapper("Size");
         const row = document.createElement("div");
         row.className = "dual-size-row";
@@ -3152,14 +3185,14 @@
           ctrl.width = nw;
           ctrl.height = nh;
           const { scale } = getVirtualCanvasBounds();
-          const el = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"]`);
+          const el = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(ctrl.id)}"]`);
           if (el) {
             el.style.width = `${nw * scale}px`;
             el.style.height = `${nh * scale}px`;
           }
           if (ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
             ctrl.subButtons.forEach((sub, idx) => {
-              const sEl = editorCanvas.querySelector(`.control-item[data-id="${sub.id}"]`);
+              const sEl = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(sub.id)}"]`);
               if (sEl) {
                 const rect = getSubButtonRect(ctrl, idx);
                 sEl.style.left = `${rect.x * scale}px`;
@@ -3179,6 +3212,39 @@
         row.appendChild(wInput);
         row.appendChild(xSpan);
         row.appendChild(hInput);
+        wrap.appendChild(row);
+        propertyPanel.appendChild(wrap);
+      }
+
+      function addJoystickSizeField(ctrl) {
+        const wrap = createFieldWrapper("Diameter");
+        const row = document.createElement("div");
+        row.className = "dual-size-row";
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "24";
+        input.max = "800";
+        input.className = "panel-underlined-input";
+        input.dataset.sizeAxis = "diameter";
+        input.setAttribute("aria-label", "Joystick diameter");
+        input.value = String(joystickDiameter(ctrl));
+
+        input.addEventListener("input", () => {
+          const size = clamp(parseInt(input.value, 10) || 150, 24, 800);
+          ctrl.width = size;
+          ctrl.height = size;
+          const { scale } = getVirtualCanvasBounds();
+          const el = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(ctrl.id)}"]`);
+          if (el) {
+            el.style.width = `${size * scale}px`;
+            el.style.height = `${size * scale}px`;
+          }
+          updateSelectionOverlays();
+          updatePanelSidePosition(true);
+        });
+
+        row.appendChild(input);
         wrap.appendChild(row);
         propertyPanel.appendChild(wrap);
       }
@@ -3248,6 +3314,7 @@
         const row = document.createElement("div");
         row.className = "toggle-row";
         row.setAttribute("role", "switch");
+        row.tabIndex = 0;
         row.setAttribute("aria-checked", String(Boolean(ctrl[propKey])));
 
         const label = document.createElement("span");
@@ -3260,10 +3327,16 @@
         thumb.className = "pixel-switch-thumb";
         sw.appendChild(thumb);
 
-        row.addEventListener("click", () => {
+        const toggle = () => {
           ctrl[propKey] = !ctrl[propKey];
           sw.classList.toggle("is-on", Boolean(ctrl[propKey]));
           row.setAttribute("aria-checked", String(Boolean(ctrl[propKey])));
+        };
+        row.addEventListener("click", toggle);
+        row.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          toggle();
         });
 
         row.appendChild(label);
@@ -3354,6 +3427,7 @@
           const row = document.createElement("div");
           row.className = "checkbox-row";
           row.setAttribute("role", "checkbox");
+          row.tabIndex = 0;
           row.setAttribute("aria-checked", String(Boolean(ctrl[opt.key])));
 
           const box = document.createElement("div");
@@ -3364,10 +3438,16 @@
           lbl.className = "checkbox-label";
           lbl.textContent = opt.label;
 
-          row.addEventListener("click", () => {
+          const toggle = () => {
             ctrl[opt.key] = !ctrl[opt.key];
             box.classList.toggle("is-checked", Boolean(ctrl[opt.key]));
             row.setAttribute("aria-checked", String(Boolean(ctrl[opt.key])));
+          };
+          row.addEventListener("click", toggle);
+          row.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            toggle();
           });
 
           row.appendChild(box);
@@ -3381,16 +3461,16 @@
 
       function syncControlVisual(ctrl) {
         const { scale } = getVirtualCanvasBounds();
-        const el = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"]`);
+        const el = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(ctrl.id)}"]`);
         if (!el) return;
         if (ctrl.type === "ControlJoystick") {
           el.style.opacity = String((ctrl.opacity ?? 100) / 100);
           const outer = el.querySelector(".joystick-outer");
           if (outer) {
             outer.style.backgroundColor = hexToRgba(ctrl.bgColor, ctrl.bgAlpha);
-            const borderPx = ctrl.strokeWidth > 0 ? Math.max(1, ctrl.strokeWidth * 0.12 * scale) : 1;
+            const borderPx = ctrl.strokeWidth > 0 ? Math.max(1, ctrl.strokeWidth * 0.12 * scale) : 0;
             outer.style.borderWidth = `${borderPx}px`;
-            outer.style.borderColor = hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha);
+            outer.style.borderColor = borderPx > 0 ? hexToRgba(ctrl.strokeColor, ctrl.strokeAlpha) : "transparent";
           }
         } else {
           const w = ctrl.width ?? (getSelectedTarget()?.parentDrawer?.width || 128);
@@ -3410,6 +3490,13 @@
 
         const wasOpen = propertyPanel.classList.contains("is-open");
         const ctrl = target.control;
+        // A fade-out started by clearSelection() may still be running: stop it and
+        // make the panel visible again before rebuilding the fields.
+        if (hasGsap) {
+          gsap.killTweensOf(propertyPanel);
+          gsap.set(propertyPanel, { opacity: 1 });
+        }
+        propertyPanel.style.opacity = "1";
         propertyPanel.innerHTML = "";
         propertyPanel.classList.add("is-open");
         propertyPanel.scrollTop = 0;
@@ -3476,6 +3563,8 @@
 
       /* ---------- Modal System ---------- */
       let modalKeyListener = null;
+      let modalGlobalListener = null;
+      let modalPreviousFocus = null;
       let modalOnCloseCleanup = null;
 
       function openModal(title, renderBodyFn, buttons = [], options = {}) {
@@ -3498,6 +3587,8 @@
         });
 
         modalBackdrop.classList.add("is-open");
+        modalPreviousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        bindModalKeyboard();
 
         if (hasGsap) {
           gsap.killTweensOf(modalBackdrop);
@@ -3511,10 +3602,47 @@
         }
       }
 
+      function modalFocusables() {
+        return [...modalDialog.querySelectorAll("button, input, textarea, select, [href], [tabindex]:not([tabindex='-1'])")].filter(
+          (el) => !el.disabled && el.getClientRects().length > 0
+        );
+      }
+
+      /** Escape closes any modal and Tab stays inside it. */
+      function bindModalKeyboard() {
+        if (modalGlobalListener) window.removeEventListener("keydown", modalGlobalListener);
+        modalGlobalListener = (e) => {
+          if (!modalBackdrop.classList.contains("is-open")) return;
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeModal();
+            return;
+          }
+          if (e.key !== "Tab") return;
+          const items = modalFocusables();
+          if (items.length === 0) return;
+          const first = items[0];
+          const last = items[items.length - 1];
+          const active = document.activeElement;
+          if (e.shiftKey && (active === first || !modalDialog.contains(active))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && (active === last || !modalDialog.contains(active))) {
+            e.preventDefault();
+            first.focus();
+          }
+        };
+        window.addEventListener("keydown", modalGlobalListener);
+      }
+
       function closeModal() {
         if (modalKeyListener) {
           window.removeEventListener("keydown", modalKeyListener);
           modalKeyListener = null;
+        }
+        if (modalGlobalListener) {
+          window.removeEventListener("keydown", modalGlobalListener);
+          modalGlobalListener = null;
         }
         if (modalOnCloseCleanup) {
           const fn = modalOnCloseCleanup;
@@ -3523,6 +3651,11 @@
         }
         activeIroPicker = null;
         modalBackdrop.classList.remove("is-open");
+        const restoreTo = modalPreviousFocus;
+        modalPreviousFocus = null;
+        if (restoreTo && typeof restoreTo.focus === "function" && document.contains(restoreTo)) {
+          restoreTo.focus();
+        }
       }
 
       modalCloseBtn.addEventListener("click", closeModal);
@@ -3950,6 +4083,8 @@
                 closeModal();
                 return;
               }
+              // Keep keyboard navigation and button activation working.
+              if (e.key === "Tab" || e.key === "Enter") return;
               e.preventDefault();
               if (e.repeat) return;
               const mapped = mapKeyboardEventCode(e);
@@ -4092,7 +4227,8 @@
         const now = new Date();
         const time = document.createElement("span");
         time.className = "log-time";
-        time.textContent = `${now.toLocaleTimeString("ja-JP", { hour12: false })}.${String(now.getMilliseconds()).padStart(3, "0")}`;
+        const pad = (value) => String(value).padStart(2, "0");
+        time.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}.${String(now.getMilliseconds()).padStart(3, "0")}`;
 
         const kindEl = document.createElement("span");
         kindEl.className = `log-kind kind-${kind}`;
@@ -4262,31 +4398,6 @@
       }
 
       /* ----- Stage rendering ----- */
-      function demoStageBounds() {
-        const box = {
-          minX: Number.POSITIVE_INFINITY,
-          minY: Number.POSITIVE_INFINITY,
-          maxX: Number.NEGATIVE_INFINITY,
-          maxY: Number.NEGATIVE_INFINITY,
-        };
-        const add = (x, y, w, h) => {
-          box.minX = Math.min(box.minX, x);
-          box.minY = Math.min(box.minY, y);
-          box.maxX = Math.max(box.maxX, x + w);
-          box.maxY = Math.max(box.maxY, y + h);
-        };
-        state.controls.forEach((ctrl) => {
-          add(ctrl.x, ctrl.y, ctrl.width, ctrl.height);
-          if (ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
-            ctrl.subButtons.forEach((sub, idx) => {
-              const rect = getSubButtonRect(ctrl, idx);
-              add(rect.x, rect.y, rect.width, rect.height);
-            });
-          }
-        });
-        if (!Number.isFinite(box.minX)) return { minX: 0, minY: 0, maxX: 1, maxY: 1 };
-        return box;
-      }
 
       function demoControlAriaLabel(ctrl) {
         const parts = [demoControlLabel(ctrl)];
@@ -4348,10 +4459,11 @@
         el.setAttribute("aria-valuenow", "0");
         el.setAttribute("aria-label", "Joystick (arrow keys also work)");
         el.setAttribute("aria-valuetext", "Center");
+        const joystickPx = joystickDiameter(ctrl) * scale;
         el.style.left = `${offsetX + ctrl.x * scale}px`;
         el.style.top = `${offsetY + ctrl.y * scale}px`;
-        el.style.width = `${ctrl.width * scale}px`;
-        el.style.height = `${ctrl.height * scale}px`;
+        el.style.width = `${joystickPx}px`;
+        el.style.height = `${joystickPx}px`;
         el.style.opacity = String((ctrl.opacity ?? 100) / 100);
 
         const outer = document.createElement("div");
@@ -4394,19 +4506,12 @@
           return;
         }
 
-        const bounds = demoStageBounds();
-        const stageW = demoStage.clientWidth || 960;
-        const stageH = demoStage.clientHeight || 540;
-        const margin = 40;
-        const spanX = Math.max(1, bounds.maxX - bounds.minX);
-        const spanY = Math.max(1, bounds.maxY - bounds.minY);
-        // Cap the scale at the editor's 1080-based size and shrink only when it does not fit
-        const baseScale = Math.min(1, stageH / 1080);
-        const fitX = (stageW - margin) / spanX;
-        const fitY = (stageH - margin) / spanY;
-        const scale = Math.max(0.15, Math.min(baseScale, fitX, fitY));
-        const offsetX = (stageW - spanX * scale) / 2 - bounds.minX * scale;
-        const offsetY = (stageH - spanY * scale) / 2 - bounds.minY * scale;
+        // Exactly the editor mapping: 1080-unit virtual height, no letterboxing, so the
+        // controls keep the position and size they have while editing.
+        const stageH = demoStage.clientHeight || window.innerHeight || 1080;
+        const scale = stageH / 1080;
+        const offsetX = 0;
+        const offsetY = 0;
 
         const placeBox = (el, ctrl) => {
           const rect = {
@@ -4798,8 +4903,6 @@
             pointerId: e.pointerId,
             originX: ctrl.absoluteTracking ? geo.cx : e.clientX,
             originY: ctrl.absoluteTracking ? geo.cy : e.clientY,
-            anchorX: ctrl.absoluteTracking ? geo.cx : geo.cx,
-            anchorY: ctrl.absoluteTracking ? geo.cy : geo.cy,
           };
           lastDirection = null;
           el.classList.add("is-active");
@@ -4985,6 +5088,12 @@
         const el = demoState.boxes.get(ctrl.id);
         if (!el) return;
         el.classList.add("is-active");
+        clearTimeout(el._demoFlashTimer);
+        el._demoFlashTimer = setTimeout(() => {
+          const stillHeld =
+            demoState.presses.has(ctrl.id) || demoState.active.some((action) => action.ctrl.id === ctrl.id);
+          if (!stillHeld) el.classList.remove("is-active");
+        }, 180);
         if (hasGsap && !prefersReducedMotion()) {
           gsap.killTweensOf(el);
           gsap.fromTo(el, { scale: 0.96 }, { scale: 1, duration: 0.2, ease: "back.out(2)", clearProps: "scale" });
@@ -5010,7 +5119,7 @@
           if (!isControlActiveInMode(ctrl)) return;
           const keys = keybindsRequiringHold(ctrl);
           if (keys.length === 0) return;
-          if (keys[keys.length - 1] !== lastKey) return;
+          if (!keys.includes(lastKey)) return;
           if (!keys.every((key) => heldSet.has(key))) return;
           demoActivate(ctrl, keys, "keys");
         });
@@ -5080,28 +5189,33 @@
             else closeDemo();
             return;
           }
+          // Tab (and the browser's own shortcuts) must keep working for keyboard users.
+          if (e.key === "Tab") return;
           if (e.target && e.target.closest && e.target.closest(".demo-log-panel, #cogwheel-context-menu")) return;
           const mapped = mapKeyboardEventCode(e);
-          if (!mapped || mapped === "UNKNOWN") return;
+          if (!mapped || mapped === "UNKNOWN" || mapped === "TAB") return;
           e.preventDefault();
           if (e.repeat) return;
           demoPressKey(mapped, "input");
         };
 
         const onKeyUp = (e) => {
+          if (e.key === "Tab") return;
           const mapped = mapKeyboardEventCode(e);
-          if (!mapped || mapped === "UNKNOWN") return;
+          if (!mapped || mapped === "UNKNOWN" || mapped === "TAB") return;
           e.preventDefault();
           demoReleaseKey(mapped, "input");
         };
 
         const onMouseDown = (e) => {
-          const box = e.target.closest?.(".demo-box, .demo-joystick");
-          if (!box) return;
+          // The primary button belongs to the control itself (or to nothing on empty space),
+          // so a tap never leaks a MOUSE_LEFT press. Secondary buttons are always physical
+          // input, which lets right/middle/side bindings be tested anywhere.
+          if (e.button === 0) return;
           const key = MOUSE_BUTTON_KEYS[e.button];
           if (!key) return;
-          if (e.button !== 0) e.preventDefault();
-          demoPressKey(key, "input", e.button === 0);
+          e.preventDefault();
+          demoPressKey(key, "input");
         };
 
         const onMouseUp = (e) => {
@@ -5124,8 +5238,8 @@
           resizeFrame = requestAnimationFrame(() => {
             resizeFrame = null;
             renderDemoStage();
-            clampLogSize();
             clampLogPosition();
+            clampLogSize();
             applyLogGeometry();
           });
         };
@@ -5136,7 +5250,27 @@
         window.addEventListener("mouseup", onMouseUp);
         demoOverlay.addEventListener("wheel", onWheel, { passive: false });
         demoOverlay.addEventListener("contextmenu", onContextMenu);
+        const releaseAll = () => {
+          demoState.held = [];
+          demoState.active = [];
+          demoState.presses.clear();
+          demoState.swipePressed.clear();
+          demoState.downPointers.clear();
+          demoState.pointerDrawer = null;
+          demoState.look = null;
+          demoState.boxes.forEach((el) => {
+            el.classList.remove("is-active");
+          });
+          renderDemoHeld();
+          syncReveal(true);
+        };
+        const onBlur = () => {
+          if (demoState.isOpen) releaseAll();
+        };
+
         window.addEventListener("resize", onResize);
+        window.addEventListener("blur", onBlur);
+        document.addEventListener("visibilitychange", onBlur);
 
         demoState.cleanups = [
           () => window.removeEventListener("keydown", onKeyDown),
@@ -5146,6 +5280,8 @@
           () => demoOverlay.removeEventListener("wheel", onWheel),
           () => demoOverlay.removeEventListener("contextmenu", onContextMenu),
           () => window.removeEventListener("resize", onResize),
+          () => window.removeEventListener("blur", onBlur),
+          () => document.removeEventListener("visibilitychange", onBlur),
         ];
       }
 
@@ -5164,8 +5300,11 @@
         demoState.mode = "game";
         demoModeBadge.textContent = "In game";
         syncDemoMenu();
+        // Nothing may stay selected (or half-faded) behind the demo layer.
+        clearSelection();
 
         demoOverlay.classList.add("is-open");
+        document.body.classList.add("is-demo");
         renderDemoStage();
         initDemoLogPanel();
         bindDemoInput();
@@ -5192,6 +5331,7 @@
           el.classList.remove("is-active", "is-toggled", "is-hover");
         });
         demoOverlay.classList.remove("is-open");
+        document.body.classList.remove("is-demo");
         syncDemoMenu();
         const focusTarget = cogwheelBtn || demoState.previousFocus;
         if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
@@ -5221,6 +5361,7 @@
             opt.addEventListener("click", () => {
               ctrl.orientation = dir;
               triggerBtn.textContent = dir;
+              clampDrawerToBounds(ctrl);
               renderCanvas({ animateSubExpandFor: ctrl.id });
               updatePanelSidePosition(true);
               closeModal();
@@ -5456,17 +5597,22 @@
       /* ---------- Layout Storage / Import / Export ---------- */
       function getSavedMaps() {
         try {
-          return JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || "{}");
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || "{}");
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+          return parsed;
         } catch {
           return {};
         }
       }
 
+      /** Returns true when the maps were persisted (quota errors are reported to the user). */
       function setSavedMaps(obj) {
         try {
           localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(obj));
+          return true;
         } catch {
-          // ignore
+          showToast("Could not save: browser storage is full");
+          return false;
         }
       }
 
@@ -5496,8 +5642,32 @@
 
       function normalizeControl(ctrl) {
         if (!ctrl || typeof ctrl !== "object") return ctrl;
+        const num = (value, fallback, min, max) => {
+          const n = Number(value);
+          return Number.isFinite(n) ? clamp(n, min, max) : fallback;
+        };
+        ctrl.id = typeof ctrl.id === "string" && ctrl.id ? ctrl.id : nextId("ctrl");
+        ctrl.name = typeof ctrl.name === "string" ? ctrl.name : "";
+        ctrl.x = Math.round(num(ctrl.x, 0, 0, 100000));
+        ctrl.y = Math.round(num(ctrl.y, 0, 0, 100000));
+        ctrl.width = Math.round(num(ctrl.width, 128, 24, 800));
+        ctrl.height = Math.round(num(ctrl.height, 128, 24, 800));
+        ctrl.opacity = num(ctrl.opacity, 100, 0, 100);
+        ctrl.strokeWidth = num(ctrl.strokeWidth, 0, 0, 100);
+        ctrl.cornerRadius = num(ctrl.cornerRadius, 0, 0, 100);
+        ["bgAlpha", "strokeAlpha"].forEach((key) => {
+          ctrl[key] = num(ctrl[key], 100, 0, 100);
+        });
+        ["bgColor", "strokeColor"].forEach((key) => {
+          ctrl[key] = /^#[0-9a-f]{6}$/i.test(String(ctrl[key] || "")) ? String(ctrl[key]) : "#000000";
+        });
+        // only inline images are allowed (no external requests from an imported file)
+        ctrl.bgImage = /^data:image\/(png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(String(ctrl.bgImage || ""))
+          ? String(ctrl.bgImage)
+          : "";
         ctrl.keybinds = normalizeKeybinds(ctrl.keybinds);
         if (Array.isArray(ctrl.subButtons)) ctrl.subButtons = ctrl.subButtons.map(normalizeControl);
+        applyJoystickShape(ctrl);
         return ctrl;
       }
 
@@ -5531,8 +5701,7 @@
               const key = (nameVal || "").trim() || "custom_controlmap";
               const maps = getSavedMaps();
               maps[key] = JSON.parse(serializeControls());
-              setSavedMaps(maps);
-              showToast(`Saved "${key}"`);
+              if (setSavedMaps(maps)) showToast(`Saved "${key}"`);
               closeModal();
             },
           },
@@ -5632,7 +5801,7 @@
         const stick = createJoystickControl({ x: 44, y: 300, width: 150, height: 150 });
         const drawer = createDrawerControl({
           name: "Drawer",
-          x: 1960,
+          x: 1740,
           y: 220,
           orientation: "LEFT",
           subButtons: [createSubButton({ name: "INV", keybinds: ["LALT", "E", "MOUSE_4"] })],
@@ -5875,7 +6044,7 @@
         const target = getSelectedTarget();
         if (!target) return;
 
-        const targetEl = editorCanvas.querySelector(`.control-item[data-id="${target.control.id}"]`);
+        const targetEl = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(target.control.id)}"]`);
         const performDelete = () => {
           if (target.isSub) {
             const parent = target.parentDrawer;
@@ -5936,14 +6105,7 @@
         const newSub = createSubButton();
         drawer.subButtons.push(newSub);
 
-        const bounds = getVirtualCanvasBounds();
-        const lastIdx = drawer.subButtons.length - 1;
-        const rect = getSubButtonRect(drawer, lastIdx);
-        if (drawer.orientation === "LEFT" && rect.x < 12) {
-          drawer.x = clamp(drawer.x + (12 - rect.x), 12, Math.max(12, bounds.w - drawer.width - 12));
-        } else if (drawer.orientation === "UP" && rect.y < 12) {
-          drawer.y = clamp(drawer.y + (12 - rect.y), 80, Math.max(80, bounds.h - drawer.height - 12));
-        }
+        clampDrawerToBounds(drawer);
 
         renderCanvas({ animateSubId: newSub.id });
         updatePanelSidePosition(true);
