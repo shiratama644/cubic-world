@@ -78,7 +78,8 @@
     #helper-instruction-overlay {
       position: absolute;
       left: 50vw;
-      top: 5.5vh;
+      /* keep the hint clear of the settings button (top edge, hanging pill) */
+      top: max(5.5vh, calc(6px + clamp(42px, 8vh, 58px) + 1.4vh));
       right: 0.2vw;
       z-index: 2;
       pointer-events: none;
@@ -107,10 +108,10 @@
     #cogwheel-menu-button {
       position: fixed;
       left: 74.9vw;
-      top: 0;
+      top: max(6px, env(safe-area-inset-top, 0px));
       transform: translateX(-50%);
-      width: clamp(34px, 3.2vw, 56px);
-      height: 4.1vh;
+      width: clamp(52px, 5.4vw, 68px);
+      height: clamp(42px, 8vh, 58px);
       z-index: 28;
       display: flex;
       align-items: flex-start;
@@ -122,10 +123,12 @@
     }
 
     #cogwheel-menu-button .cog-pill {
-      width: clamp(22px, 2.5vw, 44px);
-      height: 3.7vh;
-      background: rgba(14, 14, 14, 0.72);
-      border-radius: 0 0 999px 999px;
+      width: clamp(40px, 4.4vw, 56px);
+      height: clamp(34px, 7vh, 48px);
+      background: rgba(16, 16, 16, 0.9);
+      border: 1px solid #5c5c5c;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -133,10 +136,37 @@
     }
 
     #cogwheel-menu-button svg {
-      width: 2.8vh;
-      height: 2.8vh;
-      color: #8f8f8f;
+      width: clamp(18px, 3.2vh, 26px);
+      height: clamp(18px, 3.2vh, 26px);
+      color: #dcdcdc;
       will-change: transform;
+    }
+
+    /* During the demo the settings button is the only way out, so make it obvious. */
+    body.is-demo #cogwheel-menu-button .cog-pill {
+      border-color: rgba(108, 197, 191, 0.95);
+      box-shadow: 0 0 0 2px rgba(108, 197, 191, 0.28), 0 2px 12px rgba(0, 0, 0, 0.5);
+      animation: cog-wheel-attention 1.5s ease-in-out 3;
+    }
+
+    body.is-demo #cogwheel-menu-button svg {
+      color: #eafcff;
+    }
+
+    @keyframes cog-wheel-attention {
+      0%,
+      100% {
+        box-shadow: 0 0 0 2px rgba(108, 197, 191, 0.22), 0 2px 12px rgba(0, 0, 0, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(108, 197, 191, 0.45), 0 2px 12px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.is-demo #cogwheel-menu-button .cog-pill {
+        animation: none;
+      }
     }
 
     /* Persistent Left Edge Capsule Indicator */
@@ -2005,7 +2035,7 @@
 
   <!-- Settings button and menu live outside #app so the demo layer can never cover them -->
   <!-- Top Cogwheel Button -->
-  <button id="cogwheel-menu-button" type="button" aria-label="Open context menu">
+  <button id="cogwheel-menu-button" type="button" aria-label="Settings menu">
     <div class="cog-pill">
       <svg id="cogwheel-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
         <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54a7.2 7.2 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
@@ -4908,7 +4938,7 @@
         const look = demoState.look;
         if (!look) return;
         demoState.look = null;
-        if (look.moved > 6) demoLogEntry("look", "Mouse move", `End (moved ${Math.round(look.moved)}px)`);
+        if (look.moved > 6) demoLogEntry("look", "", `End (moved ${Math.round(look.moved)}px)`);
       }
 
       function bindDemoStageInput() {
@@ -4963,7 +4993,7 @@
               const dir = directionOfVector(dx / 60, dy / 60, 0.12);
               if (dir !== look.dir) {
                 look.dir = dir;
-                demoLogEntry("look", "Mouse move", `${dir} (moved ${Math.round(dx)}, ${Math.round(dy)})`);
+                demoLogEntry("look", "", `${dir} (moved ${Math.round(dx)}, ${Math.round(dy)})`);
               }
             }
           }
@@ -5185,6 +5215,7 @@
         syncDemoMenu();
 
         demoOverlay.classList.add("is-open");
+        document.body.classList.add("is-demo");
         renderDemoStage();
         initDemoLogPanel();
         bindDemoInput();
@@ -5211,6 +5242,7 @@
           el.classList.remove("is-active", "is-toggled", "is-hover");
         });
         demoOverlay.classList.remove("is-open");
+        document.body.classList.remove("is-demo");
         syncDemoMenu();
         const focusTarget = cogwheelBtn || demoState.previousFocus;
         if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
