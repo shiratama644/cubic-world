@@ -4459,14 +4459,6 @@
         label.textContent = ctrl.name || "";
         el.appendChild(label);
 
-        const keys = keybindsOf(ctrl);
-        if (keys.length) {
-          const keysEl = document.createElement("span");
-          keysEl.className = "demo-box-keys";
-          keysEl.textContent = comboLabel(keys);
-          el.appendChild(keysEl);
-        }
-
         refreshControlA11y(el, ctrl);
         return el;
       }
