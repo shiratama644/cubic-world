@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -174,6 +174,11 @@
 
     .control-item.is-selected {
       z-index: 15;
+    }
+
+    .control-item:focus-visible {
+      outline: 2px solid #ffd166;
+      outline-offset: 2px;
     }
 
     .control-box {
@@ -1434,6 +1439,19 @@
       color: #111111;
     }
 
+    /* Screen-reader only text */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     /* Demo overlay (live control components + floating log) */
     #demo-overlay {
       position: fixed;
@@ -1485,6 +1503,15 @@
     .demo-mode-btn.is-active {
       background: #3a3a3a;
       color: #ffffff;
+    }
+
+    .demo-hint {
+      font-size: clamp(9px, 2vh, 11px);
+      color: #8b8b8b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .demo-held {
@@ -1573,13 +1600,28 @@
     }
 
     .demo-box.is-passthrough {
-      pointer-events: none;
+      cursor: move;
     }
 
-    .demo-box.is-inactive {
-      opacity: 0.18;
+    .demo-box.is-hover {
+      outline-color: #ffd166;
+    }
+
+    .demo-box:focus-visible,
+    .demo-joystick:focus-visible {
+      outline: 3px solid #ffd166;
+      outline-offset: 2px;
+      z-index: 9;
+    }
+
+    .demo-box.is-inactive,
+    .demo-joystick.is-inactive {
       pointer-events: none;
       filter: grayscale(1);
+    }
+
+    .demo-joystick.is-active {
+      outline-color: var(--accent-teal);
     }
 
     .demo-box-label {
@@ -1620,6 +1662,9 @@
       justify-content: center;
       touch-action: none;
       cursor: grab;
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+      transition: outline-color 0.12s ease;
     }
 
     .demo-joystick:active {
@@ -1682,14 +1727,6 @@
       height: auto;
     }
 
-    .demo-log-panel.is-collapsed .demo-log {
-      display: none;
-    }
-
-    .demo-log-panel.is-collapsed .demo-log-resize {
-      display: none;
-    }
-
     .demo-log-drag {
       display: flex;
       align-items: center;
@@ -1739,6 +1776,13 @@
     .demo-log-btn:hover {
       border-color: var(--accent-teal);
       color: var(--accent-teal);
+    }
+
+    .demo-log-btn:focus-visible,
+    .demo-mode-btn:focus-visible,
+    .modal-btn:focus-visible {
+      outline: 2px solid #ffd166;
+      outline-offset: 2px;
     }
 
     .demo-log {
@@ -1832,11 +1876,28 @@
       position: absolute;
       right: 0;
       bottom: 0;
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: none;
       cursor: nwse-resize;
       touch-action: none;
       background: linear-gradient(135deg, transparent 45%, #6f6f6f 45%, #6f6f6f 55%, transparent 55%, transparent 70%, #6f6f6f 70%, #6f6f6f 80%, transparent 80%);
+    }
+
+    .demo-log-panel.is-collapsed .demo-log,
+    .demo-log-panel.is-collapsed .demo-log-resize {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .demo-box,
+      .demo-box.is-sub,
+      .demo-joystick,
+      .demo-log-panel,
+      #demo-overlay {
+        transition: none;
+      }
     }
 
     /* Toast */
@@ -1957,28 +2018,49 @@
   </div>
 
   <!-- Demo overlay (interactive controls + floating log window) -->
-  <div id="demo-overlay" role="dialog" aria-modal="true" aria-label="デモを実行">
+  <div id="demo-overlay" role="dialog" aria-modal="true" aria-label="デモを実行" aria-describedby="demo-help">
+    <p id="demo-help" class="sr-only">
+      デモ画面です。Tab キーでコントロールを移動し、Enter または Space で押せます。ドロワーは Enter で開閉し、開いた状態で Tab
+      を押すとサブボタンへ移動します。ジョイスティックは矢印キーで操作します。空白部分のドラッグは視点移動で、クリック入力にはなりません。Escape
+      キーでデモを終了します。
+    </p>
     <div class="demo-header">
       <span class="demo-title">デモを実行 — コントロールマップ</span>
       <div id="demo-mode" class="demo-mode">
         <button class="demo-mode-btn is-active" type="button" data-mode="game" aria-pressed="true">ゲーム中</button>
         <button class="demo-mode-btn" type="button" data-mode="menu" aria-pressed="false">メニュー中</button>
       </div>
-      <div id="demo-held" class="demo-held"></div>
+      <span class="demo-hint">空白のドラッグ＝視点移動 / マウス入力はボタン上のみ</span>
+      <div id="demo-held" class="demo-held" role="status" aria-label="押下中のキー"></div>
       <button id="demo-close" class="modal-btn" type="button">閉じる</button>
     </div>
     <div class="demo-body">
-      <div id="demo-stage"></div>
-      <div id="demo-log-panel" class="demo-log-panel">
+      <div id="demo-stage" tabindex="-1"></div>
+      <section id="demo-log-panel" class="demo-log-panel" aria-label="入力ログ">
         <div id="demo-log-drag" class="demo-log-drag">
           <span class="demo-log-title">ログ</span>
-          <span id="demo-log-count" class="demo-log-count">0</span>
-          <button id="demo-log-collapse" class="demo-log-btn" type="button" aria-expanded="true" title="折りたたむ">−</button>
+          <span id="demo-log-count" class="demo-log-count" aria-hidden="true">0</span>
+          <button
+            id="demo-log-collapse"
+            class="demo-log-btn"
+            type="button"
+            aria-expanded="true"
+            aria-controls="demo-log"
+            title="折りたたむ"
+          >
+            −
+          </button>
           <button id="demo-log-clear" class="demo-log-btn" type="button" title="ログをクリア">クリア</button>
         </div>
-        <ol id="demo-log" class="demo-log"></ol>
-        <div id="demo-log-resize" class="demo-log-resize" title="ドラッグで大きさを変更"></div>
-      </div>
+        <ol id="demo-log" class="demo-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="入力ログ"></ol>
+        <button
+          id="demo-log-resize"
+          class="demo-log-resize"
+          type="button"
+          title="ドラッグで大きさを変更"
+          aria-label="ログの大きさを変更（矢印キーでも変更できます）"
+        ></button>
+      </section>
     </div>
   </div>
 
@@ -2546,6 +2628,7 @@
             el.appendChild(label);
 
             attachControlPointerHandlers(el, ctrl);
+            attachControlA11y(el, ctrl, () => selectControl(ctrl.id, null));
             editorCanvas.appendChild(el);
 
             if (hasGsap && animateNewId === ctrl.id) {
@@ -2587,6 +2670,7 @@
             el.appendChild(outer);
 
             attachControlPointerHandlers(el, ctrl);
+            attachControlA11y(el, ctrl, () => selectControl(ctrl.id, null));
             editorCanvas.appendChild(el);
 
             if (hasGsap && animateNewId === ctrl.id) {
@@ -2622,6 +2706,7 @@
             el.appendChild(label);
 
             attachControlPointerHandlers(el, ctrl);
+            attachControlA11y(el, ctrl, () => selectControl(ctrl.id, null));
             editorCanvas.appendChild(el);
 
             if (hasGsap && animateNewId === ctrl.id) {
@@ -2658,6 +2743,7 @@
                 subEl.appendChild(subLabel);
 
                 attachSubButtonPointerHandlers(subEl, sub, ctrl);
+                attachControlA11y(subEl, sub, () => selectControl(sub.id, ctrl.id));
                 editorCanvas.appendChild(subEl);
 
                 if (hasGsap && (animateSubExpandFor === ctrl.id || animateSubId === sub.id)) {
@@ -2761,6 +2847,35 @@
       }
 
       /* ---------- Dragging & Tapping Controls ---------- */
+      function controlTypeLabel(ctrl) {
+        if (ctrl.type === "ControlJoystick") return "ジョイスティック";
+        if (ctrl.type === "ControlDrawer") return "ボタンドロワー";
+        if (ctrl.type === "SubButton") return "サブボタン";
+        return "ボタン";
+      }
+
+      /** 編集キャンバスのコントロールをキーボードでも選択できるようにする。 */
+      function attachControlA11y(el, ctrl, activate) {
+        const label = ctrl.name || (ctrl.type === "ControlJoystick" ? "" : "(無名)");
+        const parts = label ? [label, controlTypeLabel(ctrl)] : [controlTypeLabel(ctrl)];
+        const keys = keybindsOf(ctrl);
+        if (keys.length) parts.push(`キー ${comboLabel(keys)}`);
+        el.setAttribute("role", "button");
+        el.tabIndex = 0;
+        el.setAttribute("aria-label", parts.join("、"));
+        el.setAttribute("aria-pressed", String(el.classList.contains("is-selected")));
+        el.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+          e.preventDefault();
+          e.stopPropagation();
+          activate();
+          window.requestAnimationFrame(() => {
+            const next = editorCanvas.querySelector(`.control-item[data-id="${ctrl.id}"]`);
+            if (next && typeof next.focus === "function") next.focus();
+          });
+        });
+      }
+
       function attachControlPointerHandlers(el, ctrl) {
         let startClientX = 0;
         let startClientY = 0;
@@ -3949,7 +4064,9 @@
         joystick: "スティック",
         drawer: "ドロワー",
         mode: "モード",
+        look: "視点",
       };
+      const DIRECTION_NAMES = ["右", "右上", "上", "左上", "左", "左下", "下", "右下"];
 
       const demoState = {
         isOpen: false,
@@ -3958,10 +4075,15 @@
         active: [],
         boxes: new Map(),
         parentOf: new Map(),
-        drawers: new Set(),
+        rects: new Map(),
+        pointerDrawer: null,
         toggled: new Set(),
+        drawerKeyboard: new Set(),
+        swipePressed: new Set(),
         presses: new Map(),
-        joystick: null,
+        downPointers: new Set(),
+        look: null,
+        previousFocus: null,
         logEntries: 0,
         log: { initialized: false, collapsed: false, x: 0, y: 0, w: 0, h: 0 },
         cleanups: [],
@@ -3990,6 +4112,16 @@
 
       function isControlActiveInMode(ctrl) {
         return demoState.mode === "game" ? ctrl.inGame !== false : ctrl.inMenus !== false;
+      }
+
+      function prefersReducedMotion() {
+        return typeof window.matchMedia === "function" && Boolean(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      }
+
+      function directionOfVector(nx, ny, deadZone = 0.28) {
+        if (Math.hypot(nx, ny) < deadZone) return "中央";
+        const angle = (Math.atan2(-ny, nx) * 180) / Math.PI;
+        return DIRECTION_NAMES[Math.round(((angle + 360) % 360) / 45) % 8];
       }
 
       /* ----- Log window (draggable / collapsible / resizable) ----- */
@@ -4021,6 +4153,9 @@
           li.appendChild(detailEl);
         }
 
+        const stickToBottom =
+          demoLogList.scrollHeight - demoLogList.scrollTop - demoLogList.clientHeight < 32;
+
         demoLogList.appendChild(li);
         demoState.logEntries += 1;
         demoLogCount.textContent = String(demoState.logEntries);
@@ -4028,7 +4163,19 @@
         while (demoLogList.children.length > 400) {
           demoLogList.removeChild(demoLogList.firstElementChild);
         }
-        demoLogList.scrollTop = demoLogList.scrollHeight;
+        if (stickToBottom) demoLogList.scrollTop = demoLogList.scrollHeight;
+      }
+
+      function clampLogSize() {
+        const log = demoState.log;
+        log.w = Math.min(Math.max(200, log.w), Math.max(200, demoOverlay.clientWidth - log.x - 4));
+        log.h = Math.min(Math.max(120, log.h), Math.max(120, demoOverlay.clientHeight - log.y - 4));
+      }
+
+      function clampLogPosition() {
+        const log = demoState.log;
+        log.x = Math.min(Math.max(0, log.x), Math.max(0, demoOverlay.clientWidth - log.w));
+        log.y = Math.min(Math.max(0, log.y), Math.max(0, demoOverlay.clientHeight - 40));
       }
 
       function applyLogGeometry() {
@@ -4041,14 +4188,6 @@
         demoLogPanel.style.height = log.collapsed ? "" : `${log.h}px`;
       }
 
-      function clampLogPosition() {
-        const log = demoState.log;
-        const maxX = Math.max(0, demoOverlay.clientWidth - log.w);
-        const maxY = Math.max(0, demoOverlay.clientHeight - 40);
-        log.x = Math.min(Math.max(0, log.x), maxX);
-        log.y = Math.min(Math.max(0, log.y), maxY);
-      }
-
       function initDemoLogPanel() {
         const log = demoState.log;
         if (!log.initialized) {
@@ -4059,6 +4198,7 @@
           log.y = Math.max(0, demoOverlay.clientHeight - log.h - 20);
           log.initialized = true;
         }
+        clampLogSize();
         clampLogPosition();
         applyLogGeometry();
       }
@@ -4070,6 +4210,7 @@
         demoLogCollapse.textContent = log.collapsed ? "+" : "−";
         demoLogCollapse.setAttribute("aria-expanded", String(!log.collapsed));
         demoLogCollapse.title = log.collapsed ? "展開する" : "折りたたむ";
+        demoLogCollapse.setAttribute("aria-label", log.collapsed ? "ログを展開する" : "ログを折りたたむ");
         if (log.collapsed) demoLogPanel.style.height = "";
         else applyLogGeometry();
         if (!log.collapsed) demoLogList.scrollTop = demoLogList.scrollHeight;
@@ -4091,7 +4232,6 @@
             x: demoState.log.x,
             y: demoState.log.y,
           };
-          demoLogPanel.classList.add("is-dragging");
         });
 
         demoLogDrag.addEventListener("pointermove", (e) => {
@@ -4106,7 +4246,6 @@
         const endDrag = (e) => {
           if (!drag || (e && drag.pointerId !== e.pointerId)) return;
           drag = null;
-          demoLogPanel.classList.remove("is-dragging");
         };
         demoLogDrag.addEventListener("pointerup", endDrag);
         demoLogDrag.addEventListener("pointercancel", endDrag);
@@ -4129,11 +4268,9 @@
         demoLogResize.addEventListener("pointermove", (e) => {
           if (!resize || resize.pointerId !== e.pointerId) return;
           e.preventDefault();
-          const log = demoState.log;
-          const maxW = Math.max(220, demoOverlay.clientWidth - log.x - 4);
-          const maxH = Math.max(120, demoOverlay.clientHeight - log.y - 4);
-          log.w = Math.min(Math.max(200, resize.w + (e.clientX - resize.startX)), maxW);
-          log.h = Math.min(Math.max(120, resize.h + (e.clientY - resize.startY)), maxH);
+          demoState.log.w = resize.w + (e.clientX - resize.startX);
+          demoState.log.h = resize.h + (e.clientY - resize.startY);
+          clampLogSize();
           applyLogGeometry();
         });
 
@@ -4145,12 +4282,33 @@
         demoLogResize.addEventListener("pointercancel", endResize);
         demoLogResize.addEventListener("lostpointercapture", endResize);
 
+        demoLogResize.addEventListener("keydown", (e) => {
+          const step = e.shiftKey ? 40 : 16;
+          const log = demoState.log;
+          let handled = true;
+          if (e.key === "ArrowRight") log.w += step;
+          else if (e.key === "ArrowLeft") log.w = Math.max(200, log.w - step);
+          else if (e.key === "ArrowDown") log.h += step;
+          else if (e.key === "ArrowUp") log.h = Math.max(120, log.h - step);
+          else if (e.key === "Enter" || e.key === " ") toggleLogCollapsed();
+          else handled = false;
+          if (!handled) return;
+          e.preventDefault();
+          clampLogSize();
+          applyLogGeometry();
+        });
+
         demoLogCollapse.addEventListener("click", () => toggleLogCollapsed());
       }
 
       /* ----- Stage rendering ----- */
       function demoStageBounds() {
-        const box = { minX: Number.POSITIVE_INFINITY, minY: Number.POSITIVE_INFINITY, maxX: Number.NEGATIVE_INFINITY, maxY: Number.NEGATIVE_INFINITY };
+        const box = {
+          minX: Number.POSITIVE_INFINITY,
+          minY: Number.POSITIVE_INFINITY,
+          maxX: Number.NEGATIVE_INFINITY,
+          maxY: Number.NEGATIVE_INFINITY,
+        };
         const add = (x, y, w, h) => {
           box.minX = Math.min(box.minX, x);
           box.minY = Math.min(box.minY, y);
@@ -4170,17 +4328,29 @@
         return box;
       }
 
+      function demoControlAriaLabel(ctrl) {
+        const parts = [demoControlLabel(ctrl)];
+        const keys = keybindsOf(ctrl);
+        parts.push(keys.length ? `キー ${comboLabel(keys)}` : "キー未割り当て");
+        if (ctrl.toggleable) parts.push(`トグル ${demoState.toggled.has(ctrl.id) ? "オン" : "オフ"}`);
+        if (ctrl.type === "ControlDrawer") parts.push(`サブボタン ${ctrl.subButtons?.length ?? 0} 個`);
+        if (ctrl.swipeable) parts.push("スワイプ可能");
+        if (ctrl.mousePassthrough) parts.push("マウスパススルー");
+        return parts.join("、");
+      }
+
       function createDemoControlBox(ctrl, scale, offsetX, offsetY, isSub) {
         const el = document.createElement("div");
         el.className = "demo-box control-box";
         el.dataset.id = ctrl.id;
+        el.setAttribute("role", "button");
+        el.tabIndex = isSub ? -1 : 0;
         if (isSub) el.classList.add("is-sub");
         if (ctrl.mousePassthrough) el.classList.add("is-passthrough");
+        if (ctrl.toggleable && demoState.toggled.has(ctrl.id)) el.classList.add("is-toggled");
         el.style.left = `${offsetX + ctrl.x * scale}px`;
         el.style.top = `${offsetY + ctrl.y * scale}px`;
-        el.style.zIndex = String(isSub ? 4 : 2);
         applyControlBoxStyles(el, ctrl, scale, ctrl.width, ctrl.height);
-        el.style.opacity = String((ctrl.opacity ?? 100) / 100);
 
         const label = document.createElement("span");
         label.className = "demo-box-label";
@@ -4195,13 +4365,29 @@
           el.appendChild(keysEl);
         }
 
+        refreshControlA11y(el, ctrl);
         return el;
+      }
+
+      function refreshControlA11y(el, ctrl) {
+        const active = isControlActiveInMode(ctrl);
+        el.setAttribute("aria-label", demoControlAriaLabel(ctrl));
+        el.setAttribute("aria-disabled", String(!active));
+        if (ctrl.toggleable) el.setAttribute("aria-pressed", String(demoState.toggled.has(ctrl.id)));
+        el.title = demoControlLabel(ctrl);
       }
 
       function createDemoJoystick(ctrl, scale, offsetX, offsetY) {
         const el = document.createElement("div");
         el.className = "demo-joystick";
         el.dataset.id = ctrl.id;
+        el.tabIndex = 0;
+        el.setAttribute("role", "slider");
+        el.setAttribute("aria-valuemin", "0");
+        el.setAttribute("aria-valuemax", "360");
+        el.setAttribute("aria-valuenow", "0");
+        el.setAttribute("aria-label", "ジョイスティック（矢印キーでも操作できます）");
+        el.setAttribute("aria-valuetext", "中央");
         el.style.left = `${offsetX + ctrl.x * scale}px`;
         el.style.top = `${offsetY + ctrl.y * scale}px`;
         el.style.width = `${ctrl.width * scale}px`;
@@ -4224,6 +4410,7 @@
         hint.className = "demo-box-keys";
         hint.textContent = ctrl.forwardLock ? "前進ロック" : "スティック";
         el.appendChild(hint);
+        el.title = "ジョイスティック（ドラッグ / 矢印キー）";
 
         return el;
       }
@@ -4232,9 +4419,11 @@
         demoStage.innerHTML = "";
         demoState.boxes.clear();
         demoState.parentOf.clear();
-        demoState.drawers.clear();
+        demoState.rects.clear();
+        demoState.pointerDrawer = null;
+        demoState.drawerKeyboard.clear();
+        demoState.swipePressed.clear();
         demoState.presses.clear();
-        demoState.joystick = null;
 
         if (state.controls.length === 0) {
           const empty = document.createElement("div");
@@ -4251,19 +4440,33 @@
         const margin = 40;
         const spanX = Math.max(1, bounds.maxX - bounds.minX);
         const spanY = Math.max(1, bounds.maxY - bounds.minY);
-        const scale = Math.max(
-          0.2,
-          Math.min((stageW - margin) / spanX, (stageH - margin) / spanY)
-        );
+        const scale = Math.max(0.2, Math.min((stageW - margin) / spanX, (stageH - margin) / spanY));
         const offsetX = (stageW - spanX * scale) / 2 - bounds.minX * scale;
         const offsetY = (stageH - spanY * scale) / 2 - bounds.minY * scale;
+
+        const placeBox = (el, ctrl) => {
+          const rect = {
+            x: offsetX + ctrl.x * scale,
+            y: offsetY + ctrl.y * scale,
+            w: ctrl.width * scale,
+            h: ctrl.height * scale,
+          };
+          demoState.rects.set(ctrl.id, rect);
+        };
 
         state.controls.forEach((ctrl) => {
           let el;
           if (ctrl.type === "ControlJoystick") {
             el = createDemoJoystick(ctrl, scale, offsetX, offsetY);
+            demoState.rects.set(ctrl.id, {
+              x: offsetX + ctrl.x * scale,
+              y: offsetY + ctrl.y * scale,
+              w: ctrl.width * scale,
+              h: ctrl.height * scale,
+            });
           } else {
             el = createDemoControlBox(ctrl, scale, offsetX, offsetY, false);
+            placeBox(el, ctrl);
           }
           bindDemoControl(el, ctrl, null);
           demoStage.appendChild(el);
@@ -4272,9 +4475,14 @@
           if (ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
             ctrl.subButtons.forEach((sub, idx) => {
               const rect = getSubButtonRect(ctrl, idx);
-              const subEl = createDemoControlBox(sub, scale, offsetX, offsetY, true);
-              subEl.style.left = `${offsetX + rect.x * scale}px`;
-              subEl.style.top = `${offsetY + rect.y * scale}px`;
+              const positioned = { ...sub, x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+              const subEl = createDemoControlBox(positioned, scale, offsetX, offsetY, true);
+              demoState.rects.set(sub.id, {
+                x: offsetX + rect.x * scale,
+                y: offsetY + rect.y * scale,
+                w: rect.width * scale,
+                h: rect.height * scale,
+              });
               bindDemoControl(subEl, sub, ctrl);
               demoStage.appendChild(subEl);
               demoState.boxes.set(sub.id, subEl);
@@ -4284,7 +4492,38 @@
         });
 
         applyDemoMode(false);
-        syncDrawerVisibility(false);
+        syncReveal(false);
+      }
+
+      function refreshDemoOpacity(el, ctrl) {
+        const base = (ctrl.opacity ?? 100) / 100;
+        const visible = isControlActiveInMode(ctrl);
+        const revealed = !demoState.parentOf.has(ctrl.id) || isDrawerRevealed(demoState.parentOf.get(ctrl.id));
+        if (!revealed) el.style.opacity = "0";
+        else if (!visible) el.style.opacity = String(Math.min(base, 0.2));
+        else el.style.opacity = String(base);
+      }
+
+      function isDrawerRevealed(drawerId) {
+        return demoState.pointerDrawer?.id === drawerId || demoState.drawerKeyboard.has(drawerId);
+      }
+
+      function syncReveal(animate = true) {
+        demoState.parentOf.forEach((parentId, subId) => {
+          const el = demoState.boxes.get(subId);
+          const ctrl = findControlById(subId);
+          if (!el || !ctrl) return;
+          const open = isDrawerRevealed(parentId);
+          el.classList.toggle("is-open", open);
+          el.tabIndex = open && isControlActiveInMode(ctrl) ? 0 : -1;
+          el.classList.toggle("is-hover", demoState.pointerDrawer?.hoverSubId === subId);
+          if (!animate) el.style.transition = "none";
+          refreshDemoOpacity(el, ctrl);
+          if (!animate) {
+            void el.offsetWidth;
+            el.style.transition = "";
+          }
+        });
       }
 
       function applyDemoMode(logChange = true) {
@@ -4293,7 +4532,11 @@
           if (!el) return;
           const visible = isControlActiveInMode(ctrl);
           el.classList.toggle("is-inactive", !visible);
-          refreshDemoOpacity(ctrl, el);
+          el.setAttribute("aria-disabled", String(!visible));
+          refreshDemoOpacity(el, ctrl);
+          if (ctrl.type === "ControlJoystick") {
+            el.setAttribute("aria-disabled", String(!visible));
+          }
         });
         if (logChange) {
           demoLogEntry(
@@ -4302,30 +4545,6 @@
             demoState.mode === "game" ? "inGame のコントロールを有効化" : "inMenus のコントロールを有効化"
           );
         }
-      }
-
-      function refreshDemoOpacity(ctrl, el) {
-        const base = (ctrl.opacity ?? 100) / 100;
-        const visible = isControlActiveInMode(ctrl);
-        const drawerOpen = !demoState.parentOf.has(ctrl.id) || demoState.drawers.has(demoState.parentOf.get(ctrl.id));
-        el.style.opacity = String(visible && drawerOpen ? base : 0);
-      }
-
-      function syncDrawerVisibility(animate = true) {
-        demoState.parentOf.forEach((parentId, subId) => {
-          const el = demoState.boxes.get(subId);
-          const ctrl = findControlById(subId);
-          if (!el || !ctrl) return;
-          const open = demoState.drawers.has(parentId);
-          el.classList.toggle("is-open", open);
-          if (!animate) el.style.transition = "none";
-          refreshDemoOpacity(ctrl, el);
-          if (!animate) {
-            // force style flush before restoring transitions
-            void el.offsetWidth;
-            el.style.transition = "";
-          }
-        });
       }
 
       function setDemoMode(mode) {
@@ -4339,16 +4558,58 @@
         applyDemoMode(true);
       }
 
+      /* ----- Hit testing ----- */
+      function demoHitTestAll(clientX, clientY) {
+        const stageRect = demoStage.getBoundingClientRect();
+        const x = clientX - stageRect.left;
+        const y = clientY - stageRect.top;
+        const hits = [];
+        demoState.rects.forEach((rect, id) => {
+          if (x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h) hits.push(id);
+        });
+        return hits;
+      }
+
+      function demoHitTestVisible(clientX, clientY) {
+        return demoHitTestAll(clientX, clientY).filter((id) => {
+          const el = demoState.boxes.get(id);
+          const ctrl = findControlById(id);
+          if (!el || !ctrl || !isControlActiveInMode(ctrl)) return false;
+          if (el.classList.contains("is-sub") && !el.classList.contains("is-open")) return false;
+          return true;
+        });
+      }
+
       /* ----- Component interactions ----- */
       function demoComboDetail(ctrl) {
         const keys = keybindsOf(ctrl);
         return keys.length ? comboLabel(keys) : "キー未割り当て";
       }
 
+      function toggleDemoControl(ctrl, el) {
+        const next = !demoState.toggled.has(ctrl.id);
+        if (next) demoState.toggled.add(ctrl.id);
+        else demoState.toggled.delete(ctrl.id);
+        el.classList.toggle("is-toggled", next);
+        el.setAttribute("aria-pressed", String(next));
+        el.setAttribute("aria-label", demoControlAriaLabel(ctrl));
+        demoLogEntry("toggle", demoControlLabel(ctrl), `${next ? "ON" : "OFF"}（${demoComboDetail(ctrl)}）`);
+      }
+
       function demoResetPressedState(ctrl) {
         const el = demoState.boxes.get(ctrl.id);
         if (el) el.classList.remove("is-active");
         demoState.presses.delete(ctrl.id);
+      }
+
+      function startLook(e) {
+        demoState.look = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          dir: null,
+          moved: 0,
+        };
       }
 
       function bindDemoControl(el, ctrl, parentDrawer) {
@@ -4363,16 +4624,60 @@
             if (!isControlActiveInMode(ctrl)) return;
             e.preventDefault();
             e.stopPropagation();
-            const open = !demoState.drawers.has(ctrl.id);
-            if (open) demoState.drawers.add(ctrl.id);
-            else demoState.drawers.delete(ctrl.id);
-            syncDrawerVisibility(true);
-            el.classList.toggle("is-open", open);
-            demoLogEntry(
-              "drawer",
-              demoControlLabel(ctrl),
-              `${open ? "開く" : "閉じる"}（${ctrl.subButtons?.length ?? 0} 個のサブボタン / ${orientationLabel(ctrl.orientation)}）`
-            );
+            el.setPointerCapture?.(e.pointerId);
+            demoState.pointerDrawer = { id: ctrl.id, pointerId: e.pointerId, hoverSubId: null };
+            syncReveal(true);
+            el.classList.add("is-active");
+            demoLogEntry("drawer", demoControlLabel(ctrl), `押している間だけ開く（${ctrl.subButtons?.length ?? 0} 個 / ${orientationLabel(ctrl.orientation)}）`);
+          });
+
+          el.addEventListener("pointermove", (e) => {
+            const hold = demoState.pointerDrawer;
+            if (!hold || hold.id !== ctrl.id || hold.pointerId !== e.pointerId) return;
+            const hits = demoHitTestVisible(e.clientX, e.clientY);
+            const hover = hits.find((id) => demoState.parentOf.get(id) === ctrl.id) || null;
+            if (hover !== hold.hoverSubId) {
+              hold.hoverSubId = hover;
+              syncReveal(false);
+            }
+          });
+
+          const endDrawer = (e) => {
+            const hold = demoState.pointerDrawer;
+            if (!hold || hold.id !== ctrl.id || (e && hold.pointerId !== e.pointerId)) return;
+            e?.stopPropagation();
+            const targetId = hold.hoverSubId;
+            demoState.pointerDrawer = null;
+            el.classList.remove("is-active");
+            if (targetId) {
+              const sub = findControlById(targetId);
+              if (sub) {
+                demoLogEntry("press", demoControlLabel(sub), `${demoComboDetail(sub)}（ドロワーから選択）`);
+                demoLogEntry("release", demoControlLabel(sub), "指を離して確定");
+                flashDemoControl(sub);
+              }
+            }
+            syncReveal(true);
+            demoLogEntry("drawer", demoControlLabel(ctrl), targetId ? "閉じる（サブボタンを選択）" : "閉じる（選択なし）");
+          };
+          el.addEventListener("pointerup", endDrawer);
+          el.addEventListener("pointercancel", endDrawer);
+          el.addEventListener("lostpointercapture", endDrawer);
+
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && demoState.drawerKeyboard.has(ctrl.id)) {
+              e.preventDefault();
+              e.stopPropagation();
+              demoState.drawerKeyboard.delete(ctrl.id);
+              syncReveal(true);
+              demoLogEntry("drawer", demoControlLabel(ctrl), "閉じる（Escape）");
+              return;
+            }
+            if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+            if (!isControlActiveInMode(ctrl)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            demoKeyboardActivate(ctrl, el);
           });
           return;
         }
@@ -4380,23 +4685,15 @@
         el.addEventListener("pointerdown", (e) => {
           if (e.button !== undefined && e.button !== 0) return;
           if (!isControlActiveInMode(ctrl)) return;
-          if (ctrl.mousePassthrough) return;
           e.preventDefault();
           e.stopPropagation();
           el.setPointerCapture?.(e.pointerId);
-          demoState.presses.set(ctrl.id, {
-            pointerId: e.pointerId,
-            startX: e.clientX,
-            startY: e.clientY,
-            swiped: false,
-          });
+          demoState.presses.set(ctrl.id, { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY });
+
+          if (ctrl.mousePassthrough) startLook(e);
 
           if (ctrl.toggleable) {
-            const next = !demoState.toggled.has(ctrl.id);
-            if (next) demoState.toggled.add(ctrl.id);
-            else demoState.toggled.delete(ctrl.id);
-            el.classList.toggle("is-toggled", next);
-            demoLogEntry("toggle", demoControlLabel(ctrl), `${next ? "ON" : "OFF"}（${demoComboDetail(ctrl)}）`);
+            toggleDemoControl(ctrl, el);
             return;
           }
 
@@ -4408,29 +4705,54 @@
           );
         });
 
-        el.addEventListener("pointermove", (e) => {
-          const press = demoState.presses.get(ctrl.id);
-          if (!press || press.pointerId !== e.pointerId) return;
-          if (!ctrl.swipeable || press.swiped) return;
-          const dx = e.clientX - press.startX;
-          const dy = e.clientY - press.startY;
-          if (Math.hypot(dx, dy) < 28) return;
-          press.swiped = true;
-          demoLogEntry("swipe", demoControlLabel(ctrl), `${swipeDirection(dx, dy)}（${Math.round(Math.hypot(dx, dy))}px）`);
-        });
-
         const endPress = (e) => {
           const press = demoState.presses.get(ctrl.id);
           if (!press || (e && press.pointerId !== e.pointerId)) return;
           e?.stopPropagation();
           if (!ctrl.toggleable) {
-            demoLogEntry("release", demoControlLabel(ctrl), press.swiped ? "スワイプ後" : demoComboDetail(ctrl));
+            demoLogEntry("release", demoControlLabel(ctrl), demoComboDetail(ctrl));
           }
           demoResetPressedState(ctrl);
+          if (demoState.look && demoState.look.pointerId === (e ? e.pointerId : press.pointerId)) {
+            finishLook();
+          }
         };
         el.addEventListener("pointerup", endPress);
         el.addEventListener("pointercancel", endPress);
         el.addEventListener("lostpointercapture", endPress);
+
+        el.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+          if (!isControlActiveInMode(ctrl)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          demoKeyboardActivate(ctrl, el);
+        });
+      }
+
+      function demoKeyboardActivate(ctrl, el) {
+        if (ctrl.type === "ControlDrawer") {
+          const next = !demoState.drawerKeyboard.has(ctrl.id);
+          if (next) demoState.drawerKeyboard.add(ctrl.id);
+          else demoState.drawerKeyboard.delete(ctrl.id);
+          syncReveal(true);
+          demoLogEntry(
+            "drawer",
+            demoControlLabel(ctrl),
+            next ? "開く（キーボード / Tab でサブボタンへ）" : "閉じる（キーボード）"
+          );
+          return;
+        }
+        if (ctrl.toggleable) {
+          toggleDemoControl(ctrl, el);
+          return;
+        }
+        el.classList.add("is-active");
+        demoLogEntry("press", demoControlLabel(ctrl), `${demoComboDetail(ctrl)}（キーボード）`);
+        window.setTimeout(() => {
+          el.classList.remove("is-active");
+          demoLogEntry("release", demoControlLabel(ctrl), "キーボード");
+        }, 160);
       }
 
       function orientationLabel(orientation) {
@@ -4438,11 +4760,6 @@
         if (orientation === "DOWN") return "下";
         if (orientation === "RIGHT") return "右";
         return "左";
-      }
-
-      function swipeDirection(dx, dy) {
-        if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? "右スワイプ" : "左スワイプ";
-        return dy > 0 ? "下スワイプ" : "上スワイプ";
       }
 
       function bindDemoJoystick(el, ctrl) {
@@ -4459,27 +4776,39 @@
           };
         };
 
-        const directionOf = (nx, ny) => {
-          if (Math.hypot(nx, ny) < 0.28) return "中央";
-          const angle = (Math.atan2(-ny, nx) * 180) / Math.PI;
-          const names = ["右", "右上", "上", "左上", "左", "左下", "下", "右下"];
-          return names[Math.round(((angle + 360) % 360) / 45) % 8];
+        const applyVector = (nx, ny) => {
+          const geo = geometryOf();
+          const kx = nx * geo.radius;
+          const ky = ny * geo.radius;
+          knob.style.transform = `translate(${kx}px, ${ky}px)`;
+          const direction = directionOfVector(nx, ny);
+          const angle = direction === "中央" ? 0 : (Math.atan2(-ny, nx) * 180) / Math.PI;
+          el.setAttribute("aria-valuenow", String(Math.round((angle + 360) % 360)));
+          el.setAttribute("aria-valuetext", direction);
+          if (direction !== lastDirection) {
+            lastDirection = direction;
+            demoLogEntry(
+              "joystick",
+              demoControlLabel(ctrl),
+              direction === "中央" ? "中央" : `${direction} (${nx.toFixed(2)}, ${ny.toFixed(2)})`
+            );
+          }
+          return direction;
         };
 
-        const updateKnob = (clientX, clientY) => {
+        const vectorFromPointer = (clientX, clientY, originX, originY) => {
           const geo = geometryOf();
-          let dx = clientX - geo.cx;
-          let dy = clientY - geo.cy;
           if (ctrl.forwardLock) {
-            dx = 0;
-            dy = Math.min(0, dy);
+            const dy = Math.min(0, clientY - geo.cy);
+            const dist = Math.abs(dy);
+            const k = dist > geo.radius ? geo.radius / dist : 1;
+            return { nx: 0, ny: (dy * k) / geo.radius };
           }
+          const dx = clientX - originX;
+          const dy = clientY - originY;
           const dist = Math.hypot(dx, dy);
           const k = dist > geo.radius ? geo.radius / dist : 1;
-          const kx = dx * k;
-          const ky = dy * k;
-          knob.style.transform = `translate(${kx}px, ${ky}px)`;
-          return { nx: kx / geo.radius, ny: ky / geo.radius };
+          return { nx: (dx * k) / geo.radius, ny: (dy * k) / geo.radius };
         };
 
         el.addEventListener("pointerdown", (e) => {
@@ -4488,47 +4817,28 @@
           e.preventDefault();
           e.stopPropagation();
           el.setPointerCapture?.(e.pointerId);
-          active = { pointerId: e.pointerId };
+          const geo = geometryOf();
+          active = {
+            pointerId: e.pointerId,
+            originX: ctrl.absoluteTracking ? geo.cx : e.clientX,
+            originY: ctrl.absoluteTracking ? geo.cy : e.clientY,
+            anchorX: ctrl.absoluteTracking ? geo.cx : geo.cx,
+            anchorY: ctrl.absoluteTracking ? geo.cy : geo.cy,
+          };
           lastDirection = null;
           el.classList.add("is-active");
-          const geo = geometryOf();
-          let startX = e.clientX;
-          let startY = e.clientY;
-          if (!ctrl.absoluteTracking) {
-            const rect = el.getBoundingClientRect();
-            startX = rect.left + rect.width / 2;
-            startY = rect.top + rect.height / 2;
-          } else {
-            startX = geo.cx;
-            startY = geo.cy;
-          }
-          active.originX = startX;
-          active.originY = startY;
-          const vec = updateKnob(ctrl.absoluteTracking ? e.clientX : geo.cx + (e.clientX - startX), ctrl.absoluteTracking ? e.clientY : geo.cy + (e.clientY - startY));
-          lastDirection = directionOf(vec.nx, vec.ny);
-          demoLogEntry(
-            "joystick",
-            demoControlLabel(ctrl),
-            `${ctrl.absoluteTracking ? "絶対" : "相対"}追跡 / ${lastDirection}`
+          demoLogEntry("joystick", demoControlLabel(ctrl), `${ctrl.absoluteTracking ? "絶対" : "相対"}追跡 / ${ctrl.forwardLock ? "前進ロック" : "全方向"}`);
+          applyVector(
+            vectorFromPointer(e.clientX, e.clientY, active.originX, active.originY).nx,
+            vectorFromPointer(e.clientX, e.clientY, active.originX, active.originY).ny
           );
         });
 
         el.addEventListener("pointermove", (e) => {
           if (!active || active.pointerId !== e.pointerId) return;
           e.preventDefault();
-          const geo = geometryOf();
-          const targetX = ctrl.absoluteTracking ? e.clientX : geo.cx + (e.clientX - active.originX);
-          const targetY = ctrl.absoluteTracking ? e.clientY : geo.cy + (e.clientY - active.originY);
-          const vec = updateKnob(targetX, targetY);
-          const dir = directionOf(vec.nx, vec.ny);
-          if (dir !== lastDirection) {
-            lastDirection = dir;
-            demoLogEntry(
-              "joystick",
-              demoControlLabel(ctrl),
-              `${dir} (${vec.nx.toFixed(2)}, ${vec.ny.toFixed(2)})`
-            );
-          }
+          const vec = vectorFromPointer(e.clientX, e.clientY, active.originX, active.originY);
+          applyVector(vec.nx, vec.ny);
         });
 
         const endJoystick = (e) => {
@@ -4538,11 +4848,141 @@
           lastDirection = null;
           knob.style.transform = "translate(0px, 0px)";
           el.classList.remove("is-active");
+          el.setAttribute("aria-valuenow", "0");
+          el.setAttribute("aria-valuetext", "中央");
           demoLogEntry("joystick", demoControlLabel(ctrl), "解放（中央）");
         };
         el.addEventListener("pointerup", endJoystick);
         el.addEventListener("pointercancel", endJoystick);
         el.addEventListener("lostpointercapture", endJoystick);
+
+        el.addEventListener("keydown", (e) => {
+          if (!isControlActiveInMode(ctrl)) return;
+          const vectors = {
+            ArrowUp: { nx: 0, ny: -1 },
+            ArrowDown: { nx: 0, ny: 1 },
+            ArrowLeft: { nx: -1, ny: 0 },
+            ArrowRight: { nx: 1, ny: 0 },
+            " ": { nx: 0, ny: 0 },
+            Escape: { nx: 0, ny: 0 },
+          };
+          const vec = vectors[e.key];
+          if (!vec) return;
+          e.preventDefault();
+          e.stopPropagation();
+          applyVector(vec.nx, vec.ny);
+          if (e.key === "Escape") {
+            knob.style.transform = "translate(0px, 0px)";
+            demoLogEntry("joystick", demoControlLabel(ctrl), "解放（中央 / キーボード）");
+          }
+        });
+      }
+
+      /* ----- Swipeable controls (enter = press, leave = release) ----- */
+      function updateSwipeTargets(e) {
+        const visible = new Set(demoHitTestVisible(e.clientX, e.clientY));
+        forEachControl((ctrl) => {
+          if (!ctrl.swipeable) return;
+          const el = demoState.boxes.get(ctrl.id);
+          if (!el) return;
+          const inside = visible.has(ctrl.id);
+          const already = demoState.swipePressed.has(ctrl.id);
+          if (inside && !already && !demoState.presses.has(ctrl.id)) {
+            demoState.swipePressed.add(ctrl.id);
+            el.classList.add("is-active");
+            demoLogEntry("press", demoControlLabel(ctrl), `${demoComboDetail(ctrl)}（スワイプで領域に入った）`);
+          } else if (!inside && already) {
+            demoState.swipePressed.delete(ctrl.id);
+            el.classList.remove("is-active");
+            demoLogEntry("release", demoControlLabel(ctrl), "領域から離れた");
+          }
+        });
+      }
+
+      function releaseSwipePresses() {
+        demoState.swipePressed.forEach((id) => {
+          const el = demoState.boxes.get(id);
+          if (el) el.classList.remove("is-active");
+          const ctrl = findControlById(id);
+          if (ctrl) demoLogEntry("release", demoControlLabel(ctrl), "ポインタが離れた");
+        });
+        demoState.swipePressed.clear();
+      }
+
+      function finishLook() {
+        const look = demoState.look;
+        if (!look) return;
+        demoState.look = null;
+        if (look.moved > 6) demoLogEntry("look", "視点", `終了（移動 ${Math.round(look.moved)}px）`);
+      }
+
+      function bindDemoStageInput() {
+        const cleanups = [];
+        const on = (target, type, handler, options) => {
+          target.addEventListener(type, handler, options);
+          cleanups.push(() => target.removeEventListener(type, handler, options));
+        };
+
+        // capture phase: control handlers stop propagation, so track pointers here
+        on(
+          demoOverlay,
+          "pointerdown",
+          (e) => {
+            demoState.downPointers.add(e.pointerId);
+          },
+          true
+        );
+        on(
+          demoOverlay,
+          "pointerup",
+          (e) => {
+            demoState.downPointers.delete(e.pointerId);
+          },
+          true
+        );
+        on(
+          demoOverlay,
+          "pointercancel",
+          (e) => {
+            demoState.downPointers.delete(e.pointerId);
+          },
+          true
+        );
+
+        on(demoStage, "pointerdown", (e) => {
+          const box = e.target.closest?.(".demo-box, .demo-joystick");
+          if (box || (e.button !== undefined && e.button !== 0)) return;
+          e.preventDefault();
+          demoStage.setPointerCapture?.(e.pointerId);
+          startLook(e);
+        });
+
+        on(demoStage, "pointermove", (e) => {
+          if (!demoState.downPointers.has(e.pointerId)) return;
+          const look = demoState.look;
+          if (look && look.pointerId === e.pointerId) {
+            const dx = e.clientX - look.startX;
+            const dy = e.clientY - look.startY;
+            look.moved = Math.hypot(dx, dy);
+            if (look.moved > 6) {
+              const dir = directionOfVector(dx / 60, dy / 60, 0.12);
+              if (dir !== look.dir) {
+                look.dir = dir;
+                demoLogEntry("look", "視点", `${dir}（移動 ${Math.round(dx)}, ${Math.round(dy)}）`);
+              }
+            }
+          }
+          updateSwipeTargets(e);
+        });
+
+        const endPointer = (e) => {
+          demoState.downPointers.delete(e.pointerId);
+          if (demoState.look && demoState.look.pointerId === e.pointerId) finishLook();
+          releaseSwipePresses();
+        };
+        on(demoStage, "pointerup", endPointer);
+        on(demoStage, "pointercancel", endPointer);
+        demoState.cleanups.push(...cleanups);
       }
 
       /* ----- Keyboard / mouse / wheel -> combo engine ----- */
@@ -4569,7 +5009,7 @@
         const el = demoState.boxes.get(ctrl.id);
         if (!el) return;
         el.classList.add("is-active");
-        if (hasGsap) {
+        if (hasGsap && !prefersReducedMotion()) {
           gsap.killTweensOf(el);
           gsap.fromTo(el, { scale: 0.96 }, { scale: 1, duration: 0.2, ease: "back.out(2)", clearProps: "scale" });
         }
@@ -4580,7 +5020,11 @@
           if (demoState.active.some((action) => action.ctrl.id === ctrl.id)) return;
           demoState.active.push({ ctrl, keys });
         }
-        demoLogEntry("fire", demoControlLabel(ctrl), source === "wheel" ? `${comboLabel(keys)}（独立イベント）` : comboLabel(keys));
+        demoLogEntry(
+          "fire",
+          demoControlLabel(ctrl),
+          source === "wheel" ? `${comboLabel(keys)}（独立イベント）` : comboLabel(keys)
+        );
         flashDemoControl(ctrl);
       }
 
@@ -4612,10 +5056,10 @@
         }
       }
 
-      function demoPressKey(key, source) {
+      function demoPressKey(key, source, silent = false) {
         if (demoState.held.some((entry) => entry.key === key)) return;
-        demoState.held.push({ key, source });
-        demoLogEntry("press", keybindLabel(key), source === "pad" ? "パッド操作" : "");
+        demoState.held.push({ key, source, silent });
+        if (!silent) demoLogEntry("press", keybindLabel(key), source === "pad" ? "パッド操作" : "");
         renderDemoHeld();
         demoEvaluate(key);
       }
@@ -4623,8 +5067,8 @@
       function demoReleaseKey(key, source) {
         const index = demoState.held.findIndex((entry) => entry.key === key && entry.source === source);
         if (index === -1) return;
-        demoState.held.splice(index, 1);
-        demoLogEntry("release", keybindLabel(key), source === "pad" ? "パッド操作" : "");
+        const [entry] = demoState.held.splice(index, 1);
+        if (!entry.silent) demoLogEntry("release", keybindLabel(key), source === "pad" ? "パッド操作" : "");
         renderDemoHeld();
         demoReleaseUnsatisfied();
       }
@@ -4643,12 +5087,44 @@
         });
       }
 
+      /* ----- Focus handling ----- */
+      function demoFocusables() {
+        return Array.from(demoOverlay.querySelectorAll('button, [tabindex="0"]')).filter(
+          (el) => !el.disabled && el.tabIndex >= 0 && !el.closest(".is-inactive")
+        );
+      }
+
+      function demoFocusFirst() {
+        const first = demoStage.querySelector(".demo-box, .demo-joystick");
+        if (first && typeof first.focus === "function") {
+          first.focus();
+          return;
+        }
+        demoCloseBtn.focus?.();
+      }
+
       function bindDemoInput() {
         const onKeyDown = (e) => {
           if (e.key === "Escape") {
             closeDemo();
             return;
           }
+          if (e.key === "Tab") {
+            const items = demoFocusables();
+            if (items.length === 0) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            const active = document.activeElement;
+            if (e.shiftKey && (active === first || !demoOverlay.contains(active))) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && (active === last || !demoOverlay.contains(active))) {
+              e.preventDefault();
+              first.focus();
+            }
+            return;
+          }
+          if (e.target && e.target.closest && e.target.closest(".demo-log-panel, #demo-close")) return;
           const mapped = mapKeyboardEventCode(e);
           if (!mapped || mapped === "UNKNOWN") return;
           e.preventDefault();
@@ -4664,18 +5140,17 @@
         };
 
         const onMouseDown = (e) => {
-          if (e.target.closest?.(".demo-box, .demo-joystick, .demo-log-panel")) return;
+          const box = e.target.closest?.(".demo-box, .demo-joystick");
+          if (!box) return;
           const key = MOUSE_BUTTON_KEYS[e.button];
           if (!key) return;
-          e.preventDefault();
-          demoPressKey(key, "input");
+          if (e.button !== 0) e.preventDefault();
+          demoPressKey(key, "input", e.button === 0);
         };
 
         const onMouseUp = (e) => {
-          if (e.target.closest?.(".demo-box, .demo-joystick, .demo-log-panel")) return;
           const key = MOUSE_BUTTON_KEYS[e.button];
           if (!key) return;
-          e.preventDefault();
           demoReleaseKey(key, "input");
         };
 
@@ -4693,6 +5168,7 @@
           resizeFrame = requestAnimationFrame(() => {
             resizeFrame = null;
             renderDemoStage();
+            clampLogSize();
             clampLogPosition();
             applyLogGeometry();
           });
@@ -4700,8 +5176,8 @@
 
         window.addEventListener("keydown", onKeyDown);
         window.addEventListener("keyup", onKeyUp);
-        demoOverlay.addEventListener("mousedown", onMouseDown);
-        demoOverlay.addEventListener("mouseup", onMouseUp);
+        demoStage.addEventListener("mousedown", onMouseDown);
+        window.addEventListener("mouseup", onMouseUp);
         demoOverlay.addEventListener("wheel", onWheel, { passive: false });
         demoOverlay.addEventListener("contextmenu", onContextMenu);
         window.addEventListener("resize", onResize);
@@ -4709,8 +5185,8 @@
         demoState.cleanups = [
           () => window.removeEventListener("keydown", onKeyDown),
           () => window.removeEventListener("keyup", onKeyUp),
-          () => demoOverlay.removeEventListener("mousedown", onMouseDown),
-          () => demoOverlay.removeEventListener("mouseup", onMouseUp),
+          () => demoStage.removeEventListener("mousedown", onMouseDown),
+          () => window.removeEventListener("mouseup", onMouseUp),
           () => demoOverlay.removeEventListener("wheel", onWheel),
           () => demoOverlay.removeEventListener("contextmenu", onContextMenu),
           () => window.removeEventListener("resize", onResize),
@@ -4720,9 +5196,12 @@
       function openDemoModal() {
         if (demoState.isOpen) return;
         demoState.isOpen = true;
+        demoState.previousFocus = document.activeElement;
         demoState.held = [];
         demoState.active = [];
         demoState.toggled.clear();
+        demoState.downPointers.clear();
+        demoState.look = null;
         demoLogList.innerHTML = "";
         demoState.logEntries = 0;
         demoLogCount.textContent = "0";
@@ -4737,7 +5216,9 @@
         renderDemoStage();
         initDemoLogPanel();
         bindDemoInput();
-        demoLogEntry("info", "デモ開始", "コンポーネントを直接押す / キー・マウス・ホイールで操作");
+        bindDemoStageInput();
+        demoLogEntry("info", "デモ開始", "コンポーネントを押す / キー・マウス・ホイールで操作");
+        window.requestAnimationFrame(() => demoFocusFirst());
       }
 
       function closeDemo() {
@@ -4750,11 +5231,18 @@
         demoState.held = [];
         demoState.active = [];
         demoState.presses.clear();
+        demoState.swipePressed.clear();
+        demoState.downPointers.clear();
+        demoState.look = null;
         demoState.toggled.clear();
         demoState.boxes.forEach((el) => {
-          el.classList.remove("is-active", "is-toggled");
+          el.classList.remove("is-active", "is-toggled", "is-hover");
         });
         demoOverlay.classList.remove("is-open");
+        if (demoState.previousFocus && typeof demoState.previousFocus.focus === "function") {
+          demoState.previousFocus.focus();
+        }
+        demoState.previousFocus = null;
         showToast("デモを終了しました");
       }
 
