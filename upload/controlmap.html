@@ -89,7 +89,7 @@
       z-index: 2;
       pointer-events: none;
       color: #cccccc;
-      font-size: clamp(9px, 2.75vh, 1.38vw);
+      font-size: clamp(11px, 2.75vh, 1.38vw);
       line-height: 1.42;
       font-weight: 400;
       white-space: normal;
@@ -115,8 +115,9 @@
       left: 74.9vw;
       top: 0;
       transform: translateX(-50%);
-      width: clamp(34px, 3.2vw, 56px);
-      height: 4.1vh;
+      /* the visible pill stays small, the tappable button is at least 44px */
+      width: max(44px, clamp(34px, 3.2vw, 56px));
+      height: max(44px, 4.1vh);
       z-index: 28;
       display: flex;
       align-items: flex-start;
@@ -243,8 +244,9 @@
     }
 
     .action-bar-btn {
-      height: 6.6vh;
-      min-width: min(19.5vh, 27vw);
+      /* comfortable touch target on phones, unchanged look on desktop */
+      height: max(44px, 6.6vh);
+      min-width: max(44px, min(19.5vh, 27vw));
       padding: 0 2.1vh;
       border: none;
       border-radius: 0.45vh;
@@ -282,6 +284,21 @@
 
     #resize-handle.is-visible {
       display: block;
+    }
+
+    /* A finger needs a bigger target than a mouse pointer (small screens always do). */
+    @media (pointer: coarse), (max-width: 900px), (max-height: 520px) {
+      #resize-handle::after {
+        content: "";
+        position: absolute;
+        inset: -12px;
+      }
+
+      .demo-log-resize::after {
+        content: "";
+        position: absolute;
+        inset: -12px;
+      }
     }
 
     /* Right-Edge Context Menu */
@@ -335,7 +352,7 @@
       padding: 1vh 1.8vw;
       border-bottom: 1px solid var(--menu-divider);
       color: #9a9a9a;
-      font-size: clamp(10px, 2.4vh, 13px);
+      font-size: clamp(11px, 2.4vh, 13px);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -753,6 +770,8 @@
       color: #cccccc;
       font-size: clamp(16px, 3.4vh, 22px);
       cursor: pointer;
+      min-width: 44px;
+      min-height: 44px;
       padding: 0 0.6vw;
       line-height: 1;
     }
@@ -779,6 +798,8 @@
     }
 
     .modal-btn {
+      min-height: 44px;
+      min-width: 44px;
       padding: 1.2vh 1.8vw;
       border: none;
       border-radius: 3px;
@@ -928,6 +949,47 @@
     }
 
     /* Full-size Keyboard + 5-Button Mouse Modal */
+    .kb-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2vh;
+      width: 100%;
+    }
+
+    .kb-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kb-tabs[hidden] {
+      display: none;
+    }
+
+    .kb-tab {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 1.2vh;
+      background: #1b1b1b;
+      border: 1px solid #4a4a4a;
+      color: #dddddd;
+      font-family: var(--font-main);
+      font-size: clamp(11px, 2.4vh, 13px);
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .kb-tab.is-active {
+      background: #2f2f2f;
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .kb-tab:focus-visible {
+      outline: 2px solid #ffd166;
+      outline-offset: 2px;
+    }
+
     .kb-mouse-stage {
       /* Pick a unit size so the keyboard (about 25.8u) + mouse (about 6.1u) + gap (0.75u)
          fit the modal body. The dialog is min(97vw, 1060px). When it does not fit, the mouse
@@ -946,6 +1008,25 @@
       padding: 0.6vh 0;
       width: 100%;
       overflow: visible;
+    }
+
+    /* Narrow or short screens show one key group at a time so keys stay readable. */
+    .kb-mouse-stage.is-compact {
+      /* the widest group is the main keyboard block, about 17.4 units across */
+      --ku: clamp(26px, calc((100vw - 6vw) / 18), 44px);
+      justify-content: flex-start;
+      overflow-x: auto;
+      touch-action: pan-x;
+    }
+
+    .kb-mouse-stage.is-compact .full-keyboard {
+      margin: 0 auto;
+    }
+
+    /* the tab bar hides groups with the hidden attribute, which the flex rules would override */
+    .kb-section[hidden],
+    .mouse-panel[hidden] {
+      display: none;
     }
 
     .full-keyboard {
@@ -989,7 +1070,8 @@
       border-radius: 3px;
       color: #f0f0f0;
       font-family: var(--font-main);
-      font-size: calc(var(--ku) * 0.31);
+      /* never let the labels shrink below a readable size */
+      font-size: max(9px, calc(var(--ku) * 0.31));
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -1004,7 +1086,7 @@
     }
 
     .kb-key.small-lbl {
-      font-size: calc(var(--ku) * 0.24);
+      font-size: max(8px, calc(var(--ku) * 0.24));
     }
 
     .kb-key:hover,
@@ -1245,13 +1327,13 @@
       justify-content: space-between;
       gap: 12px;
       color: #aaaaaa;
-      font-size: clamp(10px, 2.3vh, 13px);
+      font-size: clamp(11px, 2.3vh, 13px);
       flex-wrap: wrap;
     }
 
     .kb-record-help {
       color: #aaaaaa;
-      font-size: clamp(10px, 2.3vh, 13px);
+      font-size: clamp(11px, 2.3vh, 13px);
     }
 
     .kb-record-btn {
@@ -1370,7 +1452,7 @@
 
     .kb-selection-empty {
       color: #8b8b8b;
-      font-size: clamp(10px, 2.3vh, 13px);
+      font-size: clamp(11px, 2.3vh, 13px);
     }
 
     .kb-selection-chip {
@@ -1380,12 +1462,14 @@
       padding: 0.45vh 0.9vw;
       background: #2f2f2f;
       border: 1px solid #4a4a4a;
-      font-size: clamp(10px, 2.3vh, 13px);
+      font-size: clamp(11px, 2.3vh, 13px);
       font-weight: 600;
       white-space: nowrap;
     }
 
     .kb-selection-chip-remove {
+      min-width: 30px;
+      min-height: 30px;
       background: transparent;
       border: none;
       color: #bdbdbd;
@@ -1401,7 +1485,7 @@
 
     .kb-conflict-note {
       color: #e0a400;
-      font-size: clamp(10px, 2.2vh, 12px);
+      font-size: clamp(11px, 2.2vh, 12px);
       line-height: 1.45;
     }
 
@@ -1460,7 +1544,7 @@
       border: 1px solid rgba(120, 220, 255, 0.5);
       color: #a9e8ff;
       padding: 0.2vh 0.5vw;
-      font-size: clamp(9px, 2vh, 11px);
+      font-size: clamp(11px, 2vh, 11px);
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -1482,13 +1566,13 @@
       background: #2f2f2f;
       border: 1px solid #4a4a4a;
       padding: 0.2vh 0.5vw;
-      font-size: clamp(9px, 2vh, 11px);
+      font-size: clamp(11px, 2vh, 11px);
       white-space: nowrap;
     }
 
     .demo-held-empty {
       color: #8b8b8b;
-      font-size: clamp(9px, 2vh, 11px);
+      font-size: clamp(11px, 2vh, 11px);
       white-space: nowrap;
     }
 
@@ -1596,7 +1680,7 @@
       left: 0;
       right: 0;
       bottom: 2px;
-      font-size: clamp(7px, 1.5vh, 10px);
+      font-size: clamp(11px, 1.5vh, 10px);
       line-height: 1.1;
       color: #d8d8d8;
       text-align: center;
@@ -1643,8 +1727,22 @@
       will-change: transform;
     }
 
+    /* the hint sits on the ring, so it gets a backing chip to stay legible */
     .demo-joystick .demo-box-keys {
-      bottom: 8%;
+      bottom: 7%;
+      left: 50%;
+      right: auto;
+      width: max-content;
+      max-width: 92%;
+      transform: translateX(-50%);
+      line-height: 1.15;
+      padding: 0 0.45em;
+      border-radius: 999px;
+      background: rgba(10, 10, 10, 0.78);
+      color: #cfcfcf;
+      font-size: clamp(9px, 1.7vh, 11px);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     .demo-empty {
@@ -1683,6 +1781,7 @@
     .demo-log-drag {
       display: flex;
       align-items: center;
+      min-height: 30px;
       gap: 8px;
       padding: 0.8vh 0.7vw;
       background: #262626;
@@ -1706,17 +1805,19 @@
     }
 
     .demo-log-count {
-      font-size: clamp(9px, 2vh, 11px);
+      font-size: clamp(11px, 2vh, 11px);
       color: #9a9a9a;
       min-width: 2ch;
     }
 
     .demo-log-btn {
+      min-height: 30px;
+      min-width: 32px;
       background: #333333;
       border: 1px solid #555555;
       color: #dddddd;
       font-family: var(--font-main);
-      font-size: clamp(9px, 2vh, 11px);
+      font-size: clamp(11px, 2vh, 11px);
       padding: 0.3vh 0.6vw;
       cursor: pointer;
       white-space: nowrap;
@@ -1745,7 +1846,7 @@
       flex: 1;
       min-height: 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9px, 2vh, 12px);
+      font-size: clamp(11px, 2vh, 12px);
     }
 
     .demo-log li {
@@ -1844,6 +1945,17 @@
     .demo-log-panel.is-collapsed .demo-log,
     .demo-log-panel.is-collapsed .demo-log-resize {
       display: none;
+    }
+
+    @media (pointer: coarse), (max-width: 900px), (max-height: 520px) {
+      .demo-log-btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+
+      .demo-log-drag {
+        min-height: 48px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3908,6 +4020,9 @@
         const stage = document.createElement("div");
         stage.className = "kb-mouse-stage";
         const keyEls = new Map();
+        // the stage plus the tab bar used on small screens
+        const wrap = document.createElement("div");
+        wrap.className = "kb-stage-wrap";
 
         const bind = (el, val) => {
           el.dataset.keyval = val;
@@ -3954,18 +4069,21 @@
 
         const mainSection = document.createElement("div");
         mainSection.className = "kb-section";
+        mainSection.dataset.kbTab = "letters";
         KEYBOARD_MAIN_ROWS.forEach((row) => {
           appendRow(mainSection, row);
         });
 
         const navSection = document.createElement("div");
         navSection.className = "kb-section";
+        navSection.dataset.kbTab = "editing";
         KEYBOARD_NAV_ROWS.forEach((row) => {
           appendRow(navSection, row);
         });
 
         const numSection = document.createElement("div");
         numSection.className = "kb-section";
+        numSection.dataset.kbTab = "numpad";
         const leds = document.createElement("div");
         leds.className = "kb-numpad-top-leds";
         leds.innerHTML = `
@@ -3995,6 +4113,7 @@
         /* 5-button mouse (side buttons and wheel are separate events) */
         const mousePanel = document.createElement("div");
         mousePanel.className = "mouse-panel";
+        mousePanel.dataset.kbTab = "mouse";
         const mouseTitle = document.createElement("div");
         mouseTitle.className = "mouse-title";
         mouseTitle.textContent = "MOUSE (5-BTN)";
@@ -4072,7 +4191,76 @@
         mousePanel.appendChild(shellWrap);
         stage.appendChild(mousePanel);
 
-        return { stage, keyEls };
+        // On narrow or short screens the groups are shown one at a time so the keys stay
+        // readable and tappable instead of shrinking to a few pixels.
+        const tabs = document.createElement("div");
+        tabs.className = "kb-tabs";
+        tabs.setAttribute("role", "tablist");
+        tabs.setAttribute("aria-label", "Key groups");
+        const blocks = [mainSection, navSection, numSection, mousePanel];
+        const specs = [
+          { id: "letters", label: "Letters" },
+          { id: "editing", label: "Editing" },
+          { id: "numpad", label: "Numpad" },
+          { id: "mouse", label: "Mouse" },
+        ];
+        let activeTab = "letters";
+        const applyTabs = () => {
+          const compact = stage.classList.contains("is-compact");
+          tabs.hidden = !compact;
+          blocks.forEach((block) => {
+            block.hidden = compact && block.dataset.kbTab !== activeTab;
+          });
+          [...tabs.children].forEach((btn) => {
+            const on = btn.dataset.kbTab === activeTab;
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-selected", String(on));
+            btn.tabIndex = on ? 0 : -1;
+          });
+        };
+        const tabButtons = specs.map((spec) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kb-tab";
+          btn.dataset.kbTab = spec.id;
+          btn.textContent = spec.label;
+          btn.setAttribute("role", "tab");
+          btn.addEventListener("click", () => {
+            activeTab = spec.id;
+            applyTabs();
+          });
+          btn.addEventListener("keydown", (e) => {
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.preventDefault();
+            const index = specs.findIndex((s) => s.id === activeTab);
+            const step = e.key === "ArrowRight" ? 1 : -1;
+            activeTab = specs[(index + step + specs.length) % specs.length].id;
+            applyTabs();
+            tabButtons.find((b) => b.dataset.kbTab === activeTab)?.focus();
+          });
+          tabs.appendChild(btn);
+          return btn;
+        });
+
+        const compactQuery = window.matchMedia("(max-width: 900px), (max-height: 520px)");
+        const syncCompact = () => {
+          stage.classList.toggle("is-compact", compactQuery.matches);
+          applyTabs();
+        };
+        const onCompactChange = () => {
+          if (!stage.isConnected) {
+            compactQuery.removeEventListener?.("change", onCompactChange);
+            return;
+          }
+          syncCompact();
+        };
+        compactQuery.addEventListener?.("change", onCompactChange);
+
+        wrap.appendChild(tabs);
+        wrap.appendChild(stage);
+        syncCompact();
+
+        return { stage: wrap, keyEls };
       }
 
       /** Keys already used by other controls (shown as a duplicate warning). */
@@ -4100,8 +4288,11 @@
           (body) => {
             const hint = document.createElement("div");
             hint.className = "kb-hint-bar";
-            hint.textContent =
-              "Pick as many keys as you like (four or more is fine). The selection order is ignored and the combo is sorted by priority on save. Presses fire in ascending priority, releases in the reverse order. The wheel is a separate event, not a press or release. Esc, Tab and Enter can be bound too — click them below or use Record a key.";
+            // the long explanation costs precious vertical space on a phone
+            const compactDialog = window.matchMedia?.("(max-width: 900px), (max-height: 520px)").matches;
+            hint.textContent = compactDialog
+              ? "Pick any keys. Esc, Tab and Enter can be bound too. Presses fire in priority order, releases in reverse; the wheel is a separate event."
+              : "Pick as many keys as you like (four or more is fine). The selection order is ignored and the combo is sorted by priority on save. Presses fire in ascending priority, releases in the reverse order. The wheel is a separate event, not a press or release. Esc, Tab and Enter can be bound too — click them below or use Record a key.";
             body.appendChild(hint);
 
             const selection = document.createElement("div");
@@ -4379,14 +4570,31 @@
 
       function clampLogSize() {
         const log = demoState.log;
-        log.w = Math.min(Math.max(200, log.w), Math.max(200, demoOverlay.clientWidth - log.x - 4));
-        log.h = Math.min(Math.max(120, log.h), Math.max(120, demoOverlay.clientHeight - log.y - 4));
+        const viewW = demoOverlay.clientWidth;
+        const viewH = demoOverlay.clientHeight;
+        // the overlay has no size until it is laid out: leave the numbers alone
+        if (viewW < 48 || viewH < 48) return;
+        // on a small screen the panel may have to be smaller than its usual minimum
+        const minW = Math.min(200, viewW - 8);
+        const minH = Math.min(120, viewH - 8);
+        const maxW = Math.max(minW, viewW - log.x - 4);
+        const maxH = Math.max(minH, viewH - log.y - 4);
+        log.w = Math.min(Math.max(minW, log.w), Math.min(maxW, viewW - 8));
+        log.h = Math.min(Math.max(minH, log.h), Math.min(maxH, viewH - 8));
       }
 
       function clampLogPosition() {
         const log = demoState.log;
-        log.x = Math.min(Math.max(0, log.x), Math.max(0, demoOverlay.clientWidth - log.w));
-        log.y = Math.min(Math.max(0, log.y), Math.max(0, demoOverlay.clientHeight - 40));
+        const viewW = demoOverlay.clientWidth;
+        const viewH = demoOverlay.clientHeight;
+        if (viewW < 48 || viewH < 48) return;
+        // a collapsed panel is only as tall as its header
+        const height = log.collapsed ? 44 : Math.min(log.h, viewH);
+        // never let the panel hang off the bottom edge: keep the whole panel on screen,
+        // or at least its header when it is taller than the screen
+        const maxY = Math.max(0, viewH - Math.min(height, viewH - 44) - 4);
+        log.x = Math.min(Math.max(0, log.x), Math.max(0, viewW - Math.min(log.w, viewW)));
+        log.y = Math.min(Math.max(0, log.y), maxY);
       }
 
       function applyLogGeometry() {
@@ -4411,6 +4619,7 @@
         }
         clampLogPosition();
         clampLogSize();
+        clampLogPosition();
         applyLogGeometry();
       }
 
@@ -4482,6 +4691,7 @@
           demoState.log.w = resize.w + (e.clientX - resize.startX);
           demoState.log.h = resize.h + (e.clientY - resize.startY);
           clampLogSize();
+          clampLogPosition();
           applyLogGeometry();
         });
 
