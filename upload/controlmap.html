@@ -1606,6 +1606,8 @@
       inset: 0;
       overflow: hidden;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .demo-box {
@@ -1781,6 +1783,155 @@
     }
 
     /* Floating log window (draggable / collapsible / resizable) */
+    /* Preview of the game-level pointer setting (cursor or direct touch) */
+    .demo-pointer-panel {
+      position: absolute;
+      left: 1.4vw;
+      top: 1.4vh;
+      width: clamp(176px, 17vw, 236px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55vh;
+      padding: 0.9vh 0.7vw;
+      background: rgba(16, 16, 16, 0.94);
+      border: 1px solid #4a4a4a;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 3;
+      font-size: clamp(10px, 1.8vh, 12px);
+      color: #dddddd;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .demo-pointer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      min-height: 24px;
+      padding: 0;
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .demo-pointer-chevron {
+      color: #9a9a9a;
+    }
+
+    .demo-pointer-panel.is-collapsed .demo-pointer-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .demo-pointer-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55vh;
+    }
+
+    .demo-pointer-panel.is-collapsed .demo-pointer-body {
+      display: none;
+    }
+
+    .demo-pointer-title {
+      font-size: clamp(11px, 2.1vh, 13px);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .demo-pointer-note {
+      font-size: clamp(9px, 1.6vh, 11px);
+      color: #9a9a9a;
+    }
+
+    .demo-pointer-modes {
+      display: flex;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      min-width: 0;
+    }
+
+    .demo-pointer-mode {
+      flex: 1 1 0;
+      min-height: 30px;
+      padding: 0 4px;
+      background: #1d1d1d;
+      border: 1px solid #4a4a4a;
+      color: #cccccc;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .demo-pointer-mode[aria-pressed="true"] {
+      background: #2f2f2f;
+      border-color: var(--accent-teal);
+      color: #ffffff;
+    }
+
+    .demo-pointer-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .demo-pointer-row > span:first-child {
+      white-space: nowrap;
+    }
+
+    .demo-pointer-row input[type="range"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      accent-color: var(--accent-teal);
+    }
+
+    .demo-pointer-value {
+      min-width: 3.6em;
+      text-align: right;
+      color: #eeeeee;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .demo-pointer-hint {
+      margin: 0;
+      color: #9a9a9a;
+      line-height: 1.35;
+    }
+
+    .demo-cursor {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      margin: -9px 0 0 -9px;
+      border: 1.6px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 8px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      display: none;
+      z-index: 2;
+    }
+
+    .demo-cursor::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 3px;
+      height: 3px;
+      margin: -1.5px 0 0 -1.5px;
+      background: #ffffff;
+      border-radius: 50%;
+    }
+
+    .demo-cursor.is-visible {
+      display: block;
+    }
+
     .demo-log-panel {
       position: absolute;
       right: 1.4vw;
@@ -1979,6 +2130,19 @@
       .demo-log-drag {
         min-height: 48px;
       }
+
+      .demo-pointer-mode {
+        min-height: 44px;
+      }
+
+      #demo-pointer-toggle {
+        min-height: 44px;
+      }
+
+      /* the stick and the movement buttons live in the top-left of the sample map */
+      .demo-pointer-panel {
+        left: 26vw;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2088,11 +2252,65 @@
       <p id="demo-help" class="sr-only">
         This is the demo screen. Use "Exit demo" and the mode switch in the cogwheel menu. Press Tab to move
         between controls and Enter or Space to press them. Enter opens and closes a drawer, and Tab moves
-        into its sub buttons. Arrow keys steer the joystick. Dragging empty space is a mouse move and never a
-        click. Escape also leaves the demo. Escape, Tab and Enter act as input while a visible control binds
-        them.
+        into its sub buttons. Arrow keys steer the joystick. On empty space, a drag is a mouse move, a tap is
+        a left click and holding still for the long press time is a right click. Escape also leaves the demo.
+        Escape, Tab and Enter act as input while a visible control binds them.
       </p>
       <div id="demo-stage" tabindex="-1"></div>
+      <div id="demo-cursor" class="demo-cursor" aria-hidden="true"></div>
+      <section id="demo-pointer-panel" class="demo-pointer-panel" aria-label="Pointer preview (game setting)">
+        <button
+          id="demo-pointer-toggle"
+          class="demo-pointer-head"
+          type="button"
+          aria-expanded="true"
+          aria-controls="demo-pointer-body"
+          title="Show or hide the pointer settings"
+        >
+          <span class="demo-pointer-title">Pointer</span>
+          <span class="demo-pointer-note">preview</span>
+          <span class="demo-pointer-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div id="demo-pointer-body" class="demo-pointer-body">
+        <fieldset class="demo-pointer-modes">
+          <legend class="sr-only">Pointer mode</legend>
+          <button
+            class="demo-pointer-mode"
+            type="button"
+            data-pointer-mode="cursor"
+            aria-pressed="false"
+            title="Show a cursor. Drag to move it, tap to click where it is"
+          >
+            Cursor
+          </button>
+          <button
+            class="demo-pointer-mode"
+            type="button"
+            data-pointer-mode="direct"
+            aria-pressed="true"
+            title="No cursor. The place you touch is the click point"
+          >
+            Direct
+          </button>
+        </fieldset>
+        <label class="demo-pointer-row">
+          <span>Long press</span>
+          <input
+            id="demo-long-press"
+            type="range"
+            min="150"
+            max="1000"
+            step="50"
+            value="400"
+            aria-describedby="demo-pointer-hint"
+          />
+          <span id="demo-long-press-value" class="demo-pointer-value">400 ms</span>
+        </label>
+        <p id="demo-pointer-hint" class="demo-pointer-hint">
+          Tap = left click, hold = right click, drag = mouse move. The game holds this setting.
+        </p>
+        </div>
+      </section>
       <section id="demo-log-panel" class="demo-log-panel" aria-label="Input log">
         <div id="demo-log-drag" class="demo-log-drag">
           <span id="demo-mode-badge" class="demo-mode-badge">In game</span>
@@ -5461,6 +5679,215 @@
         if (look.moved > 6) demoLogEntry("look", "", `End (moved ${Math.round(look.moved)}px)`);
       }
 
+      /* ----- Pointer preview: the game-level "cursor or direct touch" setting ----- */
+      const pointerPreview = {
+        mode: "direct",
+        longPressMs: 400,
+        tolerance: 10,
+        cursor: { x: 0, y: 0, placed: false },
+        presses: new Map(), // pointerId -> { startX, startY, lastX, lastY, moved, right, timer }
+      };
+
+      /** Size and origin of the stage. Falls back to client sizes when layout is not ready. */
+      function pointerStageBox() {
+        const rect = demoStage.getBoundingClientRect();
+        const left = Number.isFinite(rect.left) ? rect.left : 0;
+        const top = Number.isFinite(rect.top) ? rect.top : 0;
+        const width = Number.isFinite(rect.width) && rect.width > 0 ? rect.width : demoStage.clientWidth || 0;
+        const height = Number.isFinite(rect.height) && rect.height > 0 ? rect.height : demoStage.clientHeight || 0;
+        return { left, top, width, height };
+      }
+
+      function pointerStagePoint(e) {
+        const box = pointerStageBox();
+        return {
+          x: (Number.isFinite(e.clientX) ? e.clientX : 0) - box.left,
+          y: (Number.isFinite(e.clientY) ? e.clientY : 0) - box.top,
+          width: box.width,
+          height: box.height,
+        };
+      }
+
+      function pointerPointLabel(point) {
+        return `(${Math.round(point.x)}, ${Math.round(point.y)})`;
+      }
+
+      /** Where a press counts as a click: the cursor in cursor mode, the finger in direct mode. */
+      function pointerPressLabel(record) {
+        if (pointerPreview.mode === "cursor") return pointerPointLabel(pointerPreview.cursor);
+        return pointerPointLabel({ x: record.startX, y: record.startY });
+      }
+
+      function centerPointerCursor() {
+        const box = pointerStageBox();
+        pointerPreview.cursor.x = box.width / 2;
+        pointerPreview.cursor.y = box.height / 2;
+        pointerPreview.cursor.placed = box.width > 0 && box.height > 0;
+      }
+
+      /** Paint the cursor, the pressed state and the long press value from the model. */
+      function applyPointerPreview() {
+        document.querySelectorAll("#demo-pointer-panel [data-pointer-mode]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.pointerMode === pointerPreview.mode));
+        });
+        const valueEl = document.getElementById("demo-long-press-value");
+        if (valueEl) valueEl.textContent = `${pointerPreview.longPressMs} ms`;
+        const rangeEl = document.getElementById("demo-long-press");
+        if (rangeEl && Number(rangeEl.value) !== pointerPreview.longPressMs) {
+          rangeEl.value = String(pointerPreview.longPressMs);
+        }
+        const cursorEl = document.getElementById("demo-cursor");
+        if (!cursorEl) return;
+        if (pointerPreview.mode !== "cursor" || !demoState.isOpen) {
+          cursorEl.classList.remove("is-visible");
+          return;
+        }
+        if (!pointerPreview.cursor.placed) centerPointerCursor();
+        cursorEl.style.left = `${pointerPreview.cursor.x}px`;
+        cursorEl.style.top = `${pointerPreview.cursor.y}px`;
+        cursorEl.classList.add("is-visible");
+      }
+
+      function movePointerCursor(dx, dy) {
+        const cursor = pointerPreview.cursor;
+        if (!cursor.placed) centerPointerCursor();
+        const box = pointerStageBox();
+        cursor.x = Math.min(Math.max(0, cursor.x + dx), box.width);
+        cursor.y = Math.min(Math.max(0, cursor.y + dy), box.height);
+        applyPointerPreview();
+      }
+
+      /**
+       * A press on empty space: a quick release is a left click, holding still past the long press
+       * time becomes a right click, and moving past the tolerance turns the press into a mouse move.
+       */
+      function beginPointerPress(e, point) {
+        if (pointerPreview.presses.has(e.pointerId)) return;
+        const record = {
+          pointerId: e.pointerId,
+          startX: point.x,
+          startY: point.y,
+          lastX: point.x,
+          lastY: point.y,
+          moved: 0,
+          right: false,
+          timer: 0,
+        };
+        record.timer = setTimeout(() => {
+          record.timer = 0;
+          if (pointerPreview.presses.get(e.pointerId) !== record) return;
+          if (record.moved > pointerPreview.tolerance) return;
+          record.right = true;
+          demoPressKey(
+            "MOUSE_RIGHT",
+            "pointer",
+            false,
+            `Held ${pointerPreview.longPressMs} ms at ${pointerPressLabel(record)}`
+          );
+        }, pointerPreview.longPressMs);
+        pointerPreview.presses.set(e.pointerId, record);
+      }
+
+      function updatePointerPress(e, point) {
+        const record = pointerPreview.presses.get(e.pointerId);
+        if (!record) return;
+        record.moved = Math.max(record.moved, Math.hypot(point.x - record.startX, point.y - record.startY));
+        if (record.moved > pointerPreview.tolerance && record.timer) {
+          clearTimeout(record.timer);
+          record.timer = 0;
+        }
+        if (pointerPreview.mode === "cursor") movePointerCursor(point.x - record.lastX, point.y - record.lastY);
+        record.lastX = point.x;
+        record.lastY = point.y;
+      }
+
+      function dropPointerPress(e) {
+        const record = pointerPreview.presses.get(e.pointerId);
+        if (!record) return null;
+        pointerPreview.presses.delete(e.pointerId);
+        if (record.timer) clearTimeout(record.timer);
+        record.timer = 0;
+        return record;
+      }
+
+      function finishPointerPress(e) {
+        const record = dropPointerPress(e);
+        if (!record) return;
+        if (record.right) {
+          demoReleaseKey("MOUSE_RIGHT", "pointer", "Pointer released");
+          return;
+        }
+        if (record.moved > pointerPreview.tolerance) return;
+        demoPressKey("MOUSE_LEFT", "pointer", false, `Tap at ${pointerPressLabel(record)}`);
+        demoReleaseKey("MOUSE_LEFT", "pointer", "Pointer released");
+      }
+
+      /** A cancelled pointer never clicks. */
+      function cancelPointerPress(e) {
+        dropPointerPress(e);
+      }
+
+      function resetPointerPresses() {
+        pointerPreview.presses.forEach((record) => {
+          if (record.timer) clearTimeout(record.timer);
+        });
+        pointerPreview.presses.clear();
+      }
+
+      const pointerCompactQuery =
+        typeof window.matchMedia === "function"
+          ? window.matchMedia("(pointer: coarse), (max-width: 900px), (max-height: 520px)")
+          : null;
+
+      /** Small screens start collapsed so the panel never covers the controls. */
+      function setPointerPanelCollapsed(collapsed) {
+        const panel = document.getElementById("demo-pointer-panel");
+        const toggle = document.getElementById("demo-pointer-toggle");
+        if (!panel) return;
+        panel.classList.toggle("is-collapsed", collapsed);
+        toggle?.setAttribute("aria-expanded", String(!collapsed));
+        if (toggle) toggle.title = collapsed ? "Show the pointer settings" : "Hide the pointer settings";
+      }
+
+      function bindPointerPanel() {
+        const panel = document.getElementById("demo-pointer-panel");
+        if (!panel || panel.dataset.bound === "1") {
+          applyPointerPreview();
+          return;
+        }
+        panel.dataset.bound = "1";
+        setPointerPanelCollapsed(Boolean(pointerCompactQuery?.matches));
+        document.getElementById("demo-pointer-toggle")?.addEventListener("click", () => {
+          setPointerPanelCollapsed(!panel.classList.contains("is-collapsed"));
+        });
+        panel.addEventListener("click", (e) => {
+          const btn = e.target.closest?.("[data-pointer-mode]");
+          if (!btn) return;
+          const next = btn.dataset.pointerMode;
+          if (next === pointerPreview.mode) return;
+          pointerPreview.mode = next;
+          if (next === "cursor") centerPointerCursor();
+          applyPointerPreview();
+          demoLogEntry(
+            "info",
+            "Pointer",
+            next === "cursor"
+              ? "Cursor: drag to move the pointer, tap to click where it is"
+              : "Direct: the place you touch is the click point"
+          );
+          demoLogEntry("info", "Pointer", `Long press ${pointerPreview.longPressMs} ms`);
+        });
+        const range = document.getElementById("demo-long-press");
+        range?.addEventListener("input", () => {
+          pointerPreview.longPressMs = Number(range.value) || 400;
+          applyPointerPreview();
+        });
+        range?.addEventListener("change", () => {
+          demoLogEntry("info", "Pointer", `Long press ${pointerPreview.longPressMs} ms`);
+        });
+        applyPointerPreview();
+      }
+
       function bindDemoStageInput() {
         const cleanups = [];
         const on = (target, type, handler, options) => {
@@ -5506,6 +5933,7 @@
           e.preventDefault();
           demoStage.setPointerCapture?.(e.pointerId);
           startLook(e);
+          beginPointerPress(e, pointerStagePoint(e));
         });
 
         on(demoStage, "pointermove", (e) => {
@@ -5523,6 +5951,7 @@
               }
             }
           }
+          updatePointerPress(e, pointerStagePoint(e));
           updateSwipeTargets(e);
         });
 
@@ -5532,8 +5961,14 @@
           releaseSwipePresses(e.pointerId);
           demoState.pointerDrawer.delete(e.pointerId);
         };
-        on(demoStage, "pointerup", endPointer);
-        on(demoStage, "pointercancel", endPointer);
+        on(demoStage, "pointerup", (e) => {
+          finishPointerPress(e);
+          endPointer(e);
+        });
+        on(demoStage, "pointercancel", (e) => {
+          cancelPointerPress(e);
+          endPointer(e);
+        });
         demoState.cleanups.push(...cleanups);
       }
 
@@ -5676,19 +6111,26 @@
           });
       }
 
-      function demoPressKey(key, source, silent = false) {
+      /** Human label for where a virtual press came from. */
+      function demoSourceDetail(source) {
+        if (source === "pad") return "Pad input";
+        if (source === "pointer") return "Pointer input";
+        return "";
+      }
+
+      function demoPressKey(key, source, silent = false, detail = "") {
         if (demoState.held.some((entry) => entry.key === key)) return;
         demoState.held.push({ key, source, silent });
-        if (!silent) demoLogEntry("press", keybindLabel(key), source === "pad" ? "Pad input" : "");
+        if (!silent) demoLogEntry("press", keybindLabel(key), detail || demoSourceDetail(source));
         renderDemoHeld();
         demoEvaluate(key);
       }
 
-      function demoReleaseKey(key, source) {
+      function demoReleaseKey(key, source, detail = "") {
         const index = demoState.held.findIndex((entry) => entry.key === key && entry.source === source);
         if (index === -1) return;
         const [entry] = demoState.held.splice(index, 1);
-        if (!entry.silent) demoLogEntry("release", keybindLabel(key), source === "pad" ? "Pad input" : "");
+        if (!entry.silent) demoLogEntry("release", keybindLabel(key), detail || demoSourceDetail(source));
         renderDemoHeld();
         demoReleaseUnsatisfied();
       }
@@ -5873,13 +6315,19 @@
         initDemoLogPanel();
         bindDemoInput();
         bindDemoStageInput();
-        demoLogEntry("info", "Demo started", "Press the controls or use keys, mouse and wheel");
+        bindPointerPanel();
+        demoLogEntry(
+          "info",
+          "Demo started",
+          "Use the controls, the keyboard, the mouse or the wheel. On empty space a tap clicks, a hold right-clicks"
+        );
         window.requestAnimationFrame(() => demoFocusFirst());
       }
 
       function closeDemo() {
         if (!demoState.isOpen) return;
         demoState.isOpen = false;
+        resetPointerPresses();
         demoState.cleanups.forEach((fn) => {
           fn();
         });
@@ -5897,6 +6345,7 @@
         demoState.boxes.forEach((el) => {
           el.classList.remove("is-active", "is-toggled", "is-hover");
         });
+        applyPointerPreview();
         demoOverlay.classList.remove("is-open");
         document.body.classList.remove("is-demo");
         editorCanvas.inert = false;
