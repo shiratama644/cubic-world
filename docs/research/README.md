@@ -20,4 +20,4 @@ research/
 
 | 文書 | 内容 | 状態 |
 | :--- | :--- | :--- |
-| [`mojolauncher-input_RESEARCH.md`](./mojolauncher-input_RESEARCH.md) | MojoLauncher の入力変換層（ボタン・ジョイスティック・タッチのジェスチャ・動的座標）と、現行仕様との差分・変更候補 | 調査済み・採否は未決（§10 に判断待ち 2 件） |
+| [`mojolauncher-input_RESEARCH.md`](./mojolauncher-input_RESEARCH.md) | MojoLauncher の入力変換層をソース全読で確定（ボタン・特殊キー・ジョイスティック・タッチのジェスチャ・保存形式）と、再現方針 | 採用（[ADR-0004](../adr/0004-mojolauncher-input-layer-as-reference.md)）。実装は T12 |

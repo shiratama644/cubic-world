@@ -1,7 +1,7 @@
 # ADR-0002: ポインタは Cursor と Direct の 2 モードとし、タップ・長押し・ドラッグで判定する
 
 **Date**: 2026-11-28
-**Status**: accepted
+**Status**: superseded by [ADR-0004](./0004-mojolauncher-input-layer-as-reference.md)（モードの選び方と長押しの意味）
 **Deciders**: 利用者・Agent
 
 ## Context
