@@ -16,6 +16,7 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | 状況 | 最初に読むもの |
 | :--- | :--- |
 | 何を作るのかを知りたい | [product.md](./product.md) |
+| 操作系（キーボード・マウスと画面コントロール）を知りたい | [input.md](./input.md) |
 | 構成と責務を知りたい | [architecture.md](./architecture.md) |
 | 次にやることを知りたい | [`../task-list.md`](../task-list.md) |
 | なぜそう決めたかを知りたい | [`../adr/`](../adr/README.md) |
@@ -25,4 +26,5 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | ファイル | 内容 |
 | :--- | :--- |
 | [product.md](./product.md) | 目的・対象・最初のマイルストーン・非目標・用語 |
+| [input.md](./input.md) | 入力モデル。ゲーム本体はキーボード・マウスだけを受け取り、画面コントロールは変換層になる。ポインタの 2 モードと判定規則、既定値、実装上の注意 |
 | [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |

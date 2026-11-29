@@ -44,6 +44,8 @@ bun run knip                    # 未使用コード・依存
 
 [`upload/controlmap.html`](upload/controlmap.html) は、モバイル対応時に使う**コントロールマップのカスタマイズ画面**を単一 HTML で動かすデモです。ビルド不要で、ブラウザで直接開けば動作します（GSAP と iro.js を CDN から読み込みます）。**画面に出す文言はすべて英語**で統一し、ドキュメント類は日本語のままにしています。
 
+このゲーム本来の操作は**キーボードとマウス**で、画面コントロールはその後ろに付く**変換層**です（ゲーム本体はタッチを知りません）。操作系の仕様は [`docs/arch/input.md`](docs/arch/input.md)、決定の理由は [ADR-0001](docs/adr/0001-touch-controls-as-input-mapping.md) と [ADR-0002](docs/adr/0002-pointer-modes-and-click-rules.md) にあります。
+
 | 操作 | 内容 |
 | :--- | :--- |
 | Select default controlmap | **次回起動時に読み込むマップを設定するだけ**（現在のマップは切り替えない） |

@@ -5,7 +5,7 @@
 | 場所 | 内容 |
 | :--- | :--- |
 | [`task-list.md`](./task-list.md) | 進捗の唯一の正本。タスク・状態・証拠 |
-| [`arch/`](./arch/README.md) | 何を作るか（[product.md](./arch/product.md)）とどう作るか（[architecture.md](./arch/architecture.md)） |
+| [`arch/`](./arch/README.md) | 何を作るか（[product.md](./arch/product.md)）、操作系（[input.md](./arch/input.md)）、どう作るか（[architecture.md](./arch/architecture.md)） |
 | [`adr/`](./adr/README.md) | 設計判断を番号順に記録 |
 | [`planning/`](./planning/README.md) | 計画書の作り方と [`_TEMPLATE.md`](./planning/_TEMPLATE.md)。初期設定の記録は [`planning/INIT_PLAN.md`](./planning/INIT_PLAN.md) |
 | [`research/`](./research/README.md) | 調査結果と採否の記録 |
