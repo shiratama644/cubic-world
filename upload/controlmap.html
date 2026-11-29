@@ -10,8 +10,20 @@
   <title>Custom Controls Editor</title>
 
   <!-- External Libraries via CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5/dist/iro.min.js"></script>
+  <!-- Pinned versions with Subresource Integrity. If either file fails to load or its hash
+       changes, the editor falls back to its own transitions and to a native colour input. -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"
+    integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/iro@5.5.2/dist/iro.min.js"
+    integrity="sha384-oZxUObEswsFY+jlvIkPj4iWF3WW1I6vMNyzoakb3v99l1DtAoF/VyBTrNKtSCVoa"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
 
   <style>
     :root {
@@ -168,6 +180,20 @@
       z-index: 15;
     }
 
+    /* one visible focus ring for every interactive element */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    [role="button"]:focus-visible,
+    [role="tab"]:focus-visible,
+    [role="checkbox"]:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid #ffd166;
+      outline-offset: 2px;
+    }
+
     .control-item:focus-visible {
       outline: 2px solid #ffd166;
       outline-offset: 2px;
@@ -192,9 +218,8 @@
       font-size: 2.35vh;
       line-height: 1.22;
       font-weight: 400;
-      text-transform: uppercase;
       white-space: pre-line;
-      word-break: break-all;
+      word-break: normal;
       overflow-wrap: anywhere;
       overflow: hidden;
       pointer-events: none;
@@ -1120,7 +1145,7 @@
       display: flex;
       align-items: center;
       justify-content: space-around;
-      color: #777777;
+      color: #9a9a9a;
       font-size: calc(var(--ku) * 0.22);
       letter-spacing: 0.03em;
     }
@@ -1250,7 +1275,7 @@
       justify-content: center;
       gap: calc(var(--ku) * 0.14);
       padding: calc(var(--ku) * 0.2);
-      color: #777777;
+      color: #9a9a9a;
       font-size: calc(var(--ku) * 0.24);
     }
 
@@ -1665,9 +1690,8 @@
       font-size: 2.35vh;
       line-height: 1.22;
       font-weight: 400;
-      text-transform: uppercase;
       white-space: pre-line;
-      word-break: break-all;
+      word-break: normal;
       overflow-wrap: anywhere;
       overflow: hidden;
       text-align: center;
@@ -1741,8 +1765,7 @@
       background: rgba(10, 10, 10, 0.78);
       color: #cfcfcf;
       font-size: clamp(9px, 1.7vh, 11px);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.02em;
     }
 
     .demo-empty {
@@ -1966,6 +1989,16 @@
       #demo-overlay {
         transition: none;
       }
+
+      /* one global rule so no component can animate against the user's setting */
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
     }
 
     /* Toast */
@@ -2170,7 +2203,10 @@
       const btnDuplicate = floatingBar.querySelector('[data-action="duplicate"]');
       const btnAddSub = floatingBar.querySelector('[data-action="add-sub"]');
 
-      const hasGsap = typeof window.gsap !== "undefined";
+      // gsap tweens are skipped when the user asks for reduced motion
+      const prefersReducedMotionQuery =
+        typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+      const hasGsap = typeof window.gsap !== "undefined" && !prefersReducedMotionQuery?.matches;
       let idCounter = 1;
       let toastTimer = null;
       let activeIroPicker = null;
@@ -2730,9 +2766,30 @@
         el.style.opacity = String((ctrl.opacity ?? 100) / 100);
       }
 
+      // Rebuilding the canvas throws away every element, so identical renders are skipped
+      // and keyboard focus is restored afterwards.
+      let lastCanvasSignature = null;
+
+      function canvasSignature(options) {
+        return JSON.stringify({
+          controls: state.controls,
+          selectedId: state.selectedId,
+          selectedParentId: state.selectedParentDrawerId,
+          options,
+          viewport: [Math.round(window.innerWidth), Math.round(window.innerHeight)],
+        });
+      }
+
       function renderCanvas(options = {}) {
+        const signature = canvasSignature(options);
+        if (signature === lastCanvasSignature) return;
+        lastCanvasSignature = signature;
+
         const { animateNewId = null, animateSubExpandFor = null, animateSubId = null } = options;
         const { scale } = getVirtualCanvasBounds();
+        const activeEl = document.activeElement;
+        const focusId =
+          activeEl && editorCanvas.contains(activeEl) ? activeEl.closest(".control-item")?.dataset.id || null : null;
         editorCanvas.innerHTML = "";
 
         state.controls.forEach((ctrl) => {
@@ -2856,6 +2913,12 @@
         });
 
         updateSelectionOverlays();
+
+        if (focusId) {
+          // the keyboard user was standing on a control: put them back on it
+          const again = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(focusId)}"]`);
+          if (again && typeof again.focus === "function") again.focus({ preventScroll: true });
+        }
       }
 
       /** Render a drawer's sub buttons (used by renderCanvas and by mid-drag selection). */
@@ -3289,10 +3352,27 @@
         renderCanvas();
       }
 
+      let panelFieldId = 0;
+
+      /** Give every field a real <label for> so clicking the text focuses the input. */
+      function linkPanelFieldLabels(root) {
+        root.querySelectorAll(".panel-field, .slider-field").forEach((field) => {
+          const label = field.querySelector(".panel-label, .slider-label");
+          const control = field.querySelector("input, textarea, select");
+          if (!label || !control) return;
+          if (!control.id) {
+            panelFieldId += 1;
+            control.id = `panel-field-${panelFieldId}`;
+          }
+          label.htmlFor = control.id;
+        });
+      }
+
       function createFieldWrapper(labelText) {
         const wrap = document.createElement("div");
         wrap.className = "panel-field";
-        const label = document.createElement("span");
+        // a <label> is linked to its input by linkPanelFieldLabels() once the panel is built
+        const label = document.createElement("label");
         label.className = "panel-label";
         label.textContent = labelText;
         wrap.appendChild(label);
@@ -3542,7 +3622,7 @@
         const header = document.createElement("div");
         header.className = "slider-header";
 
-        const label = document.createElement("span");
+        const label = document.createElement("label");
         label.className = "slider-label";
         label.textContent = labelText;
 
@@ -3718,6 +3798,8 @@
           addVisibilityScopeField(ctrl);
         }
 
+        linkPanelFieldLabels(propertyPanel);
+
         const desiredSide = computeDesiredPanelSide();
         const targetX = getPanelXForSide(desiredSide);
 
@@ -3852,8 +3934,16 @@
       }
 
       modalCloseBtn.addEventListener("click", closeModal);
+      // Closing on the backdrop needs the press to start there too: dragging a slider or
+      // selecting text inside the dialog and releasing outside must not dismiss it.
+      let backdropPressStarted = false;
+      modalBackdrop.addEventListener("pointerdown", (e) => {
+        backdropPressStarted = e.target === modalBackdrop;
+      });
       modalBackdrop.addEventListener("click", (e) => {
-        if (e.target === modalBackdrop) closeModal();
+        const startedOutside = backdropPressStarted;
+        backdropPressStarted = false;
+        if (e.target === modalBackdrop && startedOutside) closeModal();
       });
 
       /* ---------- Keybind Modal (multi-key combo) ---------- */
