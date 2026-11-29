@@ -1986,6 +1986,45 @@
 
     <!-- Scrollable Property Side Panel (dynamically moves left/right based on control position) -->
     <aside id="property-side-panel" aria-label="Control Properties"></aside>
+
+    <!-- Demo layer (editor screen + live controls + floating log) -->
+    <section id="demo-overlay" class="demo-overlay" aria-label="Demo screen" aria-describedby="demo-help">
+      <p id="demo-help" class="sr-only">
+        This is the demo screen. Use "Exit demo" and the mode switch in the cogwheel menu. Press Tab to move
+        between controls and Enter or Space to press them. Enter opens and closes a drawer, and Tab moves
+        into its sub buttons. Arrow keys steer the joystick. Dragging empty space is a mouse move and never a
+        click. Escape also leaves the demo.
+      </p>
+      <div id="demo-stage" tabindex="-1"></div>
+      <section id="demo-log-panel" class="demo-log-panel" aria-label="Input log">
+        <div id="demo-log-drag" class="demo-log-drag">
+          <span id="demo-mode-badge" class="demo-mode-badge">In game</span>
+          <span class="demo-log-title">Log</span>
+          <span id="demo-log-count" class="demo-log-count" aria-hidden="true">0</span>
+          <button
+            id="demo-log-collapse"
+            class="demo-log-btn"
+            type="button"
+            aria-expanded="true"
+            aria-controls="demo-log"
+            title="Collapse"
+          >
+            −
+          </button>
+          <button id="demo-log-clear" class="demo-log-btn" type="button" title="Clear the log">Clear</button>
+        </div>
+        <div id="demo-held" class="demo-held" role="status" aria-label="Held keys"></div>
+        <ol id="demo-log" class="demo-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Input log"></ol>
+        <button
+          id="demo-log-resize"
+          class="demo-log-resize"
+          type="button"
+          title="Drag to resize"
+          aria-label="Resize the log (arrow keys also work)"
+        ></button>
+      </section>
+    </section>
+
   </div>
 
   <!-- Sub-Pickers & File Operations Modal -->
@@ -1998,45 +2037,7 @@
       <div id="modal-body" class="modal-body"></div>
       <div id="modal-footer" class="modal-footer"></div>
     </div>
-  </div>
-
-  <!-- Demo layer (editor screen + live controls + floating log) -->
-  <section id="demo-overlay" class="demo-overlay" aria-label="Demo screen" aria-describedby="demo-help">
-    <p id="demo-help" class="sr-only">
-      This is the demo screen. Use "Exit demo" and the mode switch in the cogwheel menu. Press Tab to move
-      between controls and Enter or Space to press them. Enter opens and closes a drawer, and Tab moves
-      into its sub buttons. Arrow keys steer the joystick. Dragging empty space is a mouse move and never a
-      click. Escape also leaves the demo.
-    </p>
-    <div id="demo-stage" tabindex="-1"></div>
-    <section id="demo-log-panel" class="demo-log-panel" aria-label="Input log">
-      <div id="demo-log-drag" class="demo-log-drag">
-        <span id="demo-mode-badge" class="demo-mode-badge">In game</span>
-        <span class="demo-log-title">Log</span>
-        <span id="demo-log-count" class="demo-log-count" aria-hidden="true">0</span>
-        <button
-          id="demo-log-collapse"
-          class="demo-log-btn"
-          type="button"
-          aria-expanded="true"
-          aria-controls="demo-log"
-          title="Collapse"
-        >
-          −
-        </button>
-        <button id="demo-log-clear" class="demo-log-btn" type="button" title="Clear the log">Clear</button>
-      </div>
-      <div id="demo-held" class="demo-held" role="status" aria-label="Held keys"></div>
-      <ol id="demo-log" class="demo-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Input log"></ol>
-      <button
-        id="demo-log-resize"
-        class="demo-log-resize"
-        type="button"
-        title="Drag to resize"
-        aria-label="Resize the log (arrow keys also work)"
-      ></button>
-    </section>
-  </section>
+</div>
 
   <!-- Toast -->
   <div id="toast"></div>
