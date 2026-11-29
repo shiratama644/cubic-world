@@ -2076,6 +2076,9 @@
 
       const KEYBOARD_ORDER_INDEX = new Map(KEYBOARD_ORDER.map((key, index) => [key, index]));
 
+      /** Everything the editor can bind: the on-screen keyboard, mouse buttons and the wheel. */
+      const KNOWN_KEYS = new Set([...KEYBOARD_ORDER, ...Object.keys(KEY_META)]);
+
       /** Order inside the keyboard (letters, then digits, then F keys, then symbols and special keys). */
       function keyboardOrderOf(key) {
         if (/^[A-Z]$/.test(key)) return key.charCodeAt(0) - 65;
@@ -2104,7 +2107,8 @@
         const unique = [];
         (Array.isArray(keys) ? keys : []).forEach((raw) => {
           const key = String(raw ?? "").trim();
-          if (!key || key === "UNKNOWN" || unique.includes(key)) return;
+          // unknown names would never match a real key press
+          if (!key || !KNOWN_KEYS.has(key) || unique.includes(key)) return;
           unique.push(key);
         });
         return unique.sort(compareKeys);
@@ -3450,14 +3454,16 @@
         ];
 
         options.forEach((opt) => {
+          // same rule as isControlActiveInMode(): only an explicit false hides a control
+          const isOn = () => ctrl[opt.key] !== false;
           const row = document.createElement("div");
           row.className = "checkbox-row";
           row.setAttribute("role", "checkbox");
           row.tabIndex = 0;
-          row.setAttribute("aria-checked", String(Boolean(ctrl[opt.key])));
+          row.setAttribute("aria-checked", String(isOn()));
 
           const box = document.createElement("div");
-          box.className = `pixel-checkbox${ctrl[opt.key] ? " is-checked" : ""}`;
+          box.className = `pixel-checkbox${isOn() ? " is-checked" : ""}`;
           box.innerHTML = checkIconSVG();
 
           const lbl = document.createElement("span");
@@ -3465,9 +3471,9 @@
           lbl.textContent = opt.label;
 
           const toggle = () => {
-            ctrl[opt.key] = !ctrl[opt.key];
-            box.classList.toggle("is-checked", Boolean(ctrl[opt.key]));
-            row.setAttribute("aria-checked", String(Boolean(ctrl[opt.key])));
+            ctrl[opt.key] = !isOn();
+            box.classList.toggle("is-checked", isOn());
+            row.setAttribute("aria-checked", String(isOn()));
           };
           row.addEventListener("click", toggle);
           row.addEventListener("keydown", (e) => {
@@ -5738,13 +5744,24 @@
           fileInput.accept = "image/png,image/jpeg,image/gif,image/webp,image/avif";
           fileInput.style.color = "#ffffff";
           fileInput.addEventListener("change", () => {
-            const file = fileInput.files && fileInput.files[0];
+            const file = fileInput.files?.[0];
             if (!file) return;
+            if (!BACKGROUND_IMAGE_TYPES.has(file.type)) {
+              showToast("Use a PNG, JPEG, GIF, WebP or AVIF image");
+              fileInput.value = "";
+              return;
+            }
+            if (file.size > MAX_BACKGROUND_IMAGE_BYTES) {
+              showToast("That image is too large (max 512 KB)");
+              fileInput.value = "";
+              return;
+            }
             const reader = new FileReader();
             reader.onload = () => {
               ctrl.bgImage = String(reader.result || "");
+              ctrl.bgImage = /^data:image\/(png|jpe?g|gif|webp|avif);base64,/i.test(ctrl.bgImage) ? ctrl.bgImage : "";
               syncControlVisual(ctrl);
-              showToast("Background image set");
+              showToast(ctrl.bgImage ? "Background image set" : "That image could not be used");
               closeModal();
             };
             reader.readAsDataURL(file);
@@ -5766,14 +5783,40 @@
       }
 
       /* ---------- Layout Storage / Import / Export ---------- */
+      const RESERVED_MAP_KEYS = new Set([
+        "__proto__",
+        "prototype",
+        "constructor",
+        "toString",
+        "valueOf",
+        "hasOwnProperty",
+        "isPrototypeOf",
+        "propertyIsEnumerable",
+        "toLocaleString",
+      ]);
+
+      /** Layout names must be plain text: prototype keys would corrupt the map table. */
+      function isUsableMapName(name) {
+        const text = String(name ?? "").trim();
+        if (!text) return false;
+        if (text.startsWith("__")) return false;
+        return !RESERVED_MAP_KEYS.has(text);
+      }
+
       function getSavedMaps() {
+        // null prototype: a name like "toString" can never resolve to an inherited member
+        const maps = Object.create(null);
         try {
           const parsed = JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || "{}");
-          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-          return parsed;
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return maps;
+          Object.keys(parsed).forEach((key) => {
+            const value = parsed[key];
+            if (isUsableMapName(key) && value && typeof value === "object") maps[key] = value;
+          });
         } catch {
-          return {};
+          // corrupt storage: start from an empty table
         }
+        return maps;
       }
 
       /** Returns true when the maps were persisted (quota errors are reported to the user). */
@@ -5812,11 +5855,36 @@
       }
 
       const KNOWN_CONTROL_TYPES = new Set(["ControlButton", "ControlJoystick", "ControlDrawer"]);
+      // keep in sync with the data URL check in normalizeControl()
+      const BACKGROUND_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/avif"]);
+      const MAX_BACKGROUND_IMAGE_BYTES = 512 * 1024;
 
       /**
        * Sanitize one control coming from storage or an imported file.
        * `seenIds` keeps ids unique and `isSub` marks sub buttons (they have no size of their own).
        */
+      /** Accept true / false / "true" / "false" / 1 / 0 and fall back otherwise. */
+      function toBool(value, fallback) {
+        if (typeof value === "boolean") return value;
+        if (value === "true" || value === 1) return true;
+        if (value === "false" || value === 0) return false;
+        return fallback;
+      }
+
+      /** Accept #rgb / #rrggbb / rrggbb and return a lowercase #rrggbb string. */
+      function normalizeHexColor(value, fallback) {
+        const text = String(value ?? "").trim().replace(/^#/, "");
+        if (/^[0-9a-f]{3}$/i.test(text)) {
+          return `#${text
+            .split("")
+            .map((c) => c + c)
+            .join("")
+            .toLowerCase()}`;
+        }
+        if (/^[0-9a-f]{6}$/i.test(text)) return `#${text.toLowerCase()}`;
+        return fallback;
+      }
+
       function normalizeControl(ctrl, seenIds = new Set(), isSub = false) {
         if (!ctrl || typeof ctrl !== "object") return ctrl;
         const num = (value, fallback, min, max) => {
@@ -5845,9 +5913,20 @@
         ctrl.cornerRadius = num(ctrl.cornerRadius, 0, 0, 100);
         ctrl.bgAlpha = num(ctrl.bgAlpha, 45, 0, 100);
         ctrl.strokeAlpha = num(ctrl.strokeAlpha, 100, 0, 100);
-        ["bgColor", "strokeColor"].forEach((key) => {
-          ctrl[key] = /^#[0-9a-f]{6}$/i.test(String(ctrl[key] || "")) ? String(ctrl[key]) : "#000000";
+        // stroke defaults follow the factory values (joysticks are grey, the rest white)
+        const strokeFallback = ctrl.type === "ControlJoystick" ? "#9e9e9e" : "#ffffff";
+        ctrl.bgColor = normalizeHexColor(ctrl.bgColor, "#000000");
+        ctrl.strokeColor = normalizeHexColor(ctrl.strokeColor, strokeFallback);
+        ["toggleable", "mousePassthrough", "swipeable", "forwardLock", "absoluteTracking"].forEach((key) => {
+          ctrl[key] = toBool(ctrl[key], false);
         });
+        ctrl.inGame = toBool(ctrl.inGame, true);
+        ctrl.inMenus = toBool(ctrl.inMenus, true);
+        if (ctrl.type === "ControlDrawer") {
+          ctrl.orientation = ["LEFT", "UP", "RIGHT", "DOWN"].includes(ctrl.orientation) ? ctrl.orientation : "LEFT";
+        } else {
+          delete ctrl.orientation;
+        }
         // only inline images are allowed (no external requests from an imported file)
         ctrl.bgImage = /^data:image\/(png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(String(ctrl.bgImage || ""))
           ? String(ctrl.bgImage)
@@ -5867,11 +5946,23 @@
         const list = Array.isArray(parsed) ? parsed : parsed?.controls;
         if (!Array.isArray(list)) throw new Error("Invalid controlmap");
         const seenIds = new Set();
-        state.controls = list
-          .filter((item) => item && typeof item === "object" && KNOWN_CONTROL_TYPES.has(item.type))
-          .map((item) => normalizeControl({ ...item }, seenIds, false));
+        const usable = list.filter((item) => item && typeof item === "object" && KNOWN_CONTROL_TYPES.has(item.type));
+        // deep clone: normalising must never mutate the stored map
+        state.controls = usable.map((item) => normalizeControl(JSON.parse(JSON.stringify(item)), seenIds, false));
+        clampAllDrawers();
         clearSelection();
         renderCanvas();
+        const skipped = list.length - usable.length;
+        if (skipped > 0) showToast(`Skipped ${skipped} unsupported control${skipped === 1 ? "" : "s"}`);
+        return state.controls.length;
+      }
+
+      /** Keep every drawer (and its sub buttons) inside the virtual canvas. */
+      function clampAllDrawers() {
+        state.controls.forEach((ctrl) => {
+          if (ctrl.type !== "ControlDrawer") return;
+          clampDrawerToBounds(ctrl);
+        });
       }
 
       /** Find the drawer that owns a sub button. */
@@ -5902,9 +5993,14 @@
             variant: "primary",
             onClick: () => {
               const key = (nameVal || "").trim() || "custom_controlmap";
+              if (!isUsableMapName(key)) {
+                showToast(`"${key}" is not a valid name`);
+                return;
+              }
               const maps = getSavedMaps();
               maps[key] = JSON.parse(serializeControls());
-              if (setSavedMaps(maps)) showToast(`Saved "${key}"`);
+              if (!setSavedMaps(maps)) return;
+              showToast(`Saved "${key}"`);
               closeModal();
             },
           },
@@ -5932,6 +6028,10 @@
         delBtn.addEventListener("click", () => {
           delete maps[name];
           setSavedMaps(maps);
+          if (getDefaultMapId() === `saved:${name}`) {
+            setDefaultMapId("empty");
+            showToast(`"${name}" was the default map, so the default was reset`);
+          }
           onDeleted();
         });
 
@@ -6347,6 +6447,7 @@
         const defaultSetting = getDefaultMapId();
         if (defaultSetting === "sample") {
           state.controls = getSamplePreset();
+          clampAllDrawers();
         } else if (defaultSetting && defaultSetting.startsWith("saved:")) {
           const saved = getSavedMaps();
           const name = defaultSetting.slice(6);
