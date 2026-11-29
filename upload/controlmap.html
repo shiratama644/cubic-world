@@ -78,8 +78,7 @@
     #helper-instruction-overlay {
       position: absolute;
       left: 50vw;
-      /* keep the hint clear of the settings button (top edge, hanging pill) */
-      top: max(5.5vh, calc(6px + clamp(42px, 8vh, 58px) + 1.4vh));
+      top: 5.5vh;
       right: 0.2vw;
       z-index: 2;
       pointer-events: none;
@@ -108,10 +107,10 @@
     #cogwheel-menu-button {
       position: fixed;
       left: 74.9vw;
-      top: max(6px, env(safe-area-inset-top, 0px));
+      top: 0;
       transform: translateX(-50%);
-      width: clamp(52px, 5.4vw, 68px);
-      height: clamp(42px, 8vh, 58px);
+      width: clamp(34px, 3.2vw, 56px);
+      height: 4.1vh;
       z-index: 28;
       display: flex;
       align-items: flex-start;
@@ -123,12 +122,10 @@
     }
 
     #cogwheel-menu-button .cog-pill {
-      width: clamp(40px, 4.4vw, 56px);
-      height: clamp(34px, 7vh, 48px);
-      background: rgba(16, 16, 16, 0.9);
-      border: 1px solid #5c5c5c;
-      border-radius: 999px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      width: clamp(22px, 2.5vw, 44px);
+      height: 3.7vh;
+      background: rgba(14, 14, 14, 0.72);
+      border-radius: 0 0 999px 999px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -136,25 +133,10 @@
     }
 
     #cogwheel-menu-button svg {
-      width: clamp(18px, 3.2vh, 26px);
-      height: clamp(18px, 3.2vh, 26px);
-      color: #dcdcdc;
+      width: 2.8vh;
+      height: 2.8vh;
+      color: #8f8f8f;
       will-change: transform;
-    }
-
-    /* Persistent Left Edge Capsule Indicator */
-    #left-edge-capsule-indicator {
-      position: absolute;
-      left: 5.2vw;
-      top: 49vh;
-      width: clamp(5px, 1.35vh, 9px);
-      height: 11.6vh;
-      border-radius: 999px;
-      border: 1px solid #565656;
-      background: #1a1a1a;
-      box-shadow: inset 0 0 0 1px #141414;
-      z-index: 18;
-      cursor: pointer;
     }
 
     /* Canvas Controls */
@@ -1931,33 +1913,6 @@
         line-height: 1.6;
       }
     }
-    /* During the demo the settings button is the only way out, so make it obvious. */
-    body.is-demo #cogwheel-menu-button .cog-pill {
-      border-color: rgba(108, 197, 191, 0.95);
-      box-shadow: 0 0 0 2px rgba(108, 197, 191, 0.28), 0 2px 12px rgba(0, 0, 0, 0.5);
-      animation: cog-wheel-attention 1.5s ease-in-out 3;
-    }
-
-    body.is-demo #cogwheel-menu-button svg {
-      color: #eafcff;
-    }
-
-    @keyframes cog-wheel-attention {
-      0%,
-      100% {
-        box-shadow: 0 0 0 2px rgba(108, 197, 191, 0.22), 0 2px 12px rgba(0, 0, 0, 0.5);
-      }
-      50% {
-        box-shadow: 0 0 0 6px rgba(108, 197, 191, 0.45), 0 2px 12px rgba(0, 0, 0, 0.5);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      body.is-demo #cogwheel-menu-button .cog-pill {
-        animation: none;
-      }
-    }
-
   </style>
 </head>
 <body>
@@ -1977,9 +1932,6 @@
       <div>Tap a button to customize: edit, resize, remove, or change its keybinds.</div>
     </div>
 
-
-    <!-- Persistent Left Edge Capsule Indicator -->
-    <div id="left-edge-capsule-indicator" title="Fullscreen"></div>
 
     <!-- Selection Overlay Widgets -->
     <div id="floating-action-bar">
@@ -2097,7 +2049,6 @@
       const propertyPanel = document.getElementById("property-side-panel");
       const floatingBar = document.getElementById("floating-action-bar");
       const resizeHandle = document.getElementById("resize-handle");
-      const leftCapsule = document.getElementById("left-edge-capsule-indicator");
       const modalBackdrop = document.getElementById("modal-backdrop");
       const modalDialog = document.getElementById("modal-dialog");
       const modalTitle = document.getElementById("modal-title");
@@ -5215,7 +5166,6 @@
         syncDemoMenu();
 
         demoOverlay.classList.add("is-open");
-        document.body.classList.add("is-demo");
         renderDemoStage();
         initDemoLogPanel();
         bindDemoInput();
@@ -5242,7 +5192,6 @@
           el.classList.remove("is-active", "is-toggled", "is-hover");
         });
         demoOverlay.classList.remove("is-open");
-        document.body.classList.remove("is-demo");
         syncDemoMenu();
         const focusTarget = cogwheelBtn || demoState.previousFocus;
         if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
@@ -6018,19 +5967,6 @@
           // Ignore browsers that restrict orientation lock outside PWA
         }
       }
-
-      leftCapsule.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        try {
-          if (!document.fullscreenElement) {
-            await requestFullscreenLandscape();
-          } else if (document.exitFullscreen) {
-            await document.exitFullscreen();
-          }
-        } catch {
-          // Ignore
-        }
-      });
 
       enterFullscreenBtn.addEventListener("click", async () => {
         await requestFullscreenLandscape();
