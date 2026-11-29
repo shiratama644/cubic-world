@@ -105,7 +105,7 @@
 
     /* Top Cogwheel Menu Button */
     #cogwheel-menu-button {
-      position: absolute;
+      position: fixed;
       left: 74.9vw;
       top: 0;
       transform: translateX(-50%);
@@ -295,7 +295,7 @@
 
     /* Right-Edge Context Menu */
     #cogwheel-context-menu {
-      position: absolute;
+      position: fixed;
       top: 0;
       right: 0;
       bottom: 0;
@@ -1947,14 +1947,6 @@
       <div>Tap a button to customize: edit, resize, remove, or change its keybinds.</div>
     </div>
 
-    <!-- Top Cogwheel Button -->
-    <button id="cogwheel-menu-button" type="button" aria-label="Open context menu">
-      <div class="cog-pill">
-        <svg id="cogwheel-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-          <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54a7.2 7.2 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
-        </svg>
-      </div>
-    </button>
 
     <!-- Persistent Left Edge Capsule Indicator -->
     <div id="left-edge-capsule-indicator" title="Fullscreen"></div>
@@ -1967,22 +1959,6 @@
     </div>
     <div id="resize-handle" title="Resize control"></div>
 
-    <!-- Right-Edge Context Menu -->
-    <nav id="cogwheel-context-menu" aria-label="Context Menu">
-      <button class="context-menu-item" data-menu="demo" data-editor-only type="button">Run demo</button>
-      <button class="context-menu-item" data-menu="add-button" data-editor-only type="button">Add button</button>
-      <button class="context-menu-item" data-menu="add-drawer" data-editor-only type="button">Add button drawer</button>
-      <button class="context-menu-item" data-menu="add-joystick" data-editor-only type="button">Add joystick</button>
-      <button class="context-menu-item" data-menu="load" data-editor-only type="button">Load</button>
-      <button class="context-menu-item" data-menu="save" data-editor-only type="button">Save</button>
-      <button class="context-menu-item" data-menu="default-map" data-editor-only type="button">Select default controlmap</button>
-      <button class="context-menu-item" data-menu="export" data-editor-only type="button">Export controlmap</button>
-      <div class="context-menu-label" data-demo-only hidden>Demo: <span id="demo-menu-mode">In game</span></div>
-      <button class="context-menu-item" data-menu="demo-mode" data-demo-only hidden type="button" id="demo-menu-toggle">
-        Switch to menus
-      </button>
-      <button class="context-menu-item" data-menu="demo-exit" data-demo-only hidden type="button">Exit demo</button>
-    </nav>
 
     <!-- Scrollable Property Side Panel (dynamically moves left/right based on control position) -->
     <aside id="property-side-panel" aria-label="Control Properties"></aside>
@@ -2026,6 +2002,33 @@
     </section>
 
   </div>
+
+  <!-- Settings button and menu live outside #app so the demo layer can never cover them -->
+  <!-- Top Cogwheel Button -->
+  <button id="cogwheel-menu-button" type="button" aria-label="Open context menu">
+    <div class="cog-pill">
+      <svg id="cogwheel-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+        <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54a7.2 7.2 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+      </svg>
+    </div>
+  </button>
+
+  <!-- Right-Edge Context Menu -->
+  <nav id="cogwheel-context-menu" aria-label="Context Menu">
+    <button class="context-menu-item" data-menu="demo" data-editor-only type="button">Run demo</button>
+    <button class="context-menu-item" data-menu="add-button" data-editor-only type="button">Add button</button>
+    <button class="context-menu-item" data-menu="add-drawer" data-editor-only type="button">Add button drawer</button>
+    <button class="context-menu-item" data-menu="add-joystick" data-editor-only type="button">Add joystick</button>
+    <button class="context-menu-item" data-menu="load" data-editor-only type="button">Load</button>
+    <button class="context-menu-item" data-menu="save" data-editor-only type="button">Save</button>
+    <button class="context-menu-item" data-menu="default-map" data-editor-only type="button">Select default controlmap</button>
+    <button class="context-menu-item" data-menu="export" data-editor-only type="button">Export controlmap</button>
+    <div class="context-menu-label" data-demo-only hidden>Demo: <span id="demo-menu-mode">In game</span></div>
+    <button class="context-menu-item" data-menu="demo-mode" data-demo-only hidden type="button" id="demo-menu-toggle">
+      Switch to menus
+    </button>
+    <button class="context-menu-item" data-menu="demo-exit" data-demo-only hidden type="button">Exit demo</button>
+  </nav>
 
   <!-- Sub-Pickers & File Operations Modal -->
   <div id="modal-backdrop">
