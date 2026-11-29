@@ -19,7 +19,7 @@
     referrerpolicy="no-referrer"
   ></script>
   <script
-    src="https://cdn.jsdelivr.net/npm/iro@5.5.2/dist/iro.min.js"
+    src="https://cdn.jsdelivr.net/npm/@jaames/iro@5.5.2/dist/iro.min.js"
     integrity="sha384-oZxUObEswsFY+jlvIkPj4iWF3WW1I6vMNyzoakb3v99l1DtAoF/VyBTrNKtSCVoa"
     crossorigin="anonymous"
     referrerpolicy="no-referrer"
@@ -2793,6 +2793,7 @@
           height,
           forwardLock: false,
           absoluteTracking: false,
+          directions: { up: [], down: [], left: [], right: [] },
           bgColor: "#000000",
           bgAlpha: 45,
           strokeColor: "#9E9E9E",
@@ -3723,6 +3724,34 @@
         propertyPanel.appendChild(wrap);
       }
 
+      const STICK_DIRECTION_LABELS = [
+        ["up", "Up"],
+        ["down", "Down"],
+        ["left", "Left"],
+        ["right", "Right"],
+      ];
+
+      /** The stick sends keys, so each direction gets the same key picker as a button. */
+      function addStickDirectionsField(ctrl) {
+        const title = ctrl.name || "Joystick";
+        STICK_DIRECTION_LABELS.forEach(([dir, label]) => {
+          const current = stickDirectionKeys(ctrl, dir);
+          const text = current.length ? comboLabel(current) : "Not assigned";
+          addSubmenuField(`${label} — ${text}`, () => {
+            const proxy = { name: `${title} (${label.toLowerCase()})`, keybinds: current };
+            openKeybindModal(proxy, () => {
+              ctrl.directions = { ...(ctrl.directions || {}), [dir]: sortKeybinds(proxy.keybinds) };
+              renderPropertyPanel();
+              showToast(
+                proxy.keybinds.length
+                  ? `${label} sends ${comboLabel(proxy.keybinds)}`
+                  : `${label} is no longer assigned`
+              );
+            });
+          });
+        });
+      }
+
       function addKeybindsField(ctrl) {
         const wrap = createFieldWrapper("Binding");
         const combo = document.createElement("div");
@@ -3996,6 +4025,7 @@
           addVisibilityScopeField(ctrl);
         } else if (ctrl.type === "ControlJoystick") {
           addSizeField(ctrl);
+          addStickDirectionsField(ctrl);
           addToggleField(ctrl, "forwardLock", "Forward lock");
           addToggleField(ctrl, "absoluteTracking", "Absolute finger tracking");
           addSubmenuField("Background color", () => openColorModal(ctrl, "bgColor", "bgAlpha", "Background color"));
@@ -4041,6 +4071,9 @@
       }
 
       /* ---------- Modal System ---------- */
+      /** Keys that also navigate the dialog: recording stops once one is captured. */
+      const RECORD_AUTOSTOP_KEYS = new Set(["ESC", "TAB", "ENTER"]);
+
       let modalKeyListener = null;
       let modalGlobalListener = null;
       let modalPreviousFocus = null;
@@ -4622,13 +4655,25 @@
             const recordHelp = document.createElement("div");
             recordHelp.id = "kb-record-help";
             recordHelp.className = "kb-record-help";
-            recordHelp.textContent = "Records Esc, Tab and Enter as well.";
+            recordHelp.textContent =
+              "Records Esc, Tab and Enter as well. Listening stops after one of those keys, so the dialog stays usable.";
             body.appendChild(recordBtn);
             body.appendChild(recordHelp);
 
-            const setRecording = (next) => {
+            /**
+             * `deferCapture` keeps swallowing the current key press and releases the flag
+             * right after it, so the key that stopped recording is still handled by the
+             * recording and never by the dialog's own Escape / Tab handling.
+             */
+            const setRecording = (next, deferCapture = false) => {
               recording = next;
-              modalKeyCapture = next;
+              if (deferCapture) {
+                window.setTimeout(() => {
+                  if (!recording) modalKeyCapture = false;
+                }, 0);
+              } else {
+                modalKeyCapture = next;
+              }
               recordBtn.classList.toggle("is-recording", next);
               recordBtn.setAttribute("aria-pressed", String(next));
               recordBtn.textContent = next ? "Listening… press any key" : "Record a key…";
@@ -4705,6 +4750,10 @@
                 draft = [...draft, mapped];
                 rerender();
               }
+              // Esc / Tab / Enter drive the dialog, so stop listening right after one of
+              // them lands: the user keeps the key as a binding and the dialog stays usable.
+              // Deferred so the current key press is still swallowed by the recording.
+              if (RECORD_AUTOSTOP_KEYS.has(mapped)) setRecording(false, true);
             };
             window.addEventListener("keydown", modalKeyListener);
           },
@@ -4774,6 +4823,8 @@
         look: "Mouse move",
       };
       const DIRECTION_NAMES = ["Right", "Up right", "Up", "Up left", "Left", "Down left", "Down", "Down right"];
+      /** How far the stick must lean before a direction counts (0 = centre, 1 = edge). */
+      const STICK_DEADZONE = 0.35;
 
       const demoState = {
         isOpen: false,
@@ -5316,7 +5367,7 @@
         demoLogEntry("toggle", demoControlLabel(ctrl), `${next ? "ON" : "OFF"} (${demoComboDetail(ctrl)})`);
         if (!emitPadKeys) return;
         // a toggled-on button keeps its keys down until it is toggled off again
-        if (next) padPressControl(ctrl, { momentary: false });
+        if (next) padPressControl(ctrl);
         else padReleaseControl(ctrl);
       }
 
@@ -5381,14 +5432,18 @@
               const sub = findControlById(targetId);
               if (sub) {
                 demoLogEntry("press", demoControlLabel(sub), `${demoComboDetail(sub)} (selected from the drawer)`);
+                flashDemoControl(sub);
                 if (sub.toggleable) {
+                  // a toggle stays on; there is nothing to release
                   toggleDemoControl(sub, demoState.boxes.get(sub.id));
                 } else {
                   padPressControl(sub);
+                  // hold the keys long enough for a game that samples input once per frame
+                  window.setTimeout(() => {
+                    padReleaseControl(sub);
+                    demoLogEntry("release", demoControlLabel(sub), "Released to confirm");
+                  }, Math.max(160, MIN_PRESS_MS));
                 }
-                demoLogEntry("release", demoControlLabel(sub), "Released to confirm");
-                if (!sub.toggleable) padReleaseControl(sub);
-                flashDemoControl(sub);
               }
             }
             syncReveal(true);
@@ -5503,10 +5558,46 @@
         return "Left";
       }
 
+      /** Keys bound to one stick direction, always normalised. */
+      function stickDirectionKeys(ctrl, dir) {
+        const list = ctrl.directions?.[dir];
+        return Array.isArray(list) ? normalizeKeybinds(list) : [];
+      }
+
+      /** Directions the stick is currently pushing, with a dead zone around the centre. */
+      function stickDirectionsAt(ctrl, nx, ny) {
+        const dirs = [];
+        const x = ctrl.forwardLock ? 0 : nx;
+        if (ny <= -STICK_DEADZONE) dirs.push("up");
+        if (ny >= STICK_DEADZONE) dirs.push("down");
+        if (x <= -STICK_DEADZONE) dirs.push("left");
+        if (x >= STICK_DEADZONE) dirs.push("right");
+        return dirs;
+      }
+
       function bindDemoJoystick(el, ctrl) {
         const knob = el.querySelector(".joystick-knob");
         let active = null;
         let lastDirection = null;
+        let stickDirs = [];
+
+        // the stick is another source of key presses: directions press their keys,
+        // leaving a direction releases them (reverse order), the centre releases all
+        const syncStickKeys = (next) => {
+          const added = next.filter((dir) => !stickDirs.includes(dir));
+          const removed = stickDirs.filter((dir) => !next.includes(dir));
+          added.forEach((dir) => {
+            stickDirectionKeys(ctrl, dir).forEach((key) => {
+              padKeyDown(key, "stick");
+            });
+          });
+          removed.forEach((dir) => {
+            [...stickDirectionKeys(ctrl, dir)].reverse().forEach((key) => {
+              padKeyUp(key, "stick");
+            });
+          });
+          stickDirs = next;
+        };
 
         const geometryOf = () => {
           const rect = el.getBoundingClientRect();
@@ -5523,6 +5614,7 @@
           const ky = ny * geo.radius;
           knob.style.transform = `translate(${kx}px, ${ky}px)`;
           const direction = directionOfVector(nx, ny);
+          syncStickKeys(stickDirectionsAt(ctrl, nx, ny));
           const angle = direction === "Center" ? 0 : (Math.atan2(-ny, nx) * 180) / Math.PI;
           el.setAttribute("aria-valuenow", String(Math.round((angle + 360) % 360)));
           el.setAttribute("aria-valuetext", direction);
@@ -5540,8 +5632,8 @@
         const vectorFromPointer = (clientX, clientY, originX, originY) => {
           const geo = geometryOf();
           if (ctrl.forwardLock) {
-            // relative tracking starts at the finger, absolute tracking at the stick centre
-            const dy = Math.min(0, clientY - originY);
+            // forward lock drops the sideways component and keeps forward / back only
+            const dy = clientY - originY;
             const dist = Math.abs(dy);
             const k = dist > geo.radius ? geo.radius / dist : 1;
             return { nx: 0, ny: (dy * k) / geo.radius };
@@ -5586,6 +5678,7 @@
           e?.stopPropagation();
           active = null;
           lastDirection = null;
+          syncStickKeys([]);
           knob.style.transform = "translate(0px, 0px)";
           el.classList.remove("is-active");
           el.setAttribute("aria-valuenow", "0");
@@ -5616,6 +5709,14 @@
             demoLogEntry("joystick", demoControlLabel(ctrl), "Released (center / keyboard)");
           }
         });
+
+        // arrow keys spring the stick back to the centre, like lifting a finger
+        el.addEventListener("keyup", (e) => {
+          if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Escape"].includes(e.key)) return;
+          if (e.key === "Escape") return;
+          applyVector(0, 0);
+          demoLogEntry("joystick", demoControlLabel(ctrl), "Released (center / keyboard)");
+        });
       }
 
       /* ----- Swipeable controls (enter = press, leave = release) ----- */
@@ -5636,7 +5737,7 @@
             el.classList.add("is-active");
             demoLogEntry("press", demoControlLabel(ctrl), `${demoComboDetail(ctrl)} (swiped into the area)`);
             // hold the keys while the finger stays on the button
-            padPressControl(ctrl, { momentary: false });
+            padPressControl(ctrl);
           } else if (!inside && already) {
             releaseSwipeControl(ctrl.id, pointerId, "Left the area");
           }
@@ -5977,10 +6078,10 @@
         demoHeldBar.innerHTML = "";
         const head = document.createElement("span");
         head.className = "demo-held-empty";
-        head.textContent = demoState.held.length ? "Held:" : "Held: none";
+        head.textContent = demoState.held.size ? "Held:" : "Held: none";
         demoHeldBar.appendChild(head);
 
-        demoState.held.forEach(({ key }) => {
+        [...demoState.held.keys()].forEach((key) => {
           const chip = document.createElement("span");
           chip.className = "demo-held-chip";
           chip.textContent = keybindLabel(key);
@@ -5988,8 +6089,29 @@
         });
       }
 
+      /** Keys the game currently sees as pressed, whatever the source. */
       function demoHeldKeySet() {
-        return new Set(demoState.held.map((entry) => entry.key));
+        return new Set(demoState.held.keys());
+      }
+
+      const SOURCE_LABEL = { input: "the keyboard", pad: "the pad", pointer: "the pointer", stick: "the stick" };
+
+      /** How many presses (from any source) hold a key. */
+      function demoHeldCount(key) {
+        const sources = demoState.held.get(key);
+        if (!sources) return 0;
+        let total = 0;
+        sources.forEach((count) => {
+          total += count;
+        });
+        return total;
+      }
+
+      /** Sources other than `exclude` that still hold a key, as readable names. */
+      function demoOtherSources(key, exclude) {
+        const sources = demoState.held.get(key);
+        if (!sources) return [];
+        return [...sources.keys()].filter((name) => name !== exclude).map((name) => SOURCE_LABEL[name] || name);
       }
 
       function flashDemoControl(ctrl) {
@@ -6064,26 +6186,16 @@
        * fire too, and releasing walks the combo in reverse order.
        * Presses are reference counted so two buttons emitting the same key stay independent.
        */
-      function padKeyDown(key) {
-        const count = demoState.padKeys.get(key) ?? 0;
-        demoState.padKeys.set(key, count + 1);
-        if (count === 0) demoPressKey(key, "pad", true);
+      function padKeyDown(key, source = "pad") {
+        demoPressKey(key, source);
       }
 
-      function padKeyUp(key) {
-        const count = demoState.padKeys.get(key) ?? 0;
-        if (count === 0) return;
-        if (count > 1) {
-          demoState.padKeys.set(key, count - 1);
-          return;
-        }
-        demoState.padKeys.delete(key);
-        demoReleaseKey(key, "pad");
+      function padKeyUp(key, source = "pad") {
+        demoReleaseKey(key, source);
       }
 
       /** Emit a control's combo. `momentary: false` keeps the keys held (toggle / swipe). */
-      function padPressControl(ctrl, options = {}) {
-        const { momentary = true } = options;
+      function padPressControl(ctrl) {
         demoState.padActive.add(ctrl.id);
         const keys = keybindsOf(ctrl);
         const holdKeys = keys.filter((key) => !isWheelKey(key));
@@ -6095,11 +6207,7 @@
         wheelKeys.forEach((key) => {
           demoWheel(key === "WHEEL_UP" ? "up" : "down");
         });
-        if (momentary) {
-          [...holdKeys].reverse().forEach((key) => {
-            padKeyUp(key);
-          });
-        }
+        // the hold part of a wheel combo stays down until the press ends
       }
 
       function padReleaseControl(ctrl) {
@@ -6115,22 +6223,52 @@
       function demoSourceDetail(source) {
         if (source === "pad") return "Pad input";
         if (source === "pointer") return "Pointer input";
+        if (source === "stick") return "Stick input";
         return "";
       }
 
+      /**
+       * Press a key for one source. The game sees a single keydown however many sources
+       * hold it: keyboard, pad, pointer and stick presses are reference counted separately.
+       */
       function demoPressKey(key, source, silent = false, detail = "") {
-        if (demoState.held.some((entry) => entry.key === key)) return;
-        demoState.held.push({ key, source, silent });
+        const sources = demoState.held.get(key) ?? new Map();
+        const owned = sources.get(source) ?? 0;
+        const totalBefore = demoHeldCount(key);
+        sources.set(source, owned + 1);
+        demoState.held.set(key, sources);
+        if (totalBefore > 0) {
+          // the game already has this key down, so nothing new reaches it
+          renderDemoHeld();
+          return;
+        }
         if (!silent) demoLogEntry("press", keybindLabel(key), detail || demoSourceDetail(source));
         renderDemoHeld();
         demoEvaluate(key);
       }
 
-      function demoReleaseKey(key, source, detail = "") {
-        const index = demoState.held.findIndex((entry) => entry.key === key && entry.source === source);
-        if (index === -1) return;
-        const [entry] = demoState.held.splice(index, 1);
-        if (!entry.silent) demoLogEntry("release", keybindLabel(key), detail || demoSourceDetail(source));
+      /** Release one source's hold. The key stays down while any other source still holds it. */
+      function demoReleaseKey(key, source, detail = "", silent = false) {
+        const sources = demoState.held.get(key);
+        if (!sources) return;
+        const owned = sources.get(source) ?? 0;
+        if (owned === 0) return;
+        if (owned > 1) {
+          sources.set(source, owned - 1);
+          renderDemoHeld();
+          return;
+        }
+        sources.delete(source);
+        if (sources.size > 0) {
+          if (!silent) {
+            const others = demoOtherSources(key, source);
+            demoLogEntry("info", keybindLabel(key), `Released, still held by ${others.join(" and ")}`);
+          }
+          renderDemoHeld();
+          return;
+        }
+        demoState.held.delete(key);
+        if (!silent) demoLogEntry("release", keybindLabel(key), detail || demoSourceDetail(source));
         renderDemoHeld();
         demoReleaseUnsatisfied();
       }
@@ -6172,11 +6310,20 @@
       }
 
       const RESERVED_DEMO_KEYS = new Set(["ESC", "TAB", "ENTER"]);
+      /** Shortest time a synthesised press stays down, so per-frame input sampling sees it. */
+      const MIN_PRESS_MS = 160;
 
       function bindDemoInput() {
         const onKeyDown = (e) => {
           const inMenu = Boolean(e.target?.closest?.("#cogwheel-context-menu"));
           const mapped = mapKeyboardEventCode(e);
+          if (mapped === "ESC" && e.shiftKey && !inMenu && !demoBoundKeys().has("SHIFT+ESC")) {
+            // Shift + Esc always gets the player out, even when Esc is bound to a control
+            e.preventDefault();
+            if (state.menuOpen) closeContextMenu();
+            else closeDemo();
+            return;
+          }
           if (RESERVED_DEMO_KEYS.has(mapped)) {
             const bound = !inMenu && demoBoundKeys().has(mapped);
             if (!bound) {
@@ -6248,7 +6395,7 @@
         demoOverlay.addEventListener("wheel", onWheel, { passive: false });
         demoOverlay.addEventListener("contextmenu", onContextMenu);
         const releaseAll = () => {
-          demoState.held = [];
+          demoState.held = new Map();
           demoState.active = [];
           demoState.padKeys.clear();
           demoState.padActive.clear();
@@ -6288,7 +6435,7 @@
         if (demoState.isOpen) return;
         demoState.isOpen = true;
         demoState.previousFocus = document.activeElement;
-        demoState.held = [];
+        demoState.held = new Map();
         demoState.active = [];
         demoState.toggled.clear();
         demoState.downPointers.clear();
@@ -6332,7 +6479,7 @@
           fn();
         });
         demoState.cleanups = [];
-        demoState.held = [];
+        demoState.held = new Map();
         demoState.active = [];
         demoState.padKeys.clear();
         demoState.padActive.clear();
@@ -6772,7 +6919,17 @@
         ctrl.bgImage = /^data:image\/(png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(String(ctrl.bgImage || ""))
           ? String(ctrl.bgImage)
           : "";
-        ctrl.keybinds = normalizeKeybinds(ctrl.keybinds);
+        if (ctrl.type === "ControlJoystick") {
+          const raw = ctrl.directions && typeof ctrl.directions === "object" ? ctrl.directions : {};
+          ctrl.directions = {};
+          ["up", "down", "left", "right"].forEach((dir) => {
+            ctrl.directions[dir] = sortKeybinds(normalizeKeybinds(raw[dir]));
+          });
+          delete ctrl.keybinds;
+        } else {
+          delete ctrl.directions;
+          ctrl.keybinds = normalizeKeybinds(ctrl.keybinds);
+        }
         if (!isSub && ctrl.type === "ControlDrawer" && Array.isArray(ctrl.subButtons)) {
           ctrl.subButtons = ctrl.subButtons.filter((sub) => sub && typeof sub === "object").map((sub) => normalizeControl(sub, seenIds, true));
         } else {
@@ -6942,7 +7099,13 @@
         const sBtn = createButtonControl({ name: "S", x: 180, y: 676, keybinds: ["S"] });
         const dBtn = createButtonControl({ name: "D", x: 316, y: 676, keybinds: ["D"] });
         const jumpBtn = createButtonControl({ name: "DASH", x: 1020, y: 676, keybinds: ["LSHIFT", "SPACE"] });
-        const stick = createJoystickControl({ x: 44, y: 300, width: 150, height: 150 });
+        const stick = createJoystickControl({
+          x: 44,
+          y: 300,
+          width: 150,
+          height: 150,
+          directions: { up: ["W"], down: ["S"], left: ["A"], right: ["D"] },
+        });
         const drawer = createDrawerControl({
           name: "Drawer",
           x: 1740,
@@ -7209,6 +7372,7 @@
           const cloneSub = JSON.parse(JSON.stringify(target.control));
           cloneSub.id = nextId("sub");
           target.parentDrawer.subButtons.push(cloneSub);
+          clampDrawerToBounds(target.parentDrawer);
           selectControl(cloneSub.id, target.parentDrawer.id, { animateSubId: cloneSub.id });
           return;
         }
@@ -7217,12 +7381,13 @@
         const orig = target.control;
         const clone = JSON.parse(JSON.stringify(orig));
         clone.id = nextId(orig.type === "ControlJoystick" ? "joy" : orig.type === "ControlDrawer" ? "drawer" : "btn");
-        clone.x = clamp(orig.x + orig.width + 24, 12, Math.max(12, bounds.w - orig.width - 12));
-        clone.y = clamp(orig.y + 24, 80, Math.max(80, bounds.h - orig.height - 12));
+        clone.x = Math.round(clamp(orig.x + orig.width + 24, 12, Math.max(12, bounds.w - orig.width - 12)));
+        clone.y = Math.round(clamp(orig.y + 24, 80, Math.max(80, bounds.h - orig.height - 12)));
         if (Array.isArray(clone.subButtons)) {
           clone.subButtons = clone.subButtons.map((s) => ({ ...s, id: nextId("sub") }));
         }
         state.controls.push(clone);
+        if (clone.type === "ControlDrawer") clampDrawerToBounds(clone);
         selectControl(clone.id, null, { animateNewId: clone.id });
       });
 

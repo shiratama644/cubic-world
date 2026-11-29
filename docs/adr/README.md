@@ -12,3 +12,4 @@
 | :--- | :--- | :--- | :--- |
 | [ADR-0001](./0001-touch-controls-as-input-mapping.md) | 画面コントロールはキーボード・マウスへの変換層にする | accepted | 2026-11-28 |
 | [ADR-0002](./0002-pointer-modes-and-click-rules.md) | ポインタは Cursor と Direct の 2 モードとし、タップ・長押し・ドラッグで判定する | accepted | 2026-11-28 |
+| [ADR-0003](./0003-joystick-emits-direction-keys.md) | ジョイスティックは方向ごとのキーを出力する | accepted | 2026-11-28 |
