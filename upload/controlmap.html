@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -236,7 +236,7 @@
       pointer-events: none;
     }
 
-    /* Floating Action Bar (削除 / 複製 / サブボタン) */
+    /* Floating action bar (delete / duplicate / sub button) */
     #floating-action-bar {
       position: absolute;
       z-index: 25;
@@ -422,7 +422,7 @@
       border-bottom-color: var(--accent-teal);
     }
 
-    /* 名前入力: 改行を受け付ける複数行の入力欄 */
+    /* Name input: multiline field that accepts line breaks */
     .panel-name-input {
       display: block;
       resize: none;
@@ -915,7 +915,7 @@
       color: var(--accent-teal);
     }
 
-    /* 読み込み一覧の行: 名称は伸縮、削除ボタンは折り返さず必要な幅を確保する */
+    /* Load list row: the name stretches, the delete button keeps its width without wrapping */
     .load-row {
       display: flex;
       align-items: stretch;
@@ -1003,9 +1003,9 @@
 
     /* Full-size Keyboard + 5-Button Mouse Modal */
     .kb-mouse-stage {
-      /* キーボード（約 25.8u）＋ マウス（約 6.1u）＋ 間隔（0.75u）が
-         モーダル本文の幅に収まる単位サイズを選ぶ。ダイアログは min(97vw, 1060px)。
-         収まらない時はマウスを下段へ折り返し、キーボードは縮小して全体を表示する。 */
+      /* Pick a unit size so the keyboard (about 25.8u) + mouse (about 6.1u) + gap (0.75u)
+         fit the modal body. The dialog is min(97vw, 1060px). When it does not fit, the mouse
+         wraps to a second row and the keyboard shrinks so everything stays visible. */
       --ku: min(
         calc((97vw - 3.6vw - 12px) / 33.5),
         calc((1060px - 3.6vw - 12px) / 33.5),
@@ -1961,27 +1961,27 @@
 
     <!-- Selection Overlay Widgets -->
     <div id="floating-action-bar">
-      <button class="action-bar-btn" data-action="delete" type="button">削除</button>
-      <button class="action-bar-btn" data-action="duplicate" type="button">複製</button>
-      <button class="action-bar-btn" data-action="add-sub" type="button" style="display: none;">サブボタン</button>
+      <button class="action-bar-btn" data-action="delete" type="button">Delete</button>
+      <button class="action-bar-btn" data-action="duplicate" type="button">Duplicate</button>
+      <button class="action-bar-btn" data-action="add-sub" type="button" style="display: none;">Sub button</button>
     </div>
     <div id="resize-handle" title="Resize control"></div>
 
     <!-- Right-Edge Context Menu -->
     <nav id="cogwheel-context-menu" aria-label="Context Menu">
-      <button class="context-menu-item" data-menu="demo" data-editor-only type="button">デモを実行</button>
-      <button class="context-menu-item" data-menu="add-button" data-editor-only type="button">ボタンを追加</button>
-      <button class="context-menu-item" data-menu="add-drawer" data-editor-only type="button">ボタンドロワーの追加</button>
-      <button class="context-menu-item" data-menu="add-joystick" data-editor-only type="button">ジョイスティックを追加</button>
-      <button class="context-menu-item" data-menu="load" data-editor-only type="button">読み込む</button>
-      <button class="context-menu-item" data-menu="save" data-editor-only type="button">保存</button>
+      <button class="context-menu-item" data-menu="demo" data-editor-only type="button">Run demo</button>
+      <button class="context-menu-item" data-menu="add-button" data-editor-only type="button">Add button</button>
+      <button class="context-menu-item" data-menu="add-drawer" data-editor-only type="button">Add button drawer</button>
+      <button class="context-menu-item" data-menu="add-joystick" data-editor-only type="button">Add joystick</button>
+      <button class="context-menu-item" data-menu="load" data-editor-only type="button">Load</button>
+      <button class="context-menu-item" data-menu="save" data-editor-only type="button">Save</button>
       <button class="context-menu-item" data-menu="default-map" data-editor-only type="button">Select default controlmap</button>
       <button class="context-menu-item" data-menu="export" data-editor-only type="button">Export controlmap</button>
-      <div class="context-menu-label" data-demo-only hidden>デモ中: <span id="demo-menu-mode">ゲーム中</span></div>
+      <div class="context-menu-label" data-demo-only hidden>Demo: <span id="demo-menu-mode">In game</span></div>
       <button class="context-menu-item" data-menu="demo-mode" data-demo-only hidden type="button" id="demo-menu-toggle">
-        切り替え: メニュー中へ
+        Switch to menus
       </button>
-      <button class="context-menu-item" data-menu="demo-exit" data-demo-only hidden type="button">退出</button>
+      <button class="context-menu-item" data-menu="demo-exit" data-demo-only hidden type="button">Exit demo</button>
     </nav>
 
     <!-- Scrollable Property Side Panel (dynamically moves left/right based on control position) -->
@@ -2001,17 +2001,18 @@
   </div>
 
   <!-- Demo layer (editor screen + live controls + floating log) -->
-  <section id="demo-overlay" class="demo-overlay" aria-label="デモ画面" aria-describedby="demo-help">
+  <section id="demo-overlay" class="demo-overlay" aria-label="Demo screen" aria-describedby="demo-help">
     <p id="demo-help" class="sr-only">
-      デモ画面です。設定ボタンのメニューから「退出」「切り替え」を選べます。Tab キーでコントロールを移動し、Enter または Space
-      で押せます。ドロワーは Enter で開閉し、開いた状態で Tab を押すとサブボタンへ移動します。ジョイスティックは矢印キーで操作します。空白部分のドラッグはマウス移動で、クリック入力にはなりません。Escape
-      キーでもデモを終了できます。
+      This is the demo screen. Use "Exit demo" and the mode switch in the cogwheel menu. Press Tab to move
+      between controls and Enter or Space to press them. Enter opens and closes a drawer, and Tab moves
+      into its sub buttons. Arrow keys steer the joystick. Dragging empty space is a mouse move and never a
+      click. Escape also leaves the demo.
     </p>
     <div id="demo-stage" tabindex="-1"></div>
-    <section id="demo-log-panel" class="demo-log-panel" aria-label="入力ログ">
+    <section id="demo-log-panel" class="demo-log-panel" aria-label="Input log">
       <div id="demo-log-drag" class="demo-log-drag">
-        <span id="demo-mode-badge" class="demo-mode-badge">ゲーム中</span>
-        <span class="demo-log-title">ログ</span>
+        <span id="demo-mode-badge" class="demo-mode-badge">In game</span>
+        <span class="demo-log-title">Log</span>
         <span id="demo-log-count" class="demo-log-count" aria-hidden="true">0</span>
         <button
           id="demo-log-collapse"
@@ -2019,20 +2020,20 @@
           type="button"
           aria-expanded="true"
           aria-controls="demo-log"
-          title="折りたたむ"
+          title="Collapse"
         >
           −
         </button>
-        <button id="demo-log-clear" class="demo-log-btn" type="button" title="ログをクリア">クリア</button>
+        <button id="demo-log-clear" class="demo-log-btn" type="button" title="Clear the log">Clear</button>
       </div>
-      <div id="demo-held" class="demo-held" role="status" aria-label="押下中のキー"></div>
-      <ol id="demo-log" class="demo-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="入力ログ"></ol>
+      <div id="demo-held" class="demo-held" role="status" aria-label="Held keys"></div>
+      <ol id="demo-log" class="demo-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Input log"></ol>
       <button
         id="demo-log-resize"
         class="demo-log-resize"
         type="button"
-        title="ドラッグで大きさを変更"
-        aria-label="ログの大きさを変更（矢印キーでも変更できます）"
+        title="Drag to resize"
+        aria-label="Resize the log (arrow keys also work)"
       ></button>
     </section>
   </section>
@@ -2042,11 +2043,11 @@
 
   <!-- Portrait Mode Helper -->
   <div id="portrait-notice" class="is-active">
-    <h2>横向き画面（全画面モード）推奨</h2>
-    <p>このエディターはモバイル端末の横向き全画面表示向けに最適化されています。<br>端末を横向きに回転するか、下のボタンから全画面横向きに切り替えてください。</p>
+    <h2>Landscape (fullscreen) recommended</h2>
+    <p>This editor is optimized for landscape fullscreen on mobile devices.<br>Rotate your device or use the button below to switch to fullscreen landscape.</p>
     <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
-      <button id="enter-fullscreen-btn" class="modal-btn primary" type="button">全画面横向きにする</button>
-      <button id="dismiss-portrait-btn" class="modal-btn" type="button">このまま開く</button>
+      <button id="enter-fullscreen-btn" class="modal-btn primary" type="button">Go fullscreen landscape</button>
+      <button id="dismiss-portrait-btn" class="modal-btn" type="button">Open anyway</button>
     </div>
   </div>
 
@@ -2093,8 +2094,8 @@
       };
 
       /* ---------- Key Combo Model ---------- */
-      // 優先順位: 1 Ctrl / 2 Alt / 3 Shift / 4 Win / 5 マウスボタン / 6 キーボード / 7 ホイール。
-      // 登録時は選択順を無視してこの順序へ正規化し、押下は昇順・解放は逆順で扱う。
+      // Priority: 1 Ctrl / 2 Alt / 3 Shift / 4 Win / 5 mouse buttons / 6 keyboard / 7 wheel.
+      // Selection order is ignored and normalized to this order; presses go ascending, releases descending.
       const KEY_META = {
         LCTRL: { priority: 1, order: 0 },
         RCTRL: { priority: 1, order: 1 },
@@ -2112,7 +2113,7 @@
         WHEEL_DOWN: { priority: 7, order: 1 },
       };
 
-      // キーボードの図と同じ並び。同じ優先度の中を安定して並べるために使う。
+      // Same order as the on-screen keyboard. Keeps entries of equal priority stable.
       const KEYBOARD_ORDER = [
         "ESC",
         "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
@@ -2130,7 +2131,7 @@
 
       const KEYBOARD_ORDER_INDEX = new Map(KEYBOARD_ORDER.map((key, index) => [key, index]));
 
-      /** キーボードキー内の並び（英字 → 数字 → F キー → 記号・特殊キー）。 */
+      /** Order inside the keyboard (letters, then digits, then F keys, then symbols and special keys). */
       function keyboardOrderOf(key) {
         if (/^[A-Z]$/.test(key)) return key.charCodeAt(0) - 65;
         if (/^\d$/.test(key)) return 100 + Number(key);
@@ -2153,7 +2154,7 @@
         return a.localeCompare(b);
       }
 
-      /** 重複を除き、優先順位の昇順へ正規化する（登録時の選択順は無視する）。 */
+      /** Drop duplicates and normalize to ascending priority (the selection order is ignored). */
       function sortKeybinds(keys) {
         const unique = [];
         (Array.isArray(keys) ? keys : []).forEach((raw) => {
@@ -2164,7 +2165,7 @@
         return unique.sort(compareKeys);
       }
 
-      /** 旧形式（4 スロットの配列）を含む保存データを現行形式へ移行する。 */
+      /** Migrate saved data in the old 4-slot array format to the current format. */
       function normalizeKeybinds(raw) {
         return sortKeybinds(raw);
       }
@@ -2177,7 +2178,7 @@
         return keyMeta(key).priority === 7;
       }
 
-      /** 押し続ける必要があるキー（ホイールは独立イベントなので除外する）。 */
+      /** Keys that must stay held (the wheel is a separate event and is excluded). */
       function keybindsRequiringHold(ctrl) {
         return keybindsOf(ctrl).filter((key) => !isWheelKey(key));
       }
@@ -2196,20 +2197,20 @@
           RSHIFT: "Shift",
           WIN: "Win",
           SPACE: "Space",
-          MOUSE_LEFT: "左クリック",
-          MOUSE_RIGHT: "右クリック",
-          MOUSE_MIDDLE: "中クリック",
-          MOUSE_4: "サイド1",
-          MOUSE_5: "サイド2",
-          WHEEL_UP: "ホイール↑",
-          WHEEL_DOWN: "ホイール↓",
+          MOUSE_LEFT: "Left click",
+          MOUSE_RIGHT: "Right click",
+          MOUSE_MIDDLE: "Middle click",
+          MOUSE_4: "Side 1",
+          MOUSE_5: "Side 2",
+          WHEEL_UP: "Wheel ↑",
+          WHEEL_DOWN: "Wheel ↓",
         };
         return labels[key] || key;
       }
 
-      /** "Ctrl → A" の形。順序は渡された配列のまま（押下は昇順、解放は逆順）。 */
+      /** "Ctrl → A". The order follows the given array (presses ascending, releases descending). */
       function comboLabel(keys) {
-        if (!keys.length) return "（キーなし）";
+        if (!keys.length) return "(no keys)";
         return keys.map(keybindLabel).join(" → ");
       }
 
@@ -2821,21 +2822,21 @@
 
       /* ---------- Dragging & Tapping Controls ---------- */
       function controlTypeLabel(ctrl) {
-        if (ctrl.type === "ControlJoystick") return "ジョイスティック";
-        if (ctrl.type === "ControlDrawer") return "ボタンドロワー";
-        if (ctrl.type === "SubButton") return "サブボタン";
-        return "ボタン";
+        if (ctrl.type === "ControlJoystick") return "Joystick";
+        if (ctrl.type === "ControlDrawer") return "Button drawer";
+        if (ctrl.type === "SubButton") return "Sub button";
+        return "Button";
       }
 
-      /** 編集キャンバスのコントロールをキーボードでも選択できるようにする。 */
+      /** Make the editor canvas controls selectable with the keyboard. */
       function attachControlA11y(el, ctrl, activate) {
-        const label = ctrl.name || (ctrl.type === "ControlJoystick" ? "" : "(無名)");
+        const label = ctrl.name || (ctrl.type === "ControlJoystick" ? "" : "(unnamed)");
         const parts = label ? [label, controlTypeLabel(ctrl)] : [controlTypeLabel(ctrl)];
         const keys = keybindsOf(ctrl);
-        if (keys.length) parts.push(`キー ${comboLabel(keys)}`);
+        if (keys.length) parts.push(`Keys ${comboLabel(keys)}`);
         el.setAttribute("role", "button");
         el.tabIndex = 0;
-        el.setAttribute("aria-label", parts.join("、"));
+        el.setAttribute("aria-label", parts.join(", "));
         el.setAttribute("aria-pressed", String(el.classList.contains("is-selected")));
         el.addEventListener("keydown", (e) => {
           if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
@@ -3109,12 +3110,12 @@
       }
 
       function addNameField(ctrl) {
-        const wrap = createFieldWrapper("名前");
+        const wrap = createFieldWrapper("Name");
         const input = document.createElement("textarea");
         input.className = "panel-underlined-input panel-name-input";
         input.rows = 1;
         input.value = ctrl.name || "";
-        input.setAttribute("aria-label", "ボタン名（改行できます）");
+        input.setAttribute("aria-label", "Button name (line breaks allowed)");
         input.spellcheck = false;
 
         const autoGrow = () => {
@@ -3136,7 +3137,7 @@
       }
 
       function addSizeField(ctrl) {
-        const wrap = createFieldWrapper("サイズ");
+        const wrap = createFieldWrapper("Size");
         const row = document.createElement("div");
         row.className = "dual-size-row";
 
@@ -3198,7 +3199,7 @@
       }
 
       function addKeybindsField(ctrl) {
-        const wrap = createFieldWrapper("割り当て");
+        const wrap = createFieldWrapper("Binding");
         const combo = document.createElement("div");
         combo.className = "keybind-combo";
 
@@ -3209,7 +3210,7 @@
         if (keys.length === 0) {
           const empty = document.createElement("span");
           empty.className = "keybind-empty";
-          empty.textContent = "未割り当て";
+          empty.textContent = "Not assigned";
           chips.appendChild(empty);
         } else {
           keys.forEach((key) => {
@@ -3223,7 +3224,7 @@
             remove.type = "button";
             remove.className = "keybind-chip-remove";
             remove.textContent = "×";
-            remove.setAttribute("aria-label", `${keybindLabel(key)} を外す`);
+            remove.setAttribute("aria-label", `Remove ${keybindLabel(key)}`);
             remove.addEventListener("click", () => {
               ctrl.keybinds = keybindsOf(ctrl).filter((k) => k !== key);
               renderPropertyPanel();
@@ -3238,7 +3239,7 @@
         const edit = document.createElement("button");
         edit.type = "button";
         edit.className = "keybind-edit-btn";
-        edit.textContent = keys.length ? "キーを変更" : "キーを割り当て";
+        edit.textContent = keys.length ? "Change keys" : "Assign keys";
         edit.addEventListener("click", () => openKeybindModal(ctrl, () => renderPropertyPanel()));
 
         combo.appendChild(chips);
@@ -3248,7 +3249,7 @@
       }
 
       function addOrientationField(ctrl) {
-        const wrap = createFieldWrapper("向き");
+        const wrap = createFieldWrapper("Direction");
         const trigger = document.createElement("button");
         trigger.type = "button";
         trigger.className = "orientation-trigger";
@@ -3355,7 +3356,7 @@
       }
 
       function addVisibilityScopeField(ctrl) {
-        const wrap = createFieldWrapper("公開範囲");
+        const wrap = createFieldWrapper("Visibility scope");
         const group = document.createElement("div");
         group.className = "checkbox-group";
 
@@ -3434,35 +3435,35 @@
             addSizeField(ctrl);
           }
           addKeybindsField(ctrl);
-          addToggleField(ctrl, "toggleable", "切り替え可能");
-          addToggleField(ctrl, "mousePassthrough", "マウスパススルー");
-          addToggleField(ctrl, "swipeable", "スワイプする");
+          addToggleField(ctrl, "toggleable", "Toggleable");
+          addToggleField(ctrl, "mousePassthrough", "Mouse passthrough");
+          addToggleField(ctrl, "swipeable", "Swipeable");
           addSubmenuField("Background image", () => openBackgroundImageModal(ctrl));
-          addSubmenuField("背景色", () => openColorModal(ctrl, "bgColor", "bgAlpha", "背景色"));
-          addSubmenuField("線の色", () => openColorModal(ctrl, "strokeColor", "strokeAlpha", "線の色"));
-          addSliderField(ctrl, "strokeWidth", "線の幅", () => syncControlVisual(ctrl));
-          addSliderField(ctrl, "cornerRadius", "角の半径", () => syncControlVisual(ctrl));
-          addSliderField(ctrl, "opacity", "ボタンの不透明度", () => syncControlVisual(ctrl));
+          addSubmenuField("Background color", () => openColorModal(ctrl, "bgColor", "bgAlpha", "Background color"));
+          addSubmenuField("Stroke color", () => openColorModal(ctrl, "strokeColor", "strokeAlpha", "Stroke color"));
+          addSliderField(ctrl, "strokeWidth", "Stroke width", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "cornerRadius", "Corner radius", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "opacity", "Opacity", () => syncControlVisual(ctrl));
           addVisibilityScopeField(ctrl);
         } else if (ctrl.type === "ControlJoystick") {
           addSizeField(ctrl);
-          addToggleField(ctrl, "forwardLock", "フォワードロック");
+          addToggleField(ctrl, "forwardLock", "Forward lock");
           addToggleField(ctrl, "absoluteTracking", "Absolute finger tracking");
-          addSubmenuField("背景色", () => openColorModal(ctrl, "bgColor", "bgAlpha", "背景色"));
-          addSubmenuField("線の色", () => openColorModal(ctrl, "strokeColor", "strokeAlpha", "線の色"));
-          addSliderField(ctrl, "strokeWidth", "線の幅", () => syncControlVisual(ctrl));
-          addSliderField(ctrl, "opacity", "ボタンの不透明度", () => syncControlVisual(ctrl));
+          addSubmenuField("Background color", () => openColorModal(ctrl, "bgColor", "bgAlpha", "Background color"));
+          addSubmenuField("Stroke color", () => openColorModal(ctrl, "strokeColor", "strokeAlpha", "Stroke color"));
+          addSliderField(ctrl, "strokeWidth", "Stroke width", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "opacity", "Opacity", () => syncControlVisual(ctrl));
           addVisibilityScopeField(ctrl);
         } else if (ctrl.type === "ControlDrawer") {
           addNameField(ctrl);
           addSizeField(ctrl);
           addOrientationField(ctrl);
           addSubmenuField("Background image", () => openBackgroundImageModal(ctrl));
-          addSubmenuField("背景色", () => openColorModal(ctrl, "bgColor", "bgAlpha", "背景色"));
-          addSubmenuField("線の色", () => openColorModal(ctrl, "strokeColor", "strokeAlpha", "線の色"));
-          addSliderField(ctrl, "strokeWidth", "線の幅", () => syncControlVisual(ctrl));
-          addSliderField(ctrl, "cornerRadius", "角の半径", () => syncControlVisual(ctrl));
-          addSliderField(ctrl, "opacity", "ボタンの不透明度", () => syncControlVisual(ctrl));
+          addSubmenuField("Background color", () => openColorModal(ctrl, "bgColor", "bgAlpha", "Background color"));
+          addSubmenuField("Stroke color", () => openColorModal(ctrl, "strokeColor", "strokeAlpha", "Stroke color"));
+          addSliderField(ctrl, "strokeWidth", "Stroke width", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "cornerRadius", "Corner radius", () => syncControlVisual(ctrl));
+          addSliderField(ctrl, "opacity", "Opacity", () => syncControlVisual(ctrl));
           addVisibilityScopeField(ctrl);
         }
 
@@ -3699,7 +3700,7 @@
         { label: ".", val: "NP.", cls: "", area: "5 / 3 / 6 / 4" },
       ];
 
-      /** キーボード図＋5 ボタンマウスを組み立て、キー要素を返す。 */
+      /** Build the keyboard plus the 5-button mouse and return the key elements. */
       function createKeybindStage(onToggle, conflictedKeys) {
         const stage = document.createElement("div");
         stage.className = "kb-mouse-stage";
@@ -3788,7 +3789,7 @@
         keyboard.appendChild(numSection);
         stage.appendChild(keyboard);
 
-        /* 5 ボタンマウス（サイドボタン・ホイールは独立イベント） */
+        /* 5-button mouse (side buttons and wheel are separate events) */
         const mousePanel = document.createElement("div");
         mousePanel.className = "mouse-panel";
         const mouseTitle = document.createElement("div");
@@ -3871,14 +3872,14 @@
         return { stage, keyEls };
       }
 
-      /** 他のコントロールが使っているキー（重複の注意表示に使う）。 */
+      /** Keys already used by other controls (shown as a duplicate warning). */
       function collectKeyConflicts(target) {
         const conflicts = new Map();
         forEachControl((ctrl) => {
           if (!ctrl || ctrl === target) return;
           keybindsOf(ctrl).forEach((key) => {
             const names = conflicts.get(key) || [];
-            if (!names.includes(ctrl.name || "(無名)")) names.push(ctrl.name || "(無名)");
+            if (!names.includes(ctrl.name || "(unnamed)")) names.push(ctrl.name || "(unnamed)");
             conflicts.set(key, names);
           });
         });
@@ -3891,12 +3892,12 @@
         const conflicts = collectKeyConflicts(ctrl);
 
         openModal(
-          `キー割り当て — ${ctrl.name || "ボタン"}`,
+          `Key bindings — ${ctrl.name || "Button"}`,
           (body) => {
             const hint = document.createElement("div");
             hint.className = "kb-hint-bar";
             hint.textContent =
-              "複数のキーを選べます（4 つ以上も可）。選択順は無視され、保存時に優先順位の順へ並びます。押下は優先順位の昇順、解放は押下順の逆順になります。ホイールは押下・解放とは別イベントとして扱います。";
+              "Pick as many keys as you like (four or more is fine). The selection order is ignored and the combo is sorted by priority on save. Presses fire in ascending priority, releases in the reverse order. The wheel is a separate event, not a press or release.";
             body.appendChild(hint);
 
             const selection = document.createElement("div");
@@ -3922,7 +3923,7 @@
               if (ordered.length === 0) {
                 const empty = document.createElement("span");
                 empty.className = "kb-selection-empty";
-                empty.textContent = "未選択（キー・マウス・ホイールをクリック）";
+                empty.textContent = "Nothing selected (click keys, mouse buttons or the wheel)";
                 selection.appendChild(empty);
               } else {
                 ordered.forEach((key) => {
@@ -3936,7 +3937,7 @@
                   remove.type = "button";
                   remove.className = "kb-selection-chip-remove";
                   remove.textContent = "×";
-                  remove.setAttribute("aria-label", `${keybindLabel(key)} を外す`);
+                  remove.setAttribute("aria-label", `Remove ${keybindLabel(key)}`);
                   remove.addEventListener("click", () => toggleKey(key));
 
                   chip.appendChild(label);
@@ -3951,9 +3952,9 @@
 
               const used = ordered.filter((key) => conflicts.has(key));
               conflictNote.textContent = used.length
-                ? `他のボタンと重複: ${used
-                    .map((key) => `${keybindLabel(key)}（${conflicts.get(key).join(" / ")}）`)
-                    .join("、")}`
+                ? `Already used by: ${used
+                    .map((key) => `${keybindLabel(key)} (${conflicts.get(key).join(" / ")})`)
+                    .join(", ")}`
                 : "";
             };
 
@@ -3977,24 +3978,24 @@
           },
           [
             {
-              label: "クリア",
+              label: "Clear",
               variant: "danger",
               onClick: () => {
                 draft = [];
                 rerender();
               },
             },
-            { label: "キャンセル", onClick: closeModal },
+            { label: "Cancel", onClick: closeModal },
             {
-              label: "保存",
+              label: "Save",
               variant: "primary",
               onClick: () => {
                 ctrl.keybinds = sortKeybinds(draft);
                 closeModal();
                 showToast(
                   ctrl.keybinds.length
-                    ? `「${ctrl.name || "ボタン"}」に ${comboLabel(ctrl.keybinds)} を割り当てました`
-                    : `「${ctrl.name || "ボタン"}」の割り当てを外しました`
+                    ? `Assigned ${comboLabel(ctrl.keybinds)} to "${ctrl.name || "Button"}"`
+                    : `Cleared the bindings for "${ctrl.name || "Button"}"`
                 );
                 if (onSaved) onSaved();
               },
@@ -4027,20 +4028,20 @@
         4: "MOUSE_5",
       };
       const LOG_KIND_LABEL = {
-        info: "情報",
-        press: "押下",
-        release: "解放",
-        wheel: "ホイール",
-        fire: "発火",
-        end: "終了",
-        toggle: "トグル",
-        swipe: "スワイプ",
-        joystick: "スティック",
-        drawer: "ドロワー",
-        mode: "モード",
-        look: "マウス移動",
+        info: "Info",
+        press: "Press",
+        release: "Release",
+        wheel: "Wheel",
+        fire: "Fire",
+        end: "End",
+        toggle: "Toggle",
+        swipe: "Swipe",
+        joystick: "Stick",
+        drawer: "Drawer",
+        mode: "Mode",
+        look: "Mouse move",
       };
-      const DIRECTION_NAMES = ["右", "右上", "上", "左上", "左", "左下", "下", "右下"];
+      const DIRECTION_NAMES = ["Right", "Up right", "Up", "Up left", "Left", "Down left", "Down", "Down right"];
 
       const demoState = {
         isOpen: false,
@@ -4080,8 +4081,8 @@
       }
 
       function demoControlLabel(ctrl) {
-        if (ctrl.type === "ControlJoystick") return "ジョイスティック";
-        return ctrl.name || "(無名)";
+        if (ctrl.type === "ControlJoystick") return "Joystick";
+        return ctrl.name || "(unnamed)";
       }
 
       function isControlActiveInMode(ctrl) {
@@ -4093,7 +4094,7 @@
       }
 
       function directionOfVector(nx, ny, deadZone = 0.28) {
-        if (Math.hypot(nx, ny) < deadZone) return "中央";
+        if (Math.hypot(nx, ny) < deadZone) return "Center";
         const angle = (Math.atan2(-ny, nx) * 180) / Math.PI;
         return DIRECTION_NAMES[Math.round(((angle + 360) % 360) / 45) % 8];
       }
@@ -4183,8 +4184,8 @@
         demoLogPanel.classList.toggle("is-collapsed", log.collapsed);
         demoLogCollapse.textContent = log.collapsed ? "+" : "−";
         demoLogCollapse.setAttribute("aria-expanded", String(!log.collapsed));
-        demoLogCollapse.title = log.collapsed ? "展開する" : "折りたたむ";
-        demoLogCollapse.setAttribute("aria-label", log.collapsed ? "ログを展開する" : "ログを折りたたむ");
+        demoLogCollapse.title = log.collapsed ? "Expand" : "Collapse";
+        demoLogCollapse.setAttribute("aria-label", log.collapsed ? "Expand the log" : "Collapse the log");
         if (log.collapsed) demoLogPanel.style.height = "";
         else applyLogGeometry();
         if (!log.collapsed) demoLogList.scrollTop = demoLogList.scrollHeight;
@@ -4305,12 +4306,12 @@
       function demoControlAriaLabel(ctrl) {
         const parts = [demoControlLabel(ctrl)];
         const keys = keybindsOf(ctrl);
-        parts.push(keys.length ? `キー ${comboLabel(keys)}` : "キー未割り当て");
-        if (ctrl.toggleable) parts.push(`トグル ${demoState.toggled.has(ctrl.id) ? "オン" : "オフ"}`);
-        if (ctrl.type === "ControlDrawer") parts.push(`サブボタン ${ctrl.subButtons?.length ?? 0} 個`);
-        if (ctrl.swipeable) parts.push("スワイプ可能");
-        if (ctrl.mousePassthrough) parts.push("マウスパススルー");
-        return parts.join("、");
+        parts.push(keys.length ? `Keys ${comboLabel(keys)}` : "No keys assigned");
+        if (ctrl.toggleable) parts.push(`Toggle ${demoState.toggled.has(ctrl.id) ? "on" : "off"}`);
+        if (ctrl.type === "ControlDrawer") parts.push(`${ctrl.subButtons?.length ?? 0} sub buttons`);
+        if (ctrl.swipeable) parts.push("Swipeable");
+        if (ctrl.mousePassthrough) parts.push("Mouse passthrough");
+        return parts.join(", ");
       }
 
       function createDemoControlBox(ctrl, scale, offsetX, offsetY, isSub) {
@@ -4360,8 +4361,8 @@
         el.setAttribute("aria-valuemin", "0");
         el.setAttribute("aria-valuemax", "360");
         el.setAttribute("aria-valuenow", "0");
-        el.setAttribute("aria-label", "ジョイスティック（矢印キーでも操作できます）");
-        el.setAttribute("aria-valuetext", "中央");
+        el.setAttribute("aria-label", "Joystick (arrow keys also work)");
+        el.setAttribute("aria-valuetext", "Center");
         el.style.left = `${offsetX + ctrl.x * scale}px`;
         el.style.top = `${offsetY + ctrl.y * scale}px`;
         el.style.width = `${ctrl.width * scale}px`;
@@ -4382,9 +4383,9 @@
 
         const hint = document.createElement("span");
         hint.className = "demo-box-keys";
-        hint.textContent = ctrl.forwardLock ? "前進ロック" : "スティック";
+        hint.textContent = ctrl.forwardLock ? "Forward lock" : "Stick";
         el.appendChild(hint);
-        el.title = "ジョイスティック（ドラッグ / 矢印キー）";
+        el.title = "Joystick (drag / arrow keys)";
 
         return el;
       }
@@ -4403,7 +4404,7 @@
           const empty = document.createElement("div");
           empty.className = "demo-empty";
           empty.textContent =
-            "ボタンがまだありません。エディタに戻って「ボタンを追加」し、キーを割り当ててから再度デモを実行してください。";
+            "There are no buttons yet. Go back to the editor, add a button and assign keys, then run the demo again.";
           demoStage.appendChild(empty);
           return;
         }
@@ -4414,7 +4415,7 @@
         const margin = 40;
         const spanX = Math.max(1, bounds.maxX - bounds.minX);
         const spanY = Math.max(1, bounds.maxY - bounds.minY);
-        // エディタと同じ 1080 基準の縮尺を上限にし、画面に収まらない場合だけ縮小する
+        // Cap the scale at the editor's 1080-based size and shrink only when it does not fit
         const baseScale = Math.min(1, stageH / 1080);
         const fitX = (stageW - margin) / spanX;
         const fitY = (stageH - margin) / spanY;
@@ -4519,8 +4520,8 @@
         if (logChange) {
           demoLogEntry(
             "mode",
-            demoState.mode === "game" ? "ゲーム中" : "メニュー中",
-            demoState.mode === "game" ? "inGame のコントロールを有効化" : "inMenus のコントロールを有効化"
+            demoState.mode === "game" ? "In game" : "In menus",
+            demoState.mode === "game" ? "inGame controls enabled" : "inMenus controls enabled"
           );
         }
       }
@@ -4528,12 +4529,12 @@
       function setDemoMode(mode) {
         if (mode !== "game" && mode !== "menu") return;
         demoState.mode = mode;
-        demoModeBadge.textContent = mode === "game" ? "ゲーム中" : "メニュー中";
+        demoModeBadge.textContent = mode === "game" ? "In game" : "In menus";
         syncDemoMenu();
         applyDemoMode(true);
       }
 
-      /** 設定メニューを「デモ中」と「編集中」で出し分ける（同じメニューを使い回す）。 */
+      /** Show the demo items only inside the demo (the same settings menu is reused). */
       function syncDemoMenu() {
         const inDemo = demoState.isOpen;
         contextMenu.querySelectorAll("[data-editor-only]").forEach((el) => {
@@ -4544,8 +4545,8 @@
         });
         if (!inDemo) return;
         const isGame = demoState.mode === "game";
-        demoMenuMode.textContent = isGame ? "ゲーム中" : "メニュー中";
-        demoMenuToggle.textContent = `切り替え: ${isGame ? "メニュー中へ" : "ゲーム中へ"}`;
+        demoMenuMode.textContent = isGame ? "In game" : "In menus";
+        demoMenuToggle.textContent = `Switch to ${isGame ? "menus" : "game"}`;
       }
 
       /* ----- Hit testing ----- */
@@ -4573,7 +4574,7 @@
       /* ----- Component interactions ----- */
       function demoComboDetail(ctrl) {
         const keys = keybindsOf(ctrl);
-        return keys.length ? comboLabel(keys) : "キー未割り当て";
+        return keys.length ? comboLabel(keys) : "No keys assigned";
       }
 
       function toggleDemoControl(ctrl, el) {
@@ -4583,7 +4584,7 @@
         el.classList.toggle("is-toggled", next);
         el.setAttribute("aria-pressed", String(next));
         el.setAttribute("aria-label", demoControlAriaLabel(ctrl));
-        demoLogEntry("toggle", demoControlLabel(ctrl), `${next ? "ON" : "OFF"}（${demoComboDetail(ctrl)}）`);
+        demoLogEntry("toggle", demoControlLabel(ctrl), `${next ? "ON" : "OFF"} (${demoComboDetail(ctrl)})`);
       }
 
       function demoResetPressedState(ctrl) {
@@ -4618,7 +4619,7 @@
             demoState.pointerDrawer = { id: ctrl.id, pointerId: e.pointerId, hoverSubId: null };
             syncReveal(true);
             el.classList.add("is-active");
-            demoLogEntry("drawer", demoControlLabel(ctrl), `押している間だけ開く（${ctrl.subButtons?.length ?? 0} 個 / ${orientationLabel(ctrl.orientation)}）`);
+            demoLogEntry("drawer", demoControlLabel(ctrl), `Open while held (${ctrl.subButtons?.length ?? 0} items / ${orientationLabel(ctrl.orientation)})`);
           });
 
           el.addEventListener("pointermove", (e) => {
@@ -4642,13 +4643,13 @@
             if (targetId) {
               const sub = findControlById(targetId);
               if (sub) {
-                demoLogEntry("press", demoControlLabel(sub), `${demoComboDetail(sub)}（ドロワーから選択）`);
-                demoLogEntry("release", demoControlLabel(sub), "指を離して確定");
+                demoLogEntry("press", demoControlLabel(sub), `${demoComboDetail(sub)} (selected from the drawer)`);
+                demoLogEntry("release", demoControlLabel(sub), "Released to confirm");
                 flashDemoControl(sub);
               }
             }
             syncReveal(true);
-            demoLogEntry("drawer", demoControlLabel(ctrl), targetId ? "閉じる（サブボタンを選択）" : "閉じる（選択なし）");
+            demoLogEntry("drawer", demoControlLabel(ctrl), targetId ? "Closed (sub button selected)" : "Closed (nothing selected)");
           };
           el.addEventListener("pointerup", endDrawer);
           el.addEventListener("pointercancel", endDrawer);
@@ -4660,7 +4661,7 @@
               e.stopPropagation();
               demoState.drawerKeyboard.delete(ctrl.id);
               syncReveal(true);
-              demoLogEntry("drawer", demoControlLabel(ctrl), "閉じる（Escape）");
+              demoLogEntry("drawer", demoControlLabel(ctrl), "Closed (Escape)");
               return;
             }
             if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
@@ -4729,7 +4730,7 @@
           demoLogEntry(
             "drawer",
             demoControlLabel(ctrl),
-            next ? "開く（キーボード / Tab でサブボタンへ）" : "閉じる（キーボード）"
+            next ? "Open (keyboard / Tab to the sub buttons)" : "Closed (keyboard)"
           );
           return;
         }
@@ -4738,18 +4739,18 @@
           return;
         }
         el.classList.add("is-active");
-        demoLogEntry("press", demoControlLabel(ctrl), `${demoComboDetail(ctrl)}（キーボード）`);
+        demoLogEntry("press", demoControlLabel(ctrl), `${demoComboDetail(ctrl)} (keyboard)`);
         window.setTimeout(() => {
           el.classList.remove("is-active");
-          demoLogEntry("release", demoControlLabel(ctrl), "キーボード");
+          demoLogEntry("release", demoControlLabel(ctrl), "Keyboard");
         }, 160);
       }
 
       function orientationLabel(orientation) {
-        if (orientation === "UP") return "上";
-        if (orientation === "DOWN") return "下";
-        if (orientation === "RIGHT") return "右";
-        return "左";
+        if (orientation === "UP") return "Up";
+        if (orientation === "DOWN") return "Down";
+        if (orientation === "RIGHT") return "Right";
+        return "Left";
       }
 
       function bindDemoJoystick(el, ctrl) {
@@ -4772,7 +4773,7 @@
           const ky = ny * geo.radius;
           knob.style.transform = `translate(${kx}px, ${ky}px)`;
           const direction = directionOfVector(nx, ny);
-          const angle = direction === "中央" ? 0 : (Math.atan2(-ny, nx) * 180) / Math.PI;
+          const angle = direction === "Center" ? 0 : (Math.atan2(-ny, nx) * 180) / Math.PI;
           el.setAttribute("aria-valuenow", String(Math.round((angle + 360) % 360)));
           el.setAttribute("aria-valuetext", direction);
           if (direction !== lastDirection) {
@@ -4780,7 +4781,7 @@
             demoLogEntry(
               "joystick",
               demoControlLabel(ctrl),
-              direction === "中央" ? "中央" : `${direction} (${nx.toFixed(2)}, ${ny.toFixed(2)})`
+              direction === "Center" ? "Center" : `${direction} (${nx.toFixed(2)}, ${ny.toFixed(2)})`
             );
           }
           return direction;
@@ -4817,7 +4818,7 @@
           };
           lastDirection = null;
           el.classList.add("is-active");
-          demoLogEntry("joystick", demoControlLabel(ctrl), `${ctrl.absoluteTracking ? "絶対" : "相対"}追跡 / ${ctrl.forwardLock ? "前進ロック" : "全方向"}`);
+          demoLogEntry("joystick", demoControlLabel(ctrl), `${ctrl.absoluteTracking ? "Absolute" : "Relative"} tracking / ${ctrl.forwardLock ? "forward lock" : "all directions"}`);
           applyVector(
             vectorFromPointer(e.clientX, e.clientY, active.originX, active.originY).nx,
             vectorFromPointer(e.clientX, e.clientY, active.originX, active.originY).ny
@@ -4839,8 +4840,8 @@
           knob.style.transform = "translate(0px, 0px)";
           el.classList.remove("is-active");
           el.setAttribute("aria-valuenow", "0");
-          el.setAttribute("aria-valuetext", "中央");
-          demoLogEntry("joystick", demoControlLabel(ctrl), "解放（中央）");
+          el.setAttribute("aria-valuetext", "Center");
+          demoLogEntry("joystick", demoControlLabel(ctrl), "Released (center)");
         };
         el.addEventListener("pointerup", endJoystick);
         el.addEventListener("pointercancel", endJoystick);
@@ -4863,7 +4864,7 @@
           applyVector(vec.nx, vec.ny);
           if (e.key === "Escape") {
             knob.style.transform = "translate(0px, 0px)";
-            demoLogEntry("joystick", demoControlLabel(ctrl), "解放（中央 / キーボード）");
+            demoLogEntry("joystick", demoControlLabel(ctrl), "Released (center / keyboard)");
           }
         });
       }
@@ -4880,11 +4881,11 @@
           if (inside && !already && !demoState.presses.has(ctrl.id)) {
             demoState.swipePressed.add(ctrl.id);
             el.classList.add("is-active");
-            demoLogEntry("press", demoControlLabel(ctrl), `${demoComboDetail(ctrl)}（スワイプで領域に入った）`);
+            demoLogEntry("press", demoControlLabel(ctrl), `${demoComboDetail(ctrl)} (swiped into the area)`);
           } else if (!inside && already) {
             demoState.swipePressed.delete(ctrl.id);
             el.classList.remove("is-active");
-            demoLogEntry("release", demoControlLabel(ctrl), "領域から離れた");
+            demoLogEntry("release", demoControlLabel(ctrl), "Left the area");
           }
         });
       }
@@ -4894,7 +4895,7 @@
           const el = demoState.boxes.get(id);
           if (el) el.classList.remove("is-active");
           const ctrl = findControlById(id);
-          if (ctrl) demoLogEntry("release", demoControlLabel(ctrl), "ポインタが離れた");
+          if (ctrl) demoLogEntry("release", demoControlLabel(ctrl), "Pointer released");
         });
         demoState.swipePressed.clear();
       }
@@ -4903,7 +4904,7 @@
         const look = demoState.look;
         if (!look) return;
         demoState.look = null;
-        if (look.moved > 6) demoLogEntry("look", "マウス移動", `終了（移動 ${Math.round(look.moved)}px）`);
+        if (look.moved > 6) demoLogEntry("look", "Mouse move", `End (moved ${Math.round(look.moved)}px)`);
       }
 
       function bindDemoStageInput() {
@@ -4958,7 +4959,7 @@
               const dir = directionOfVector(dx / 60, dy / 60, 0.12);
               if (dir !== look.dir) {
                 look.dir = dir;
-                demoLogEntry("look", "マウス移動", `${dir}（移動 ${Math.round(dx)}, ${Math.round(dy)}）`);
+                demoLogEntry("look", "Mouse move", `${dir} (moved ${Math.round(dx)}, ${Math.round(dy)})`);
               }
             }
           }
@@ -4980,7 +4981,7 @@
         demoHeldBar.innerHTML = "";
         const head = document.createElement("span");
         head.className = "demo-held-empty";
-        head.textContent = demoState.held.length ? "押下中:" : "押下中: なし";
+        head.textContent = demoState.held.length ? "Held:" : "Held: none";
         demoHeldBar.appendChild(head);
 
         demoState.held.forEach(({ key }) => {
@@ -5013,7 +5014,7 @@
         demoLogEntry(
           "fire",
           demoControlLabel(ctrl),
-          source === "wheel" ? `${comboLabel(keys)}（独立イベント）` : comboLabel(keys)
+          source === "wheel" ? `${comboLabel(keys)} (separate event)` : comboLabel(keys)
         );
         flashDemoControl(ctrl);
       }
@@ -5038,7 +5039,7 @@
           demoState.active.splice(i, 1);
 
           const reverseOrder = [...action.keys].reverse().map(keybindLabel).join(" → ");
-          demoLogEntry("release", demoControlLabel(action.ctrl), `解放順: ${reverseOrder}`);
+          demoLogEntry("release", demoControlLabel(action.ctrl), `Release order: ${reverseOrder}`);
           demoLogEntry("end", demoControlLabel(action.ctrl), comboLabel(action.keys));
 
           const el = demoState.boxes.get(action.ctrl.id);
@@ -5049,7 +5050,7 @@
       function demoPressKey(key, source, silent = false) {
         if (demoState.held.some((entry) => entry.key === key)) return;
         demoState.held.push({ key, source, silent });
-        if (!silent) demoLogEntry("press", keybindLabel(key), source === "pad" ? "パッド操作" : "");
+        if (!silent) demoLogEntry("press", keybindLabel(key), source === "pad" ? "Pad input" : "");
         renderDemoHeld();
         demoEvaluate(key);
       }
@@ -5058,14 +5059,14 @@
         const index = demoState.held.findIndex((entry) => entry.key === key && entry.source === source);
         if (index === -1) return;
         const [entry] = demoState.held.splice(index, 1);
-        if (!entry.silent) demoLogEntry("release", keybindLabel(key), source === "pad" ? "パッド操作" : "");
+        if (!entry.silent) demoLogEntry("release", keybindLabel(key), source === "pad" ? "Pad input" : "");
         renderDemoHeld();
         demoReleaseUnsatisfied();
       }
 
       function demoWheel(direction) {
         const key = direction === "up" ? "WHEEL_UP" : "WHEEL_DOWN";
-        demoLogEntry("wheel", keybindLabel(key), "独立イベント（押下・解放とは別扱い）");
+        demoLogEntry("wheel", keybindLabel(key), "Separate event (not a press or release)");
 
         const heldSet = demoHeldKeySet();
         forEachControl((ctrl) => {
@@ -5176,7 +5177,7 @@
         demoState.logEntries = 0;
         demoLogCount.textContent = "0";
         demoState.mode = "game";
-        demoModeBadge.textContent = "ゲーム中";
+        demoModeBadge.textContent = "In game";
         syncDemoMenu();
 
         demoOverlay.classList.add("is-open");
@@ -5184,7 +5185,7 @@
         initDemoLogPanel();
         bindDemoInput();
         bindDemoStageInput();
-        demoLogEntry("info", "デモ開始", "コンポーネントを押す / キー・マウス・ホイールで操作");
+        demoLogEntry("info", "Demo started", "Press the controls or use keys, mouse and wheel");
         window.requestAnimationFrame(() => demoFocusFirst());
       }
 
@@ -5210,21 +5211,21 @@
         const focusTarget = cogwheelBtn || demoState.previousFocus;
         if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
         demoState.previousFocus = null;
-        showToast("デモを終了しました");
+        showToast("Demo closed");
       }
 
       demoLogClearBtn.addEventListener("click", () => {
         demoLogList.innerHTML = "";
         demoState.logEntries = 0;
         demoLogCount.textContent = "0";
-        demoLogEntry("info", "ログをクリア", "");
+        demoLogEntry("info", "Log cleared", "");
       });
       bindDemoLogWindow();
 
       /* ---------- Orientation Modal ---------- */
       function openOrientationModal(ctrl, triggerBtn) {
         const directions = ["LEFT", "RIGHT", "UP", "DOWN"];
-        openModal("向き (ドロワー展開方向)", (body) => {
+        openModal("Direction (drawer expansion)", (body) => {
           const list = document.createElement("div");
           list.className = "modal-option-list";
           directions.forEach((dir) => {
@@ -5242,7 +5243,7 @@
             list.appendChild(opt);
           });
           body.appendChild(list);
-        }, [{ label: "閉じる", onClick: closeModal }]);
+        }, [{ label: "Close", onClick: closeModal }]);
       }
 
       /* ---------- External Library Color Palette Modal (iro.js) ---------- */
@@ -5287,7 +5288,7 @@
 
             const alphaReadout = document.createElement("div");
             alphaReadout.style.cssText = "display:flex; justify-content:space-between; color:#cccccc; font-size:12px;";
-            alphaReadout.innerHTML = `<span>不透明度 (Alpha)</span><span id="iro-alpha-pct">${draftAlpha}%</span>`;
+            alphaReadout.innerHTML = `<span>Opacity (alpha)</span><span id="iro-alpha-pct">${draftAlpha}%</span>`;
             metaCol.appendChild(alphaReadout);
 
             const swatchGrid = document.createElement("div");
@@ -5393,7 +5394,7 @@
           },
           [
             {
-              label: "キャンセル",
+              label: "Cancel",
               onClick: () => {
                 ctrl[colorKey] = originalColor;
                 ctrl[alphaKey] = originalAlpha;
@@ -5402,7 +5403,7 @@
               },
             },
             {
-              label: "適用",
+              label: "Apply",
               variant: "primary",
               onClick: () => {
                 committed = true;
@@ -5431,8 +5432,8 @@
           const info = document.createElement("div");
           info.style.color = "#cccccc";
           info.textContent = ctrl.bgImage
-            ? "現在カスタム背景画像が設定されています。"
-            : "ボタンの背景に表示する画像ファイルを選択してください。";
+            ? "A custom background image is set."
+            : "Choose an image file to show behind the button.";
           body.appendChild(info);
 
           const fileInput = document.createElement("input");
@@ -5446,7 +5447,7 @@
             reader.onload = () => {
               ctrl.bgImage = String(reader.result || "");
               syncControlVisual(ctrl);
-              showToast("背景画像を設定しました");
+              showToast("Background image set");
               closeModal();
             };
             reader.readAsDataURL(file);
@@ -5454,16 +5455,16 @@
           body.appendChild(fileInput);
         }, [
           {
-            label: "画像をクリア",
+            label: "Clear image",
             variant: "danger",
             onClick: () => {
               ctrl.bgImage = "";
               syncControlVisual(ctrl);
-              showToast("背景画像をクリアしました");
+              showToast("Background image cleared");
               closeModal();
             },
           },
-          { label: "閉じる", onClick: closeModal },
+          { label: "Close", onClick: closeModal },
         ]);
       }
 
@@ -5526,9 +5527,9 @@
 
       function openSaveModal() {
         let nameVal = "custom_controlmap";
-        openModal("保存", (body) => {
+        openModal("Save", (body) => {
           const lbl = document.createElement("div");
-          lbl.textContent = "保存するレイアウト名を入力してください：";
+          lbl.textContent = "Enter a name for this layout:";
           body.appendChild(lbl);
           const input = document.createElement("input");
           input.type = "text";
@@ -5537,16 +5538,16 @@
           input.addEventListener("input", () => { nameVal = input.value; });
           body.appendChild(input);
         }, [
-          { label: "キャンセル", onClick: closeModal },
+          { label: "Cancel", onClick: closeModal },
           {
-            label: "保存",
+            label: "Save",
             variant: "primary",
             onClick: () => {
               const key = (nameVal || "").trim() || "custom_controlmap";
               const maps = getSavedMaps();
               maps[key] = JSON.parse(serializeControls());
               setSavedMaps(maps);
-              showToast(`「${key}」を保存しました`);
+              showToast(`Saved "${key}"`);
               closeModal();
             },
           },
@@ -5563,14 +5564,14 @@
         loadBtn.textContent = name;
         loadBtn.addEventListener("click", () => {
           applyLoadedData(maps[name]);
-          showToast(`「${name}」を読み込みました`);
+          showToast(`Loaded "${name}"`);
           closeModal();
         });
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "modal-btn danger";
-        delBtn.textContent = "削除";
+        delBtn.textContent = "Delete";
         delBtn.addEventListener("click", () => {
           delete maps[name];
           setSavedMaps(maps);
@@ -5583,11 +5584,11 @@
       }
 
       function openLoadModal() {
-        openModal("読み込む", (body) => {
+        openModal("Load", (body) => {
           const maps = getSavedMaps();
 
           const fileWrap = document.createElement("div");
-          fileWrap.innerHTML = `<div style="margin-bottom:8px;color:#cccccc;">JSONファイルから読み込む：</div>`;
+          fileWrap.innerHTML = `<div style="margin-bottom:8px;color:#cccccc;">Load from a JSON file:</div>`;
           const fileInput = document.createElement("input");
           fileInput.type = "file";
           fileInput.accept = ".json,application/json";
@@ -5599,10 +5600,10 @@
             reader.onload = () => {
               try {
                 applyLoadedData(String(reader.result || ""));
-                showToast("コントロールマップを読み込みました");
+                showToast("Controlmap loaded");
                 closeModal();
               } catch {
-                showToast("JSONの読み込みに失敗しました");
+                showToast("Could not load that JSON");
               }
             };
             reader.readAsText(f);
@@ -5612,7 +5613,7 @@
 
           const savedTitle = document.createElement("div");
           savedTitle.style.color = "#cccccc";
-          savedTitle.textContent = "保存済みレイアウト：";
+          savedTitle.textContent = "Saved layouts:";
           body.appendChild(savedTitle);
 
           const list = document.createElement("div");
@@ -5625,7 +5626,7 @@
             if (names.length === 0) {
               const empty = document.createElement("div");
               empty.style.color = "#888888";
-              empty.textContent = "保存済みのレイアウトはありません。";
+              empty.textContent = "No saved layouts yet.";
               list.appendChild(empty);
               return;
             }
@@ -5634,7 +5635,7 @@
             });
           };
           renderList();
-        }, [{ label: "閉じる", onClick: closeModal }]);
+        }, [{ label: "Close", onClick: closeModal }]);
       }
 
       function getSamplePreset() {
@@ -5657,16 +5658,16 @@
       function openDefaultMapModal() {
         const saved = getSavedMaps();
         const options = [
-          { id: "empty", label: "Empty (初期状態)" },
+          { id: "empty", label: "Empty (fresh start)" },
           { id: "sample", label: "Sample Preset (Stick + WASD + Drawer)" },
-          ...Object.keys(saved).map((k) => ({ id: `saved:${k}`, label: `保存済み: ${k}` })),
+          ...Object.keys(saved).map((k) => ({ id: `saved:${k}`, label: `Saved: ${k}` })),
         ];
 
         openModal("Select default controlmap", (body) => {
           const info = document.createElement("div");
           info.style.color = "#cccccc";
           info.textContent =
-            "次にこのエディターを開いたとき読み込むマップを選びます。現在表示中のマップは切り替わりません（切り替えは「読み込み」から行います）。";
+            "Choose the map to open the next time you start this editor. The map on screen does not change (use Load to switch now).";
           body.appendChild(info);
 
           const list = document.createElement("div");
@@ -5697,7 +5698,7 @@
             btn.addEventListener("click", () => {
               setDefaultMapId(opt.id);
               syncSelection();
-              showToast(`デフォルトを「${opt.label}」に設定しました（現在のマップは変更していません）`);
+              showToast(`Default set to "${opt.label}" (the current map is unchanged)`);
             });
 
             buttons.push(btn);
@@ -5706,7 +5707,7 @@
 
           syncSelection();
           body.appendChild(list);
-        }, [{ label: "閉じる", onClick: closeModal }]);
+        }, [{ label: "Close", onClick: closeModal }]);
       }
 
       function downloadControlmap(jsonText) {
@@ -5722,9 +5723,9 @@
       }
 
       /**
-       * OS 標準の共有画面を呼び出す。共有 API が無い・ファイル共有に未対応の環境では
-       * 従来どおりダウンロードにフォールバックする。
-       * 戻り値: "shared" | "canceled" | "downloaded"
+       * Open the OS share sheet. When the share API is missing or files cannot be shared,
+       * fall back to a download as before.
+       * Returns: "shared" | "canceled" | "downloaded"
        */
       async function shareControlmap(jsonText) {
         const file = new File([jsonText], "controlmap.json", { type: "application/json" });
@@ -5749,7 +5750,7 @@
           const info = document.createElement("div");
           info.style.color = "#cccccc";
           info.textContent =
-            "「共有」でOS標準の共有画面を開きます（対応していない環境ではファイルとして保存します）。JSONはコピーもできます。";
+            "Share opens the OS share sheet (it saves a file where sharing is unavailable). You can also copy the JSON.";
           body.appendChild(info);
 
           const ta = document.createElement("textarea");
@@ -5759,26 +5760,26 @@
           body.appendChild(ta);
         }, [
           {
-            label: "コピー",
+            label: "Copy",
             onClick: async () => {
               try {
                 await navigator.clipboard.writeText(jsonText);
-                showToast("JSONをクリップボードにコピーしました");
+                showToast("Copied the JSON to the clipboard");
               } catch {
-                showToast("テキストエリアからコピーしてください");
+                showToast("Copy it from the text area instead");
               }
             },
           },
           {
-            label: "共有",
+            label: "Share",
             variant: "primary",
             onClick: async () => {
               const result = await shareControlmap(jsonText);
-              if (result === "shared") showToast("共有画面を開きました");
-              else if (result === "downloaded") showToast("共有に対応していないため controlmap.json を保存しました");
+              if (result === "shared") showToast("Share sheet opened");
+              else if (result === "downloaded") showToast("Sharing is unavailable, so controlmap.json was saved");
             },
           },
-          { label: "閉じる", onClick: closeModal },
+          { label: "Close", onClick: closeModal },
         ]);
       }
 
