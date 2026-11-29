@@ -340,6 +340,22 @@
       background: rgba(255, 255, 255, 0.1);
     }
 
+    .context-menu-label {
+      padding: 1vh 1.8vw;
+      border-bottom: 1px solid var(--menu-divider);
+      color: #9a9a9a;
+      font-size: clamp(10px, 2.4vh, 13px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .context-menu-item[hidden],
+    .context-menu-label[hidden] {
+      display: none;
+    }
+
     /* Property Side Panel (Actively positioned Left or Right via GSAP x transform) */
     #property-side-panel {
       position: absolute;
@@ -1452,95 +1468,54 @@
       border: 0;
     }
 
-    /* Demo overlay (live control components + floating log) */
-    #demo-overlay {
+    /* Demo layer (editor screen kept as-is + live controls + floating log) */
+    .demo-overlay {
       position: fixed;
       inset: 0;
-      z-index: 55;
+      z-index: 20;
       display: none;
-      flex-direction: column;
       background: var(--bg-canvas);
     }
 
-    #demo-overlay.is-open {
-      display: flex;
+    .demo-overlay.is-open {
+      display: block;
     }
 
-    .demo-header {
-      display: flex;
-      align-items: center;
-      gap: 1vw;
-      padding: 1vh 1.4vw;
-      background: #1b1b1b;
-      border-bottom: 1px solid #3a3a3a;
-      flex-shrink: 0;
-    }
-
-    .demo-title {
-      font-size: clamp(12px, 2.8vh, 16px);
-      font-weight: 600;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-
-    .demo-mode {
-      display: flex;
-      border: 1px solid #4a4a4a;
-      flex-shrink: 0;
-    }
-
-    .demo-mode-btn {
-      background: #232323;
-      border: none;
-      color: #9a9a9a;
-      font-family: var(--font-main);
-      font-size: clamp(10px, 2.2vh, 12px);
-      padding: 0.6vh 1vw;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .demo-mode-btn.is-active {
-      background: #3a3a3a;
-      color: #ffffff;
-    }
-
-    .demo-hint {
+    .demo-mode-badge {
+      background: rgba(120, 220, 255, 0.16);
+      border: 1px solid rgba(120, 220, 255, 0.5);
+      color: #a9e8ff;
+      padding: 0.2vh 0.5vw;
       font-size: clamp(9px, 2vh, 11px);
-      color: #8b8b8b;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
+      flex-shrink: 0;
     }
 
     .demo-held {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-left: auto;
       align-items: center;
-      overflow: hidden;
+      gap: 4px;
+      padding: 0.4vh 0.7vw;
+      background: #1b1b1b;
+      border-bottom: 1px solid #2b2b2b;
+      max-height: 7vh;
+      overflow-y: auto;
+      flex-shrink: 0;
     }
 
     .demo-held-chip {
       background: #2f2f2f;
       border: 1px solid #4a4a4a;
-      padding: 0.4vh 0.7vw;
-      font-size: clamp(10px, 2.2vh, 12px);
+      padding: 0.2vh 0.5vw;
+      font-size: clamp(9px, 2vh, 11px);
       white-space: nowrap;
     }
 
     .demo-held-empty {
       color: #8b8b8b;
-      font-size: clamp(10px, 2.2vh, 12px);
+      font-size: clamp(9px, 2vh, 11px);
       white-space: nowrap;
-    }
-
-    .demo-body {
-      position: relative;
-      flex: 1;
-      min-height: 0;
     }
 
     #demo-stage {
@@ -1779,7 +1754,6 @@
     }
 
     .demo-log-btn:focus-visible,
-    .demo-mode-btn:focus-visible,
     .modal-btn:focus-visible {
       outline: 2px solid #ffd166;
       outline-offset: 2px;
@@ -1857,6 +1831,10 @@
 
     .kind-mode {
       color: #b0b0b0;
+    }
+
+    .kind-look {
+      color: #b9a4ff;
     }
 
     .log-name {
@@ -1991,14 +1969,19 @@
 
     <!-- Right-Edge Context Menu -->
     <nav id="cogwheel-context-menu" aria-label="Context Menu">
-      <button class="context-menu-item" data-menu="demo" type="button">デモを実行</button>
-      <button class="context-menu-item" data-menu="add-button" type="button">ボタンを追加</button>
-      <button class="context-menu-item" data-menu="add-drawer" type="button">ボタンドロワーの追加</button>
-      <button class="context-menu-item" data-menu="add-joystick" type="button">ジョイスティックを追加</button>
-      <button class="context-menu-item" data-menu="load" type="button">読み込む</button>
-      <button class="context-menu-item" data-menu="save" type="button">保存</button>
-      <button class="context-menu-item" data-menu="default-map" type="button">Select default controlmap</button>
-      <button class="context-menu-item" data-menu="export" type="button">Export controlmap</button>
+      <button class="context-menu-item" data-menu="demo" data-editor-only type="button">デモを実行</button>
+      <button class="context-menu-item" data-menu="add-button" data-editor-only type="button">ボタンを追加</button>
+      <button class="context-menu-item" data-menu="add-drawer" data-editor-only type="button">ボタンドロワーの追加</button>
+      <button class="context-menu-item" data-menu="add-joystick" data-editor-only type="button">ジョイスティックを追加</button>
+      <button class="context-menu-item" data-menu="load" data-editor-only type="button">読み込む</button>
+      <button class="context-menu-item" data-menu="save" data-editor-only type="button">保存</button>
+      <button class="context-menu-item" data-menu="default-map" data-editor-only type="button">Select default controlmap</button>
+      <button class="context-menu-item" data-menu="export" data-editor-only type="button">Export controlmap</button>
+      <div class="context-menu-label" data-demo-only hidden>デモ中: <span id="demo-menu-mode">ゲーム中</span></div>
+      <button class="context-menu-item" data-menu="demo-mode" data-demo-only hidden type="button" id="demo-menu-toggle">
+        切り替え: メニュー中へ
+      </button>
+      <button class="context-menu-item" data-menu="demo-exit" data-demo-only hidden type="button">退出</button>
     </nav>
 
     <!-- Scrollable Property Side Panel (dynamically moves left/right based on control position) -->
@@ -2017,52 +2000,42 @@
     </div>
   </div>
 
-  <!-- Demo overlay (interactive controls + floating log window) -->
-  <div id="demo-overlay" role="dialog" aria-modal="true" aria-label="デモを実行" aria-describedby="demo-help">
+  <!-- Demo layer (editor screen + live controls + floating log) -->
+  <section id="demo-overlay" class="demo-overlay" aria-label="デモ画面" aria-describedby="demo-help">
     <p id="demo-help" class="sr-only">
-      デモ画面です。Tab キーでコントロールを移動し、Enter または Space で押せます。ドロワーは Enter で開閉し、開いた状態で Tab
-      を押すとサブボタンへ移動します。ジョイスティックは矢印キーで操作します。空白部分のドラッグは視点移動で、クリック入力にはなりません。Escape
-      キーでデモを終了します。
+      デモ画面です。設定ボタンのメニューから「退出」「切り替え」を選べます。Tab キーでコントロールを移動し、Enter または Space
+      で押せます。ドロワーは Enter で開閉し、開いた状態で Tab を押すとサブボタンへ移動します。ジョイスティックは矢印キーで操作します。空白部分のドラッグはマウス移動で、クリック入力にはなりません。Escape
+      キーでもデモを終了できます。
     </p>
-    <div class="demo-header">
-      <span class="demo-title">デモを実行 — コントロールマップ</span>
-      <div id="demo-mode" class="demo-mode">
-        <button class="demo-mode-btn is-active" type="button" data-mode="game" aria-pressed="true">ゲーム中</button>
-        <button class="demo-mode-btn" type="button" data-mode="menu" aria-pressed="false">メニュー中</button>
-      </div>
-      <span class="demo-hint">空白のドラッグ＝視点移動 / マウス入力はボタン上のみ</span>
-      <div id="demo-held" class="demo-held" role="status" aria-label="押下中のキー"></div>
-      <button id="demo-close" class="modal-btn" type="button">閉じる</button>
-    </div>
-    <div class="demo-body">
-      <div id="demo-stage" tabindex="-1"></div>
-      <section id="demo-log-panel" class="demo-log-panel" aria-label="入力ログ">
-        <div id="demo-log-drag" class="demo-log-drag">
-          <span class="demo-log-title">ログ</span>
-          <span id="demo-log-count" class="demo-log-count" aria-hidden="true">0</span>
-          <button
-            id="demo-log-collapse"
-            class="demo-log-btn"
-            type="button"
-            aria-expanded="true"
-            aria-controls="demo-log"
-            title="折りたたむ"
-          >
-            −
-          </button>
-          <button id="demo-log-clear" class="demo-log-btn" type="button" title="ログをクリア">クリア</button>
-        </div>
-        <ol id="demo-log" class="demo-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="入力ログ"></ol>
+    <div id="demo-stage" tabindex="-1"></div>
+    <section id="demo-log-panel" class="demo-log-panel" aria-label="入力ログ">
+      <div id="demo-log-drag" class="demo-log-drag">
+        <span id="demo-mode-badge" class="demo-mode-badge">ゲーム中</span>
+        <span class="demo-log-title">ログ</span>
+        <span id="demo-log-count" class="demo-log-count" aria-hidden="true">0</span>
         <button
-          id="demo-log-resize"
-          class="demo-log-resize"
+          id="demo-log-collapse"
+          class="demo-log-btn"
           type="button"
-          title="ドラッグで大きさを変更"
-          aria-label="ログの大きさを変更（矢印キーでも変更できます）"
-        ></button>
-      </section>
-    </div>
-  </div>
+          aria-expanded="true"
+          aria-controls="demo-log"
+          title="折りたたむ"
+        >
+          −
+        </button>
+        <button id="demo-log-clear" class="demo-log-btn" type="button" title="ログをクリア">クリア</button>
+      </div>
+      <div id="demo-held" class="demo-held" role="status" aria-label="押下中のキー"></div>
+      <ol id="demo-log" class="demo-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="入力ログ"></ol>
+      <button
+        id="demo-log-resize"
+        class="demo-log-resize"
+        type="button"
+        title="ドラッグで大きさを変更"
+        aria-label="ログの大きさを変更（矢印キーでも変更できます）"
+      ></button>
+    </section>
+  </section>
 
   <!-- Toast -->
   <div id="toast"></div>
@@ -4041,9 +4014,10 @@
       const demoLogCount = document.getElementById("demo-log-count");
       const demoLogCollapse = document.getElementById("demo-log-collapse");
       const demoLogResize = document.getElementById("demo-log-resize");
-      const demoCloseBtn = document.getElementById("demo-close");
       const demoLogClearBtn = document.getElementById("demo-log-clear");
-      const demoModeGroup = document.getElementById("demo-mode");
+      const demoModeBadge = document.getElementById("demo-mode-badge");
+      const demoMenuMode = document.getElementById("demo-menu-mode");
+      const demoMenuToggle = document.getElementById("demo-menu-toggle");
 
       const MOUSE_BUTTON_KEYS = {
         0: "MOUSE_LEFT",
@@ -4064,7 +4038,7 @@
         joystick: "スティック",
         drawer: "ドロワー",
         mode: "モード",
-        look: "視点",
+        look: "マウス移動",
       };
       const DIRECTION_NAMES = ["右", "右上", "上", "左上", "左", "左下", "下", "右下"];
 
@@ -4440,7 +4414,11 @@
         const margin = 40;
         const spanX = Math.max(1, bounds.maxX - bounds.minX);
         const spanY = Math.max(1, bounds.maxY - bounds.minY);
-        const scale = Math.max(0.2, Math.min((stageW - margin) / spanX, (stageH - margin) / spanY));
+        // エディタと同じ 1080 基準の縮尺を上限にし、画面に収まらない場合だけ縮小する
+        const baseScale = Math.min(1, stageH / 1080);
+        const fitX = (stageW - margin) / spanX;
+        const fitY = (stageH - margin) / spanY;
+        const scale = Math.max(0.15, Math.min(baseScale, fitX, fitY));
         const offsetX = (stageW - spanX * scale) / 2 - bounds.minX * scale;
         const offsetY = (stageH - spanY * scale) / 2 - bounds.minY * scale;
 
@@ -4550,12 +4528,24 @@
       function setDemoMode(mode) {
         if (mode !== "game" && mode !== "menu") return;
         demoState.mode = mode;
-        demoModeGroup.querySelectorAll(".demo-mode-btn").forEach((btn) => {
-          const active = btn.dataset.mode === mode;
-          btn.classList.toggle("is-active", active);
-          btn.setAttribute("aria-pressed", String(active));
-        });
+        demoModeBadge.textContent = mode === "game" ? "ゲーム中" : "メニュー中";
+        syncDemoMenu();
         applyDemoMode(true);
+      }
+
+      /** 設定メニューを「デモ中」と「編集中」で出し分ける（同じメニューを使い回す）。 */
+      function syncDemoMenu() {
+        const inDemo = demoState.isOpen;
+        contextMenu.querySelectorAll("[data-editor-only]").forEach((el) => {
+          el.hidden = inDemo;
+        });
+        contextMenu.querySelectorAll("[data-demo-only]").forEach((el) => {
+          el.hidden = !inDemo;
+        });
+        if (!inDemo) return;
+        const isGame = demoState.mode === "game";
+        demoMenuMode.textContent = isGame ? "ゲーム中" : "メニュー中";
+        demoMenuToggle.textContent = `切り替え: ${isGame ? "メニュー中へ" : "ゲーム中へ"}`;
       }
 
       /* ----- Hit testing ----- */
@@ -4913,7 +4903,7 @@
         const look = demoState.look;
         if (!look) return;
         demoState.look = null;
-        if (look.moved > 6) demoLogEntry("look", "視点", `終了（移動 ${Math.round(look.moved)}px）`);
+        if (look.moved > 6) demoLogEntry("look", "マウス移動", `終了（移動 ${Math.round(look.moved)}px）`);
       }
 
       function bindDemoStageInput() {
@@ -4968,7 +4958,7 @@
               const dir = directionOfVector(dx / 60, dy / 60, 0.12);
               if (dir !== look.dir) {
                 look.dir = dir;
-                demoLogEntry("look", "視点", `${dir}（移動 ${Math.round(dx)}, ${Math.round(dy)}）`);
+                demoLogEntry("look", "マウス移動", `${dir}（移動 ${Math.round(dx)}, ${Math.round(dy)}）`);
               }
             }
           }
@@ -5088,43 +5078,23 @@
       }
 
       /* ----- Focus handling ----- */
-      function demoFocusables() {
-        return Array.from(demoOverlay.querySelectorAll('button, [tabindex="0"]')).filter(
-          (el) => !el.disabled && el.tabIndex >= 0 && !el.closest(".is-inactive")
-        );
-      }
-
       function demoFocusFirst() {
         const first = demoStage.querySelector(".demo-box, .demo-joystick");
         if (first && typeof first.focus === "function") {
           first.focus();
           return;
         }
-        demoCloseBtn.focus?.();
+        cogwheelBtn?.focus?.();
       }
 
       function bindDemoInput() {
         const onKeyDown = (e) => {
           if (e.key === "Escape") {
-            closeDemo();
+            if (state.menuOpen) closeContextMenu();
+            else closeDemo();
             return;
           }
-          if (e.key === "Tab") {
-            const items = demoFocusables();
-            if (items.length === 0) return;
-            const first = items[0];
-            const last = items[items.length - 1];
-            const active = document.activeElement;
-            if (e.shiftKey && (active === first || !demoOverlay.contains(active))) {
-              e.preventDefault();
-              last.focus();
-            } else if (!e.shiftKey && (active === last || !demoOverlay.contains(active))) {
-              e.preventDefault();
-              first.focus();
-            }
-            return;
-          }
-          if (e.target && e.target.closest && e.target.closest(".demo-log-panel, #demo-close")) return;
+          if (e.target && e.target.closest && e.target.closest(".demo-log-panel, #cogwheel-context-menu")) return;
           const mapped = mapKeyboardEventCode(e);
           if (!mapped || mapped === "UNKNOWN") return;
           e.preventDefault();
@@ -5206,11 +5176,8 @@
         demoState.logEntries = 0;
         demoLogCount.textContent = "0";
         demoState.mode = "game";
-        demoModeGroup.querySelectorAll(".demo-mode-btn").forEach((btn) => {
-          const active = btn.dataset.mode === "game";
-          btn.classList.toggle("is-active", active);
-          btn.setAttribute("aria-pressed", String(active));
-        });
+        demoModeBadge.textContent = "ゲーム中";
+        syncDemoMenu();
 
         demoOverlay.classList.add("is-open");
         renderDemoStage();
@@ -5239,23 +5206,18 @@
           el.classList.remove("is-active", "is-toggled", "is-hover");
         });
         demoOverlay.classList.remove("is-open");
-        if (demoState.previousFocus && typeof demoState.previousFocus.focus === "function") {
-          demoState.previousFocus.focus();
-        }
+        syncDemoMenu();
+        const focusTarget = cogwheelBtn || demoState.previousFocus;
+        if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
         demoState.previousFocus = null;
         showToast("デモを終了しました");
       }
 
-      demoCloseBtn.addEventListener("click", closeDemo);
       demoLogClearBtn.addEventListener("click", () => {
         demoLogList.innerHTML = "";
         demoState.logEntries = 0;
         demoLogCount.textContent = "0";
         demoLogEntry("info", "ログをクリア", "");
-      });
-      demoModeGroup.addEventListener("click", (e) => {
-        const btn = e.target.closest(".demo-mode-btn");
-        if (btn) setDemoMode(btn.dataset.mode);
       });
       bindDemoLogWindow();
 
@@ -5824,6 +5786,7 @@
       function openContextMenu() {
         state.menuOpen = true;
         clearSelection();
+        syncDemoMenu();
         contextMenu.classList.add("is-open");
 
         if (hasGsap) {
@@ -5903,6 +5866,10 @@
           openExportModal();
         } else if (action === "demo") {
           openDemoModal();
+        } else if (action === "demo-mode") {
+          setDemoMode(demoState.mode === "game" ? "menu" : "game");
+        } else if (action === "demo-exit") {
+          closeDemo();
         }
       });
 
