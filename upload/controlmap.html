@@ -1592,8 +1592,8 @@
     }
 
     .demo-joystick .joystick-outer {
-      width: 100%;
-      height: 100%;
+      width: 76%;
+      height: 76%;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -4206,13 +4206,15 @@
         boxes: new Map(),
         parentOf: new Map(),
         rects: new Map(),
-        pointerDrawer: null,
+        pointerDrawer: new Map(), // pointerId -> { id, hoverSubId }
         toggled: new Set(),
         drawerKeyboard: new Set(),
-        swipePressed: new Set(),
-        presses: new Map(),
+        swipePressed: new Map(), // controlId -> Set<pointerId>
+        presses: new Map(), // controlId -> Map<pointerId, { startX, startY }>
         downPointers: new Set(),
-        look: null,
+        look: new Map(), // pointerId -> { startX, startY, dir, moved }
+        padKeys: new Map(), // key -> number of virtual-pad presses holding it
+        padActive: new Set(), // controls whose keys are currently emitted by the pad
         previousFocus: null,
         logEntries: 0,
         log: { initialized: false, collapsed: false, x: 0, y: 0, w: 0, h: 0 },
@@ -4519,7 +4521,7 @@
         demoState.boxes.clear();
         demoState.parentOf.clear();
         demoState.rects.clear();
-        demoState.pointerDrawer = null;
+        demoState.pointerDrawer.clear();
         demoState.drawerKeyboard.clear();
         demoState.swipePressed.clear();
         demoState.presses.clear();
@@ -4601,7 +4603,18 @@
       }
 
       function isDrawerRevealed(drawerId) {
-        return demoState.pointerDrawer?.id === drawerId || demoState.drawerKeyboard.has(drawerId);
+        if (demoState.drawerKeyboard.has(drawerId)) return true;
+        for (const hold of demoState.pointerDrawer.values()) {
+          if (hold.id === drawerId) return true;
+        }
+        return false;
+      }
+
+      function hoveredSubId() {
+        for (const hold of demoState.pointerDrawer.values()) {
+          if (hold.hoverSubId) return hold.hoverSubId;
+        }
+        return null;
       }
 
       function syncReveal(animate = true) {
@@ -4612,7 +4625,7 @@
           const open = isDrawerRevealed(parentId);
           el.classList.toggle("is-open", open);
           el.tabIndex = open && isControlActiveInMode(ctrl) ? 0 : -1;
-          el.classList.toggle("is-hover", demoState.pointerDrawer?.hoverSubId === subId);
+          el.classList.toggle("is-hover", hoveredSubId() === subId);
           if (!animate) el.style.transition = "none";
           refreshDemoOpacity(el, ctrl);
           if (!animate) {
@@ -4694,30 +4707,40 @@
         return keys.length ? comboLabel(keys) : "No keys assigned";
       }
 
-      function toggleDemoControl(ctrl, el) {
+      function toggleDemoControl(ctrl, el, options = {}) {
+        const { emitPadKeys = true } = options;
         const next = !demoState.toggled.has(ctrl.id);
         if (next) demoState.toggled.add(ctrl.id);
         else demoState.toggled.delete(ctrl.id);
-        el.classList.toggle("is-toggled", next);
-        el.setAttribute("aria-pressed", String(next));
-        el.setAttribute("aria-label", demoControlAriaLabel(ctrl));
+        if (el) {
+          el.classList.toggle("is-toggled", next);
+          el.setAttribute("aria-pressed", String(next));
+          el.setAttribute("aria-label", demoControlAriaLabel(ctrl));
+        }
         demoLogEntry("toggle", demoControlLabel(ctrl), `${next ? "ON" : "OFF"} (${demoComboDetail(ctrl)})`);
+        if (!emitPadKeys) return;
+        // a toggled-on button keeps its keys down until it is toggled off again
+        if (next) padPressControl(ctrl, { momentary: false });
+        else padReleaseControl(ctrl);
       }
 
-      function demoResetPressedState(ctrl) {
+      /** Drop one pointer's press; the control stays active while other fingers hold it. */
+      function demoResetPressedState(ctrl, pointerId) {
+        const pointerPresses = demoState.presses.get(ctrl.id);
+        if (pointerPresses && pointerId !== undefined) pointerPresses.delete(pointerId);
+        if (pointerPresses && pointerPresses.size > 0) return;
+        demoState.presses.delete(ctrl.id);
         const el = demoState.boxes.get(ctrl.id);
         if (el) el.classList.remove("is-active");
-        demoState.presses.delete(ctrl.id);
       }
 
       function startLook(e) {
-        demoState.look = {
-          pointerId: e.pointerId,
+        demoState.look.set(e.pointerId, {
           startX: e.clientX,
           startY: e.clientY,
           dir: null,
           moved: 0,
-        };
+        });
       }
 
       function bindDemoControl(el, ctrl, parentDrawer) {
@@ -4733,15 +4756,15 @@
             e.preventDefault();
             e.stopPropagation();
             el.setPointerCapture?.(e.pointerId);
-            demoState.pointerDrawer = { id: ctrl.id, pointerId: e.pointerId, hoverSubId: null };
+            demoState.pointerDrawer.set(e.pointerId, { id: ctrl.id, hoverSubId: null });
             syncReveal(true);
             el.classList.add("is-active");
             demoLogEntry("drawer", demoControlLabel(ctrl), `Open while held (${ctrl.subButtons?.length ?? 0} items / ${orientationLabel(ctrl.orientation)})`);
           });
 
           el.addEventListener("pointermove", (e) => {
-            const hold = demoState.pointerDrawer;
-            if (!hold || hold.id !== ctrl.id || hold.pointerId !== e.pointerId) return;
+            const hold = demoState.pointerDrawer.get(e.pointerId);
+            if (!hold || hold.id !== ctrl.id) return;
             const hits = demoHitTestVisible(e.clientX, e.clientY);
             const hover = hits.find((id) => demoState.parentOf.get(id) === ctrl.id) || null;
             if (hover !== hold.hoverSubId) {
@@ -4751,17 +4774,24 @@
           });
 
           const endDrawer = (e) => {
-            const hold = demoState.pointerDrawer;
-            if (!hold || hold.id !== ctrl.id || (e && hold.pointerId !== e.pointerId)) return;
+            const pointerId = e ? e.pointerId : null;
+            const hold = pointerId === null ? null : demoState.pointerDrawer.get(pointerId);
+            if (!hold || hold.id !== ctrl.id) return;
             e?.stopPropagation();
             const targetId = hold.hoverSubId;
-            demoState.pointerDrawer = null;
+            demoState.pointerDrawer.delete(pointerId);
             el.classList.remove("is-active");
             if (targetId) {
               const sub = findControlById(targetId);
               if (sub) {
                 demoLogEntry("press", demoControlLabel(sub), `${demoComboDetail(sub)} (selected from the drawer)`);
+                if (sub.toggleable) {
+                  toggleDemoControl(sub, demoState.boxes.get(sub.id));
+                } else {
+                  padPressControl(sub);
+                }
                 demoLogEntry("release", demoControlLabel(sub), "Released to confirm");
+                if (!sub.toggleable) padReleaseControl(sub);
                 flashDemoControl(sub);
               }
             }
@@ -4796,7 +4826,9 @@
           e.preventDefault();
           e.stopPropagation();
           el.setPointerCapture?.(e.pointerId);
-          demoState.presses.set(ctrl.id, { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY });
+          const pointerPresses = demoState.presses.get(ctrl.id) || new Map();
+          pointerPresses.set(e.pointerId, { startX: e.clientX, startY: e.clientY });
+          demoState.presses.set(ctrl.id, pointerPresses);
 
           if (ctrl.mousePassthrough) startLook(e);
 
@@ -4809,21 +4841,24 @@
           demoLogEntry(
             "press",
             demoControlLabel(ctrl),
-            parentDrawer ? `${demoComboDetail(ctrl)} / ${demoControlLabel(parentDrawer)}` : demoComboDetail(ctrl)
+            `${parentDrawer ? `${demoComboDetail(ctrl)} / ${demoControlLabel(parentDrawer)}` : demoComboDetail(ctrl)} (Pad)`
           );
+          // the pad press becomes real input
+          padPressControl(ctrl);
         });
 
         const endPress = (e) => {
-          const press = demoState.presses.get(ctrl.id);
-          if (!press || (e && press.pointerId !== e.pointerId)) return;
+          const pointerId = e ? e.pointerId : null;
+          const pointerPresses = demoState.presses.get(ctrl.id);
+          if (!pointerPresses) return;
+          if (pointerId !== null && !pointerPresses.has(pointerId)) return;
           e?.stopPropagation();
           if (!ctrl.toggleable) {
             demoLogEntry("release", demoControlLabel(ctrl), demoComboDetail(ctrl));
+            padReleaseControl(ctrl);
           }
-          demoResetPressedState(ctrl);
-          if (demoState.look && demoState.look.pointerId === (e ? e.pointerId : press.pointerId)) {
-            finishLook();
-          }
+          demoResetPressedState(ctrl, pointerId === null ? undefined : pointerId);
+          if (pointerId !== null) finishLook(pointerId);
         };
         el.addEventListener("pointerup", endPress);
         el.addEventListener("pointercancel", endPress);
@@ -4857,9 +4892,11 @@
         }
         el.classList.add("is-active");
         demoLogEntry("press", demoControlLabel(ctrl), `${demoComboDetail(ctrl)} (keyboard)`);
+        padPressControl(ctrl);
         window.setTimeout(() => {
           el.classList.remove("is-active");
           demoLogEntry("release", demoControlLabel(ctrl), "Keyboard");
+          padReleaseControl(ctrl);
         }, 160);
       }
 
@@ -4907,7 +4944,8 @@
         const vectorFromPointer = (clientX, clientY, originX, originY) => {
           const geo = geometryOf();
           if (ctrl.forwardLock) {
-            const dy = Math.min(0, clientY - geo.cy);
+            // relative tracking starts at the finger, absolute tracking at the stick centre
+            const dy = Math.min(0, clientY - originY);
             const dist = Math.abs(dy);
             const k = dist > geo.radius ? geo.radius / dist : 1;
             return { nx: 0, ny: (dy * k) / geo.radius };
@@ -4986,39 +5024,62 @@
 
       /* ----- Swipeable controls (enter = press, leave = release) ----- */
       function updateSwipeTargets(e) {
+        const pointerId = e.pointerId;
         const visible = new Set(demoHitTestVisible(e.clientX, e.clientY));
         forEachControl((ctrl) => {
           if (!ctrl.swipeable) return;
           const el = demoState.boxes.get(ctrl.id);
           if (!el) return;
           const inside = visible.has(ctrl.id);
-          const already = demoState.swipePressed.has(ctrl.id);
+          const holders = demoState.swipePressed.get(ctrl.id);
+          const already = Boolean(holders?.has(pointerId));
           if (inside && !already && !demoState.presses.has(ctrl.id)) {
-            demoState.swipePressed.add(ctrl.id);
+            const next = holders || new Set();
+            next.add(pointerId);
+            demoState.swipePressed.set(ctrl.id, next);
             el.classList.add("is-active");
             demoLogEntry("press", demoControlLabel(ctrl), `${demoComboDetail(ctrl)} (swiped into the area)`);
+            // hold the keys while the finger stays on the button
+            padPressControl(ctrl, { momentary: false });
           } else if (!inside && already) {
-            demoState.swipePressed.delete(ctrl.id);
-            el.classList.remove("is-active");
-            demoLogEntry("release", demoControlLabel(ctrl), "Left the area");
+            releaseSwipeControl(ctrl.id, pointerId, "Left the area");
           }
         });
       }
 
-      function releaseSwipePresses() {
-        demoState.swipePressed.forEach((id) => {
-          const el = demoState.boxes.get(id);
-          if (el) el.classList.remove("is-active");
-          const ctrl = findControlById(id);
-          if (ctrl) demoLogEntry("release", demoControlLabel(ctrl), "Pointer released");
-        });
-        demoState.swipePressed.clear();
+      /** Drop one pointer's swipe hold; the button releases once no finger holds it. */
+      function releaseSwipeControl(ctrlId, pointerId, reason = "Pointer released") {
+        const holders = demoState.swipePressed.get(ctrlId);
+        if (!holders) return;
+        if (pointerId !== undefined) holders.delete(pointerId);
+        if (holders.size > 0) return;
+        demoState.swipePressed.delete(ctrlId);
+        const el = demoState.boxes.get(ctrlId);
+        if (el) el.classList.remove("is-active");
+        const ctrl = findControlById(ctrlId);
+        if (!ctrl) return;
+        demoLogEntry("release", demoControlLabel(ctrl), reason);
+        padReleaseControl(ctrl);
       }
 
-      function finishLook() {
-        const look = demoState.look;
+      function releaseSwipePresses(pointerId) {
+        [...demoState.swipePressed.keys()].forEach((id) => {
+          releaseSwipeControl(id, pointerId);
+        });
+      }
+
+      /** Finish mouse-look for one pointer, or for every pointer when no id is given. */
+      function finishLook(pointerId) {
+        if (pointerId === undefined) {
+          demoState.look.forEach((look) => {
+            if (look.moved > 6) demoLogEntry("look", "", `End (moved ${Math.round(look.moved)}px)`);
+          });
+          demoState.look.clear();
+          return;
+        }
+        const look = demoState.look.get(pointerId);
         if (!look) return;
-        demoState.look = null;
+        demoState.look.delete(pointerId);
         if (look.moved > 6) demoLogEntry("look", "", `End (moved ${Math.round(look.moved)}px)`);
       }
 
@@ -5035,6 +5096,8 @@
           "pointerdown",
           (e) => {
             demoState.downPointers.add(e.pointerId);
+            // tapping the pad closes the settings menu, even on top of a control
+            if (state.menuOpen) closeContextMenu();
           },
           true
         );
@@ -5069,8 +5132,8 @@
 
         on(demoStage, "pointermove", (e) => {
           if (!demoState.downPointers.has(e.pointerId)) return;
-          const look = demoState.look;
-          if (look && look.pointerId === e.pointerId) {
+          const look = demoState.look.get(e.pointerId);
+          if (look) {
             const dx = e.clientX - look.startX;
             const dy = e.clientY - look.startY;
             look.moved = Math.hypot(dx, dy);
@@ -5087,8 +5150,9 @@
 
         const endPointer = (e) => {
           demoState.downPointers.delete(e.pointerId);
-          if (demoState.look && demoState.look.pointerId === e.pointerId) finishLook();
-          releaseSwipePresses();
+          finishLook(e.pointerId);
+          releaseSwipePresses(e.pointerId);
+          demoState.pointerDrawer.delete(e.pointerId);
         };
         on(demoStage, "pointerup", endPointer);
         on(demoStage, "pointercancel", endPointer);
@@ -5132,6 +5196,15 @@
       }
 
       function demoActivate(ctrl, keys, source) {
+        if (ctrl.toggleable && (source === "keys" || source === "mouse")) {
+          // physical input toggles the state instead of only flashing.
+          // The pad's own emission must not toggle the button it came from.
+          if (demoState.padActive.has(ctrl.id)) return;
+          if (demoState.active.some((action) => action.ctrl.id === ctrl.id)) return;
+          demoState.active.push({ ctrl, keys });
+          toggleDemoControl(ctrl, demoState.boxes.get(ctrl.id), { emitPadKeys: false });
+          return;
+        }
         if (source !== "wheel") {
           if (demoState.active.some((action) => action.ctrl.id === ctrl.id)) return;
           demoState.active.push({ ctrl, keys });
@@ -5172,6 +5245,59 @@
         }
       }
 
+      /**
+       * A virtual pad press emits the bound keys through the very same engine as real
+       * input: keys become "held" (Held bar), other controls whose combo is satisfied
+       * fire too, and releasing walks the combo in reverse order.
+       * Presses are reference counted so two buttons emitting the same key stay independent.
+       */
+      function padKeyDown(key) {
+        const count = demoState.padKeys.get(key) ?? 0;
+        demoState.padKeys.set(key, count + 1);
+        if (count === 0) demoPressKey(key, "pad", true);
+      }
+
+      function padKeyUp(key) {
+        const count = demoState.padKeys.get(key) ?? 0;
+        if (count === 0) return;
+        if (count > 1) {
+          demoState.padKeys.set(key, count - 1);
+          return;
+        }
+        demoState.padKeys.delete(key);
+        demoReleaseKey(key, "pad");
+      }
+
+      /** Emit a control's combo. `momentary: false` keeps the keys held (toggle / swipe). */
+      function padPressControl(ctrl, options = {}) {
+        const { momentary = true } = options;
+        demoState.padActive.add(ctrl.id);
+        const keys = keybindsOf(ctrl);
+        const holdKeys = keys.filter((key) => !isWheelKey(key));
+        const wheelKeys = keys.filter(isWheelKey);
+        holdKeys.forEach((key) => {
+          padKeyDown(key);
+        });
+        if (wheelKeys.length === 0) return;
+        wheelKeys.forEach((key) => {
+          demoWheel(key === "WHEEL_UP" ? "up" : "down");
+        });
+        if (momentary) {
+          [...holdKeys].reverse().forEach((key) => {
+            padKeyUp(key);
+          });
+        }
+      }
+
+      function padReleaseControl(ctrl) {
+        demoState.padActive.delete(ctrl.id);
+        [...keybindsOf(ctrl)]
+          .reverse()
+          .forEach((key) => {
+            if (!isWheelKey(key)) padKeyUp(key);
+          });
+      }
+
       function demoPressKey(key, source, silent = false) {
         if (demoState.held.some((entry) => entry.key === key)) return;
         demoState.held.push({ key, source, silent });
@@ -5199,7 +5325,7 @@
           const keys = keybindsOf(ctrl);
           if (!keybindsUsingWheel(ctrl).includes(key)) return;
           if (!keys.filter((other) => other !== key).every((other) => heldSet.has(other))) return;
-          demoActivate(ctrl, [key], "wheel");
+          demoActivate(ctrl, keys, "wheel");
         });
       }
 
@@ -5284,11 +5410,13 @@
         const releaseAll = () => {
           demoState.held = [];
           demoState.active = [];
+          demoState.padKeys.clear();
+          demoState.padActive.clear();
           demoState.presses.clear();
           demoState.swipePressed.clear();
           demoState.downPointers.clear();
-          demoState.pointerDrawer = null;
-          demoState.look = null;
+          demoState.pointerDrawer.clear();
+          demoState.look.clear();
           demoState.boxes.forEach((el) => {
             el.classList.remove("is-active");
           });
@@ -5324,7 +5452,12 @@
         demoState.active = [];
         demoState.toggled.clear();
         demoState.downPointers.clear();
-        demoState.look = null;
+        demoState.padKeys.clear();
+        demoState.padActive.clear();
+        demoState.look.clear();
+        demoState.pointerDrawer.clear();
+        demoState.swipePressed.clear();
+        demoState.presses.clear();
         demoLogList.innerHTML = "";
         demoState.logEntries = 0;
         demoLogCount.textContent = "0";
@@ -5355,10 +5488,13 @@
         demoState.cleanups = [];
         demoState.held = [];
         demoState.active = [];
+        demoState.padKeys.clear();
+        demoState.padActive.clear();
         demoState.presses.clear();
         demoState.swipePressed.clear();
         demoState.downPointers.clear();
-        demoState.look = null;
+        demoState.pointerDrawer.clear();
+        demoState.look.clear();
         demoState.toggled.clear();
         demoState.boxes.forEach((el) => {
           el.classList.remove("is-active", "is-toggled", "is-hover");
@@ -6111,28 +6247,15 @@
         const target = getSelectedTarget();
         if (!target) return;
 
-        const targetEl = editorCanvas.querySelector(`.control-item[data-id="${cssEscape(target.control.id)}"]`);
-        const performDelete = () => {
-          if (target.isSub) {
-            const parent = target.parentDrawer;
-            parent.subButtons = parent.subButtons.filter((s) => s.id !== target.control.id);
-            selectControl(parent.id, null);
-          } else {
-            state.controls = state.controls.filter((c) => c.id !== target.control.id);
-            clearSelection();
-          }
-        };
-
-        if (hasGsap && targetEl) {
-          gsap.to(targetEl, {
-            scale: 0.45,
-            opacity: 0,
-            duration: 0.16,
-            ease: "power2.in",
-            onComplete: performDelete,
-          });
+        // Delete is applied immediately: a delayed callback could wipe the selection the
+        // user makes during the animation (or duplicate a control that was just removed).
+        if (target.isSub) {
+          const parent = target.parentDrawer;
+          parent.subButtons = parent.subButtons.filter((s) => s.id !== target.control.id);
+          selectControl(parent.id, null);
         } else {
-          performDelete();
+          state.controls = state.controls.filter((c) => c.id !== target.control.id);
+          clearSelection();
         }
       });
 
