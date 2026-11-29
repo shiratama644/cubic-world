@@ -1249,6 +1249,39 @@
       flex-wrap: wrap;
     }
 
+    .kb-record-help {
+      color: #aaaaaa;
+      font-size: clamp(10px, 2.3vh, 13px);
+    }
+
+    .kb-record-btn {
+      align-self: flex-start;
+      padding: 0.7vh 1.6vh;
+      min-height: 44px;
+      border: 1px solid #555555;
+      background: #101010;
+      color: #e0e0e0;
+      font: inherit;
+      font-size: clamp(11px, 2.3vh, 13px);
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .kb-record-btn:hover {
+      border-color: #888888;
+    }
+
+    .kb-record-btn.is-recording {
+      border-color: #e8e8e8;
+      color: #ffffff;
+      background: #2a2a2a;
+    }
+
+    .kb-record-btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
     .json-textarea {
       width: 100%;
       min-height: 28vh;
@@ -1911,7 +1944,8 @@
         This is the demo screen. Use "Exit demo" and the mode switch in the cogwheel menu. Press Tab to move
         between controls and Enter or Space to press them. Enter opens and closes a drawer, and Tab moves
         into its sub buttons. Arrow keys steer the joystick. Dragging empty space is a mouse move and never a
-        click. Escape also leaves the demo.
+        click. Escape also leaves the demo. Escape, Tab and Enter act as input while a visible control binds
+        them.
       </p>
       <div id="demo-stage" tabindex="-1"></div>
       <section id="demo-log-panel" class="demo-log-panel" aria-label="Input log">
@@ -3643,6 +3677,9 @@
         }
       }
 
+      // set while the keybind dialog records a key, so Esc / Tab reach the recorder
+      let modalKeyCapture = false;
+
       function modalFocusables() {
         return [...modalDialog.querySelectorAll("button, input, textarea, select, [href], [tabindex]:not([tabindex='-1'])")].filter(
           (el) => !el.disabled && el.getClientRects().length > 0
@@ -3654,6 +3691,8 @@
         if (modalGlobalListener) window.removeEventListener("keydown", modalGlobalListener);
         modalGlobalListener = (e) => {
           if (!modalBackdrop.classList.contains("is-open")) return;
+          // a dialog that is recording a key handles every press itself
+          if (modalKeyCapture) return;
           if (e.key === "Escape") {
             e.preventDefault();
             closeModal();
@@ -3677,6 +3716,7 @@
       }
 
       function closeModal() {
+        modalKeyCapture = false;
         if (modalKeyListener) {
           window.removeEventListener("keydown", modalKeyListener);
           modalKeyListener = null;
@@ -3761,6 +3801,10 @@
         if (code.startsWith("Digit")) return code.slice(5);
         if (code.startsWith("Numpad") && /^Numpad\d$/.test(code)) return `NP${code.slice(6)}`;
         if (/^F\d{1,2}$/.test(code)) return code;
+        // events without a code (some browsers and synthetic events) still resolve the big keys
+        if (key === "ESCAPE") return "ESC";
+        if (key === "TAB") return "TAB";
+        if (key === "ENTER") return "ENTER";
         return key || code || "UNKNOWN";
       }
 
@@ -4047,6 +4091,7 @@
 
       function openKeybindModal(ctrl, onSaved) {
         let draft = keybindsOf(ctrl);
+        let recording = false;
         let rerender = () => {};
         const conflicts = collectKeyConflicts(ctrl);
 
@@ -4056,7 +4101,7 @@
             const hint = document.createElement("div");
             hint.className = "kb-hint-bar";
             hint.textContent =
-              "Pick as many keys as you like (four or more is fine). The selection order is ignored and the combo is sorted by priority on save. Presses fire in ascending priority, releases in the reverse order. The wheel is a separate event, not a press or release.";
+              "Pick as many keys as you like (four or more is fine). The selection order is ignored and the combo is sorted by priority on save. Presses fire in ascending priority, releases in the reverse order. The wheel is a separate event, not a press or release. Esc, Tab and Enter can be bound too — click them below or use Record a key.";
             body.appendChild(hint);
 
             const selection = document.createElement("div");
@@ -4066,6 +4111,30 @@
             const conflictNote = document.createElement("div");
             conflictNote.className = "kb-conflict-note";
             body.appendChild(conflictNote);
+
+            // Esc / Tab / Enter cannot be captured passively (they drive the dialog), so the
+            // dialog offers an explicit recording mode that swallows every key press.
+            const recordBtn = document.createElement("button");
+            recordBtn.type = "button";
+            recordBtn.className = "kb-record-btn";
+            recordBtn.textContent = "Record a key…";
+            recordBtn.setAttribute("aria-pressed", "false");
+            recordBtn.setAttribute("aria-describedby", "kb-record-help");
+            const recordHelp = document.createElement("div");
+            recordHelp.id = "kb-record-help";
+            recordHelp.className = "kb-record-help";
+            recordHelp.textContent = "Records Esc, Tab and Enter as well.";
+            body.appendChild(recordBtn);
+            body.appendChild(recordHelp);
+
+            const setRecording = (next) => {
+              recording = next;
+              modalKeyCapture = next;
+              recordBtn.classList.toggle("is-recording", next);
+              recordBtn.setAttribute("aria-pressed", String(next));
+              recordBtn.textContent = next ? "Listening… press any key" : "Record a key…";
+            };
+            recordBtn.addEventListener("click", () => setRecording(!recording));
 
             const toggleKey = (val) => {
               draft = draft.includes(val) ? draft.filter((key) => key !== val) : [...draft, val];
@@ -4120,12 +4189,15 @@
             rerender();
 
             modalKeyListener = (e) => {
-              if (e.key === "Escape") {
-                closeModal();
-                return;
+              // Outside recording mode Escape closes the dialog and Tab / Enter keep their
+              // usual keyboard navigation behaviour.
+              if (!recording) {
+                if (e.key === "Escape") {
+                  closeModal();
+                  return;
+                }
+                if (e.key === "Tab" || e.key === "Enter") return;
               }
-              // Keep keyboard navigation and button activation working.
-              if (e.key === "Tab" || e.key === "Enter") return;
               e.preventDefault();
               if (e.repeat) return;
               const mapped = mapKeyboardEventCode(e);
@@ -5345,27 +5417,47 @@
         cogwheelBtn?.focus?.();
       }
 
+      /** Keys bound by the controls that are visible in the current demo mode. */
+      function demoBoundKeys() {
+        const keys = new Set();
+        forEachControl((ctrl) => {
+          if (!isControlActiveInMode(ctrl)) return;
+          keybindsOf(ctrl).forEach((key) => {
+            keys.add(key);
+          });
+        });
+        return keys;
+      }
+
+      const RESERVED_DEMO_KEYS = new Set(["ESC", "TAB", "ENTER"]);
+
       function bindDemoInput() {
         const onKeyDown = (e) => {
-          if (e.key === "Escape") {
-            if (state.menuOpen) closeContextMenu();
-            else closeDemo();
-            return;
-          }
-          // Tab (and the browser's own shortcuts) must keep working for keyboard users.
-          if (e.key === "Tab") return;
-          if (e.target && e.target.closest && e.target.closest(".demo-log-panel, #cogwheel-context-menu")) return;
+          const inMenu = Boolean(e.target?.closest?.("#cogwheel-context-menu"));
           const mapped = mapKeyboardEventCode(e);
-          if (!mapped || mapped === "UNKNOWN" || mapped === "TAB") return;
+          if (RESERVED_DEMO_KEYS.has(mapped)) {
+            const bound = !inMenu && demoBoundKeys().has(mapped);
+            if (!bound) {
+              // Esc leaves the demo, Tab moves focus and Enter activates the focused control
+              if (mapped === "ESC") {
+                if (state.menuOpen) closeContextMenu();
+                else closeDemo();
+              }
+              return;
+            }
+          }
+          if (e.target?.closest?.(".demo-log-panel")) return;
+          if (!mapped || mapped === "UNKNOWN") return;
           e.preventDefault();
           if (e.repeat) return;
           demoPressKey(mapped, "input");
         };
 
         const onKeyUp = (e) => {
-          if (e.key === "Tab") return;
           const mapped = mapKeyboardEventCode(e);
-          if (!mapped || mapped === "UNKNOWN" || mapped === "TAB") return;
+          if (!mapped || mapped === "UNKNOWN") return;
+          if (RESERVED_DEMO_KEYS.has(mapped) && !demoBoundKeys().has(mapped)) return;
+          if (!demoHeldKeySet().has(mapped)) return;
           e.preventDefault();
           demoReleaseKey(mapped, "input");
         };
