@@ -102,7 +102,8 @@ Minecraft 1.21.11（2025-12-09 リリース）で、設定画面は次のよう�
 | 映像設定の Texture Filtering | **1.21.11-pre1 で追加＝ある** | `Options` §History |
 | Cloud Distance・Anisotropic Filtering・Chunk Fade | **1.21.11 にある**（1.21.6／25w44a） | 同上 |
 | Improved Transparency・Improve Fog・Graphics API | **26.x の後発** | 同上 |
-| **Essential の列** | **ポーズ画面の右側**。左側には回転するプレイヤーの 3D モデルとカスタマイズ（ワードローブ）のボタン | **利用者の画面** |
+| **Essential の列** | **右側に幅 104px の縦列**（タイトル・ポーズ共通）。並びは Host / Invite・Social・Wardrobe・Pictures・Settings（タイトルだけ Account） | ソース |
+| **Essential の左側** | スキンを着たプレイヤーの **3D モデル（高さ 120px）** と、その **9px 下の Wardrobe ボタン** | ソース |
 | Essential の対応版 | **1.5.2**（Fabric / Forge / NeoForge） | `essential.gg/downloads` |
 | Essential のソース | **ライセンス上、参考にできない**（監査のみ可） | `essential.gg/wiki/essential-mod-source` |
 
@@ -111,10 +112,11 @@ Minecraft 1.21.11（2025-12-09 リリース）で、設定画面は次のよう�
 | 未確認 | いま分かっていること | 確かめ方 |
 | :--- | :--- | :--- |
 | See-Through Leaves・Weather Effect Radius の**区切り** | 存在は確定。`Display` か `Quality & Performance` かだけ不明（いまは後者に置いている） | 1.21.11 の映像設定を上から撮る |
-| タイトル画面の Essential の列の左右 | ポーズ画面は右と確認。タイトル画面も右と**推定**している | タイトル画面のスクリーンショット |
 | See-Through Leaves の**並び順** | 区切りは未確認のうえ、区切りの中の位置も未確認 | 1.21.11 の映像設定を上から撮る |
 
 既定値の細部（GUI Scale・描画距離の上限）は画面サイズで変わるため、未確認ではなく**環境依存**として扱い、実装時に画面から決めます。
+
+**並び順の厳密な一致は優先度を下げています**（ADR-0006 決定 8）。将来 Mod 機能でレイアウトと設定の並びを利用者が変えられるようにするため、要素が揃っていることを優先します。
 
 推測で埋めない方針（ADR-0006 ⑥）は変えていません。**分かったものは `確認済み`、26.x の後発は `後発`、分からないものは `未確認` のまま**にしています。
 

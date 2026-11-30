@@ -20,6 +20,7 @@ meta:
   added_ui: "Essential Mod（バージョンは画面ごとに書く。未確認の箇所は verify: 未確認）"
   updated: "2026-11-28"
   deep_research: "2026-11-28 に追加調査。バージョン履歴（25w41a〜26.4）で各項目の追加版を裏取りし、verify を更新した"
+  order_priority: "並び順の厳密な一致は優先度を下げる。将来 Mod でレイアウトと設定の並びを変えられるようにするため、要素が揃っていることを優先する（ADR-0006 決定 8）"
   language: ja
   source_docs:
     - "docs/research/minecraft-1.21.11-menus_RESEARCH.md"
@@ -1296,7 +1297,7 @@ screens:
     when: "Options > Resource Packs..."
     layout:
       title: "Select Resource Packs"
-      hint: "上に「Drag and drop files into this window to add packs」の案内と、横長の入力欄（検索）"
+      hint: "上に「Drag and drop files into this window to add packs」の案内と、検索欄（利用者の確認で検索欄と確定）"
       panels: "左が Available、右が Selected。各行にアイコン・名前・説明。選ぶと右へ移る"
       footer: "最下部に Open Pack Folder と Done"
     buttons:
@@ -1341,27 +1342,39 @@ essential:
   title:
     name: { en: "Essential buttons on title screen", ja: "タイトル画面の Essential" }
     layout:
-      position: "タイトル画面の右側に縦並び（ボタン幅は Minecraft と同じ）。※左右はポーズ画面の確認からの推定"
-      extra: "フレンドのオンライン表示、新着があるボタンに NEW の印"
+      position: "右側に幅 104px の縦列。右端から 5px 以上あけ、Minecraft の上端ボタンと下端ボタンの中間に置く"
+      spacing: "ボタンは 80×20px、縦の間隔は 4px。文字は左寄せ、アイコンは右寄せ"
+      compact: "幅が足りないとき、または設定で MINIMAL を選んだときは、20px のアイコンだけに畳む（説明はホバーで左に出る）"
+      extra: "未読メッセージ数・BETA・更新ありの印がボタンの左に付く"
     buttons:
-      - { id: host, label: { en: "Host", ja: "ホスト" }, opens: essential_host, status: 保留, reason: "つなぐ先が無い（サーバーを持たない）" }
-      - { id: social, label: { en: "Social", ja: "ソーシャル" }, opens: essential_social, status: 保留 }
+      - { id: host, label: { en: "Host / Invite", ja: "ホスト／招待" }, opens: essential_host, status: 保留, reason: "つなぐ先が無い（サーバーを持たない）。招待できる相手がいれば Invite、いなければ Host" }
+      - { id: social, label: { en: "Social", ja: "ソーシャル" }, opens: essential_social, status: 保留, flag: "未読メッセージ数" }
       - { id: wardrobe, label: { en: "Wardrobe", ja: "ワードローブ" }, opens: essential_wardrobe, status: 保留 }
       - { id: pictures, label: { en: "Pictures", ja: "ピクチャ" }, opens: essential_pictures, status: 保留 }
-    source: "essential.gg/wiki（Key Binds・Start Hosting）、Essential の UI 改善の記述、公式 Wiki の画像"
+      - { id: settings, label: { en: "Settings", ja: "設定" }, opens: essential_settings, status: 実装, flag: "BETA / 更新あり" }
+      - { id: account, label: { en: "Account", ja: "アカウント" }, status: 対象外, reason: "アカウントを持たない（タイトル画面にだけ出る）" }
+    left_panel:
+      player: "左半分の中央に、スキンを着たプレイヤーの 3D モデル（高さ 120px）。ゆっくり回る"
+      button: "その 9px 下に Wardrobe ボタン（80×20、左寄せの文字と右寄せのアイコン）"
+      flags: "Wardrobe の右上に NEW、下にセールの案内（あれば）"
+    source: "Essential のソース（SparkUniverse/Essential-Mod、RightSideBarNew.kt・LeftSideBar.kt・PauseMenuDisplay.kt。参照許可は ADR-0006 決定 7）"
 
   pause:
     name: { en: "Essential buttons on game menu", ja: "ポーズ画面の Essential" }
     layout:
-      position: "ポーズ画面の右側に Essential の縦列。Minecraft のボタン列とは別の列にする（利用者の画面で確認）"
-      left_panel: "左側に回転するプレイヤーの 3D モデルと、スキン・装飾のカスタマイズ（ワードローブ）へ入るボタンを置く（利用者の画面で確認）"
+      position: "右側に幅 104px の縦列（Minecraft のボタン列とは別）。上端ボタンと下端ボタンの中間に置く"
+      spacing: "ボタンは 80×20px、縦の間隔は 4px。文字は左寄せ、アイコンは右寄せ"
+      compact: "幅が足りないときは 20px のアイコンだけに畳む"
+      left_panel: "左半分の中央にプレイヤーの 3D モデル（高さ 120px）。その 9px 下に Wardrobe ボタン（80×20）"
+      differs: "タイトル画面との違いは Account ボタンが無いことだけ。並びは Host / Social / Wardrobe / Pictures / Settings"
     buttons:
-      - { id: essential_menu, label: { en: "Essential", ja: "Essential" }, status: 保留, reason: "開いた先の機能（友だち・ワールドの公開）が未実装" }
-      - { id: host_world, label: { en: "Host World", ja: "ワールドを公開" }, opens: essential_host, status: 保留 }
-      - { id: screenshots, label: { en: "Screenshot Manager", ja: "スクリーンショット" }, opens: essential_pictures, status: 保留 }
-      - { id: customize, label: { en: "Customize", ja: "カスタマイズ" }, opens: essential_wardrobe, status: 保留, reason: "左のプレイヤーの 3D 表示に付くボタン" }
-      - { id: settings, label: { en: "Settings", ja: "設定" }, opens: essential_settings, status: 実装 }
-    source: "利用者の画面（2026-11-30、1.21.11 + Essential）、Essential の UI 改善の記述（Pause menu: Essential button / Host World / Screenshot Manager / Settings access）"
+      - { id: host, label: { en: "Host / Invite", ja: "ホスト／招待" }, opens: essential_host, status: 保留, reason: "サーバーを持たない。招待できる相手がいれば Invite、いなければ Host" }
+      - { id: social, label: { en: "Social", ja: "ソーシャル" }, opens: essential_social, status: 保留, flag: "未読メッセージ数" }
+      - { id: wardrobe, label: { en: "Wardrobe", ja: "ワードローブ" }, opens: essential_wardrobe, status: 保留 }
+      - { id: pictures, label: { en: "Pictures", ja: "ピクチャ" }, opens: essential_pictures, status: 保留 }
+      - { id: settings, label: { en: "Settings", ja: "設定" }, opens: essential_settings, status: 実装, flag: "BETA / 更新あり" }
+      - { id: wardrobe_below_player, label: { en: "Wardrobe (under the player)", ja: "プレイヤーの下のワードローブ" }, opens: essential_wardrobe, status: 保留, reason: "左の 3D プレイヤーの下にあるボタン（ソースで確認）" }
+    source: "Essential のソース（RightSideBarNew.kt・LeftSideBar.kt・PauseMenuDisplay.kt。参照許可は ADR-0006 決定 7）、利用者の画面（2026-11-30）"
 
   social:
     name: { en: "Social Menu", ja: "ソーシャルメニュー" }

@@ -79,3 +79,43 @@ Essential は「サーバーが無くても友だちと遊べる」ための MOD
 | ホスト・フレンドの招待 | 保留（無効で表示） | サーバーを持たない。押せないボタンは理由を添えて `disabled` にする |
 
 **見た目は再現し、機能は理由付きで無効にする**のが基本方針です（[ADR-0006](../adr/0006-minecraft-12111-screens-and-essential-menus.md)）。
+
+## 5. ソースコードで確認したこと（2026-11-30）
+
+利用者が Spark Universe（Essential の権利者。リポジトリは `SparkUniverse/Essential-Mod`、main ブランチ）から、
+このサイトでの参照許可を得たとのこと（利用者の申告。当方では契約書を確認していない）。許可の理由は
+「Java / Kotlin と TypeScript で言語が違うため流用にならない」という説明。
+範囲は [ADR-0006](../adr/0006-minecraft-12111-screens-and-essential-menus.md) 決定 7 のとおり
+**画面の事実の確認に限り、コードとアセットは写さない**。
+
+読んだファイルは 3 つです。確認できた事実だけを書きます。
+
+### 5.1 右の列（`RightSideBarNew.kt`）
+
+- 列の幅は **104px**、右端から最低 **5px** あける（`PauseMenuDisplay.kt` の `fullRightMenuPixelWidth` と `rightMenuMinPadding`）。
+- ボタンは **80×20px**、縦の間隔は **4px**、列は右寄せ。文字は左寄せ、アイコンは右寄せ。
+- 並びは上から **Invite / Host（どちらか 1 つ）→ Social → Wardrobe → Pictures → Settings → Account**。
+  - Invite と Host は同じ場所に入れ替わる（招待できる相手がいれば Invite、いなければ Host、どちらも無ければ余白）。
+  - **Account はタイトル画面だけ**（`menuType == MenuType.MAIN` のときだけ追加）。
+  - Social の左に未読メッセージ数、Settings の左に BETA・更新ありの印が付く。
+- 画面の幅が足りないとき、または設定が MINIMAL のときは、**20px のアイコンだけに畳む**
+  （説明はホバーで左に出す）。
+
+### 5.2 左の列（`LeftSideBar.kt`）
+
+- 左半分（幅 50%）の中央に、**スキンを着たプレイヤーの 3D モデル**（高さ **120px**）。
+- その **9px 下**に **Wardrobe ボタン（80×20）**。文字は左寄せ、アイコンは右寄せ。
+- Wardrobe の右上に **NEW**（新着の装飾があるとき）、下にセールの案内（セール中だけ）。
+- **利用者の記憶にあった「スキンカスタマイズボタン」は、ソースでは Wardrobe ボタン**でした。名前だけが違います。
+
+### 5.3 画面の種類（`PauseMenuDisplay.kt`）
+
+- Essential は画面を 3 種類に分ける（`MenuType`）: **MAIN（タイトル）/ SINGLEPLAYER / SERVER**。
+- 左の列と右の列は、タイトル画面とポーズ画面の両方に付く。違いは **Account ボタンの有無**だけ。
+
+### 5.4 この確認で変えたこと
+
+- `screens.yml` の `essential.title` / `essential.pause` のボタンを、Wiki の説明（Host World / Screenshot Manager など）から
+  **ソースの実際の名前と並び**に置き換えた。
+- 左の 3D プレイヤーと Wardrobe ボタンの寸法・間隔を書き足した。
+- タイトル画面の列の左右は「推定」ではなく**確定**（ソースで右と確認）。
