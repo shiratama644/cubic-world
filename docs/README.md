@@ -10,7 +10,7 @@
 | いま何をするか・どこまで進んだか | [`task-list.md`](./task-list.md) | [`planning/`](./planning/README.md) |
 | 何を作るか（目的・非目標・用語） | [`arch/product.md`](./arch/product.md) | [ADR-0001](./adr/0001-touch-controls-as-input-mapping.md) |
 | 操作系（入力モデル） | [`arch/input.md`](./arch/input.md) | [`research/mojolauncher-input_RESEARCH.md`](./research/mojolauncher-input_RESEARCH.md)、[`research/minecraft-controls_RESEARCH.md`](./research/minecraft-controls_RESEARCH.md)、ADR-0003・ADR-0004 |
-| コントロールマップ編集画面・デモ（試作） | [`arch/controlmap.md`](./arch/controlmap.md) | [`../upload/controlmap.html`](../upload/controlmap.html) |
+| コントロールマップ編集画面・デモ（試作） | [`arch/controlmap.md`](./arch/controlmap.md) | [`../sandbox/controlmap.html`](../sandbox/controlmap.html) |
 | ゲーム全体の設定と Esc メニュー | [`arch/settings.md`](./arch/settings.md) | [ADR-0005](./adr/0005-settings-and-menu-before-game.md) |
 | どう作るか（構成・責務・環境） | [`arch/architecture.md`](./arch/architecture.md) | [`ops/`](./ops/index.md) |
 | なぜそう決めたか | [`adr/`](./adr/README.md) | [`research/`](./research/README.md) |

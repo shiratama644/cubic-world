@@ -4,7 +4,7 @@
 
 cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリです。Vite + React + Babylon.js を予定し、静的成果物を Cloudflare Pages で公開します。
 現在は**入力層（コントロールマップ）の仕様と試作**まで進んでいます。アプリ本体（Vite + React + Babylon.js）のコードはまだ無く、
-動くものは単一 HTML の試作 [`../../upload/controlmap.html`](../../upload/controlmap.html) だけです。
+動くものは単一 HTML の試作 [`../../sandbox/controlmap.html`](../../sandbox/controlmap.html) だけです。
 
 ## 実装・変更時に守ること
 
@@ -32,6 +32,6 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | :--- | :--- |
 | [product.md](./product.md) | 目的・対象・最初のマイルストーン・非目標・用語 |
 | [input.md](./input.md) | 入力モデル。ゲーム本体はキーボード・マウスだけを受け取り、画面コントロールは変換層になる。特殊ボタン、grab 状態と「カーソルを表示する」による判定、既定値、実装上の注意 |
-| [controlmap.md](./controlmap.md) | コントロールマップ編集画面とデモ（試作 `upload/controlmap.html`）の機能・操作・アクセシビリティ・T12 で変わる点 |
+| [controlmap.md](./controlmap.md) | コントロールマップ編集画面とデモ（試作 `sandbox/controlmap.html`）の機能・操作・アクセシビリティ・T12 で変わる点 |
 | [settings.md](./settings.md) | ゲーム全体の設定の正本。保存形式・型・項目（描画・操作・カスタマイズ）と既定値・効かせ方・テスト方針 |
 | [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |

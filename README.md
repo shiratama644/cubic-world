@@ -2,7 +2,7 @@
 
 ブラウザで動く 3D・ボクセル系の Web アプリ。Vite + React + Babylon.js で構成し、静的な成果物を Cloudflare Pages で公開する。
 
-> 現在は**入力層（コントロールマップ）の仕様と試作**まで進んだ状態です。動くものは単一 HTML の [upload/controlmap.html](upload/controlmap.html)（編集画面とデモ）だけで、アプリ本体のコードと依存はまだ入っていません。最初の実装タスクは [docs/task-list.md](docs/task-list.md) の T1 にあります。
+> 現在は**入力層（コントロールマップ）の仕様と試作**まで進んだ状態です。動くものは単一 HTML の [sandbox/controlmap.html](sandbox/controlmap.html)（編集画面とデモ）だけで、アプリ本体のコードと依存はまだ入っていません。最初の実装タスクは [docs/task-list.md](docs/task-list.md) の T1 にあります。
 
 ## 技術構成
 
@@ -42,7 +42,7 @@ bun run knip                    # 未使用コード・依存
 
 ## デモ: コントロールマップ編集画面
 
-[`upload/controlmap.html`](upload/controlmap.html) は、モバイル対応時に使う**コントロールマップのカスタマイズ画面**を単一 HTML で動かす試作です。ビルド不要で、ブラウザで直接開けば動作します（GSAP と iro.js を CDN から読み込みます）。
+[`sandbox/controlmap.html`](sandbox/controlmap.html) は、モバイル対応時に使う**コントロールマップのカスタマイズ画面**を単一 HTML で動かす試作です。ビルド不要で、ブラウザで直接開けば動作します（GSAP と iro.js を CDN から読み込みます）。
 
 このゲーム本来の操作は**キーボードとマウス**で、画面コントロールはその後ろに付く**変換層**です（ゲーム本体はタッチを知りません）。操作系の仕様は [`docs/arch/input.md`](docs/arch/input.md)、編集画面とデモの仕様は [`docs/arch/controlmap.md`](docs/arch/controlmap.md)、決定の理由は [ADR-0001](docs/adr/0001-touch-controls-as-input-mapping.md) と [ADR-0004](docs/adr/0004-mojolauncher-input-layer-as-reference.md)、操作の一覧と根拠は [`docs/research/`](docs/research/README.md) にあります。
 

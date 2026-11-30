@@ -1,7 +1,7 @@
 # コントロールマップ編集画面（試作）
 
 画面コントロールを**キーボード・マウスの入力へ読み替える**変換層の編集画面と、その動作確認用のデモの仕様です。
-実物は単一 HTML の [`upload/controlmap.html`](../../upload/controlmap.html)。入力モデルそのものは [`input.md`](./input.md)、
+実物は単一 HTML の [`sandbox/controlmap.html`](../../sandbox/controlmap.html)。入力モデルそのものは [`input.md`](./input.md)、
 判断の理由は [ADR-0001](../adr/0001-touch-controls-as-input-mapping.md)・[ADR-0004](../adr/0004-mojolauncher-input-layer-as-reference.md) にあります。
 
 ## 1. 位置づけ

@@ -10,7 +10,7 @@ cubic-world/
 ├── README.md            # 概要・セットアップ・デプロイの入口
 ├── .agent/              # Agent 設定（rules / skills / hooks / agents / commands）
 ├── docs/                # 仕様・計画・調査・監査・運用・進捗
-├── upload/              # 単一 HTML の試作（controlmap.html = 入力層の編集画面とデモ）
+├── sandbox/             # 単一 HTML の試作（controlmap.html = 入力層の編集画面とデモ）
 ├── scripts/             # 検証ゲート（bun run check の 9 本）と運用 CLI
 ├── .githooks/           # pre-commit（bun run check）と commit-msg
 ├── .github/             # CI・依存レビュー・Dependabot・SECURITY.md
@@ -22,13 +22,15 @@ cubic-world/
 └── Makefile             # bun run への互換入口
 ```
 
+`sandbox/` は旧 `upload/` です（2026-11-28 に改名）。中身と役割は変わっていません。
+
 ## 2. 責務の分担
 
 | 層 | 実体 | 責務 |
 | :--- | :--- | :--- |
 | 指示 | `AGENTS.md`・`.agent/` | 進め方の規約、分野別の手順、トリガー別のチェック |
 | 記録 | `docs/` | 仕様・計画・進捗・判断（`task-list.md` が正本） |
-| 試作 | `upload/` | ビルド不要の単一 HTML。入力層（コントロールマップ）の編集画面とデモ。仕様は [`input.md`](./input.md) |
+| 試作 | `sandbox/` | ビルド不要の単一 HTML。入力層（コントロールマップ）の編集画面とデモ。仕様は [`input.md`](./input.md) |
 | 検証 | `scripts/`・`.githooks/`・`.github/workflows/` | ローカルと CI で同じゲートを通す |
 | 依存 | `package.json`・`bun.lock` | 実行環境の再現 |
 
