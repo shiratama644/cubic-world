@@ -21,3 +21,4 @@ research/
 | 文書 | 内容 | 状態 |
 | :--- | :--- | :--- |
 | [`mojolauncher-input_RESEARCH.md`](./mojolauncher-input_RESEARCH.md) | MojoLauncher の入力変換層をソース全読で確定（ボタン・特殊キー・ジョイスティック・タッチのジェスチャ・保存形式）と、再現方針 | 採用（[ADR-0004](../adr/0004-mojolauncher-input-layer-as-reference.md)）。実装は T12 |
+| [`minecraft-controls_RESEARCH.md`](./minecraft-controls_RESEARCH.md) | Minecraft Java Edition の既定操作の一覧と、画面コントロールでの表現（キー／特殊ボタン／ジェスチャ）。特殊ボタンを 5 種に絞る根拠 | 採用（[`../arch/input.md`](../arch/input.md) §4） |

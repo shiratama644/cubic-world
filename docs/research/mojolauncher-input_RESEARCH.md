@@ -271,13 +271,14 @@ flowchart TB
 
 ### 10.5 特殊ボタンはマウス 3 種とホイール 2 種だけ
 
-MojoLauncher は 10 種類ですが、cubic-world では次の理由で **5 種類（＋任意の GUI）** に絞ります。
+MojoLauncher は 10 種類ですが、cubic-world では次の理由で **マウス 3 種とホイール 2 種の 5 種類**に絞ります。
+Minecraft の既定操作の分類は [`minecraft-controls_RESEARCH.md`](./minecraft-controls_RESEARCH.md) §5〜§6 にあります。
 
 | MojoLauncher の特殊ボタン | cubic-world での扱い |
 | :--- | :--- |
 | `Mouse pri` / `sec` / `mid` | **採用**（キーでは表現できない） |
 | `Scroll up` / `down` | **採用**（同上。離した瞬間に 1 段） |
-| `GUI`（コントロール表示の切替） | **任意で採用**（ゲームのキーではない画面側の動作） |
+| `GUI`（コントロール表示の切替） | **不採用**: Minecraft の `F1` は HUD を隠すキーで、画面コントロールを隠す操作ではない。表示の切替は設定画面から行う |
 | `Keyboard` | **不採用**: チャットは Minecraft と同じく `T` を送ればよい。ソフトキーボードは、ゲームが入力欄にフォーカスしたときにブラウザが出す |
 | `Keyboard pan` | **不採用**: 上と同じ理由。画面の押し上げはページ側（`visualViewport`）で扱う |
 | `Virtual mouse` | **不採用**: カーソルの動かし方は**ゲーム全体の設定のトグル「マウスを表示する」**に置く（§10.1） |
