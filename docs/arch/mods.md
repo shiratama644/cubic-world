@@ -12,7 +12,9 @@ Minecraft (Fabric) と同じ**考え方**で、画面・設定・キー・翻訳
 | 目標 | この仕様での実現 |
 | :--- | :--- |
 | 設定項目を足す | `settings` レジストリに `SettingDefinition` を登録する |
-| 画面を足す | `screens` レジストリに `ScreenSpec` を登録する |
+| 画面を足す | `screens` レジストリに `ScreenSpec` を登録する（データ画面） |
+| **独自の UI を作る** | `screens.register(id, { kind: "custom", widget })` でコンポーネントを登録する（Sodium 型。§7.5） |
+| 既存の画面を置き換える | `screens.replace("cubicworld:options_video", spec)`（`screen.replace` の承認が要る） |
 | 並びを変える | `LayoutOverride`（利用者の操作・Mod の既定値の両方） |
 | 見た目を変える | `widgets` レジストリの型を差し替える／変換器で要素を加工する |
 | キーを足す | `keybinds` レジストリに登録する（競合は自動で印を付ける） |
@@ -90,7 +92,7 @@ interface Registry<T> {
 | :--- | :--- | :--- |
 | `settings` | `SettingDefinition` | 設定項目。画面の行はここから自動で作る |
 | `screens` | `ScreenSpec` | 画面。要素の並び・スロット・開く先 |
-| `widgets` | `WidgetFactory` | 行の見た目（スライダー・トグル・選択肢・キー入力・ボタン） |
+| `widgets` | `WidgetFactory` | 行の部品（スライダー・トグル・選択肢・キー入力・ボタン。`role: "row"`）と、**画面まるごとの部品**（`role: "screen"`。§7.5） |
 | `keybinds` | `KeybindDefinition` | キーの割り当てと競合の検出 |
 | `i18n` | `TranslationTable` | 言語ごとの文言。共通文言は `cubicworld:common.*`、インラインのラベルは自動でキーになる（[`i18n.md`](./i18n.md)） |
 
@@ -116,6 +118,15 @@ interface Registry<T> {
 ## 7. 画面のデータ形式（パックの YAML → `ScreenSpec` へコンパイル）
 
 判断の理由は [ADR-0008](../adr/0008-pack-format-compiles-to-screen-spec.md)。**人が書く形式と実行時の形を分けます。**
+
+画面の作り方は 3 つあり、どれも `screens` レジストリの同じ ID 空間に載ります
+（[ADR-0011](../adr/0011-mods-provide-own-ui.md)）。
+
+| 種類 | 何で作るか | 並び替えの対象 | 例 |
+| :--- | :--- | :--- | :--- |
+| **データ画面**（`kind: "data"`） | パックの YAML（この節） | なる（`LayoutOverride`） | コアの Options・映像設定 |
+| **独自画面**（`kind: "custom"`） | Mod のコンポーネント（§7.5） | ならない | Sodium 型のレンダラ設定 |
+| **差し替え** | 既存 ID の実体を `replace` する | 差し替え先の種類に従う | コアの映像設定を自前画面にする |
 
 | 層 | 形式 | 誰が書くか | 実行時に使うか |
 | :--- | :--- | :--- | :--- |
@@ -198,13 +209,51 @@ interface ElementSpec {
 4. `column` は `0 <= column < columns`、`column + span <= columns`。
 5. 知らないキーがあれば変換しない（例外）。半分だけ作った `ScreenSpec` を登録しない。
 
-### 7.4 並びの上書き
+### 7.4 並びの上書き（データ画面の補助機能）
+
+**データ画面の行を利用者が並べ替えるための機能**です。Mod の主な拡張手段ではありません
+（Mod が画面を作るなら §7.5 の独自画面。独自画面には適用しません）。
 
 - 利用者の並べ替えは `cubicworld:layout` に `LayoutOverride` として保存し（形は §9）、
   内蔵パックの既定より**利用者の設定を優先**する（Mod が既定を変えても利用者の変更は消さない）。
 - 上書きは **`ScreenSpec` ではなくパック形式の並び**に対して行う（人が読める差分になる）。
 - 画面の `spec` は 1 画面 1 ファイル（内蔵パックは `content/screens/*.yml` に分割して同梱している）。
 - 配置の計算（`columns` / `fill` / `span`）はパック形式の情報だけで決まるので、上書きも同じ規則で再計算できる。
+
+### 7.5 独自画面（`kind: "custom"`）— Sodium 型の UI
+
+データ画面が「設定を並べる画面」の近道なのに対し、**独自画面は Mod が画面をまるごと作ります**
+（[ADR-0011](../adr/0011-mods-provide-own-ui.md)）。
+
+```js
+export default function (ctx) {
+  // 画面まるごとの部品を登録する（role: "screen"）
+  ctx.registries.widgets.register("example_mod:renderer_settings", {
+    role: "screen",
+    mount: (props) => props.react.createElement(RendererSettings, props),
+  })
+
+  // 画面として登録する。入口は Options のボタンなどから opens で指す
+  ctx.registries.screens.register("example_mod:renderer_settings", {
+    kind: "custom",
+    widget: "example_mod:renderer_settings",
+    titleKey: "example_mod:screen.renderer_settings.title",
+  })
+}
+```
+
+- **既存の入口を壊さずに置き換える**: `ctx.registries.screens.replace("cubicworld:options_video", spec)`。
+  Options の「Video Settings...」はそのままの ID を指し、実体だけが差し替わる。Mod を無効にすれば元の画面に戻る。
+- **渡されるもの**（`ScreenProps`）: `id` / `params` / `close()` / `open()` / `t()` / `settings`（`get` `set` `watch` `batch`）/
+  `storage(name)` / `ui`（共通部品。任意） / `react`（ホストの React） / `theme` / `log`。
+  コアの内部モジュールは渡さない（[ADR-0007](../adr/0007-mod-ready-core.md) 決定 6）。
+- **React はホストのもの**（`props.react`）を使う。Mod が自前で bundle するとフックの文脈が分かれて壊れる。
+- **確定前の変更**は `settings.batch(fn)` で作る（Apply / Undo 用）。`batch` の外での `set` は即時に反映・保存される。
+- **見た目の隔離**: `[data-mod="<modid>"]` の下に描き、CSS はその配下に限定する。テーマ（CSS 変数）は継承するが上書きはできない。
+- **失敗しても落とさない**: 描画中の例外はエラーバウンダリが受け止め、「この画面は表示できません（Mod 名）」と戻るボタンを出す。
+  同時にその Mod を無効化し、ログに残す（§11）。
+- **権限**: 独自画面の登録は `ui.custom`、既存画面の差し替えは `screen.replace`（**既定は拒否**）、
+  コアの設定の書き換えは `settings.write`（§10）。
 
 ## 8. 設定の定義
 
@@ -244,6 +293,9 @@ interface SettingDefinition {
 | `settings.define` | 設定項目を足す | 許可（承認画面で確認） |
 | `settings.override` | 既存の既定値を変える | **拒否**（明示承認） |
 | `widget.register` | 行の見た目を足す | 許可 |
+| `ui.custom` | 独自画面（`kind: "custom"`）を登録する | 許可（承認画面で確認） |
+| `screen.replace` | 既存の画面 ID を差し替える | **拒否**（明示承認） |
+| `settings.write` | コアの設定値を書き換える | 許可（承認画面で確認） |
 | `storage` | 自分のストアを持つ | 許可 |
 | `network` | 外部と通信する | **拒否** |
 | `files` | ファイルを読む・書く | 拒否 |
@@ -256,6 +308,8 @@ interface SettingDefinition {
 - manifest が壊れている / 依存が無い / ID が重複 → **その Mod だけ無効**、理由を一覧に出す。
 - `preInit` で例外 → **その Mod の登録を全部捨てる**（半端な状態を残さない）。
 - 実行中に例外 → その Mod を無効化し、画面は**その Mod を除いた状態**で組み直す。
+- **独自画面の描画中に例外** → エラーバウンダリが受け止め、その画面をマウント解除して
+  「この画面は表示できません（Mod 名）」と元の画面へ戻るボタンを出す（アプリは落とさない）。
 - どの場合も**アプリは落とさない**。エラーは Mod 画面とコンソールに出す。
 
 ## 12. API のバージョン
@@ -317,17 +371,21 @@ ctx.events.transform("settings:render-row", (row) => {
 - レンダラ（Babylon.js の描画パイプライン）の差し替え
 - 専用サーバー・マルチプレイの同期
 - 別プロセス・Worker・iframe でのサンドボックス実行
-- バイトコードや関数の書き換え（Mixin 相当）— **変換器とデータで代替する**
+- バイトコードや関数の書き換え（Mixin 相当）— 変換器・データ・**レジストリの `replace`** で代替する
+  （Sodium は Mixin で「Video Settings」の遷移先を差し替えているが、本設計では `screens.replace` で同じことをする）
 
 必要になった時点で新しい ADR を足します（[ADR-0007](../adr/0007-mod-ready-core.md) 決定 10）。
 
 ## 16. コアを書く人のチェックリスト
 
-- [ ] 画面を**直接 JSX で書いていない**（パックの YAML に書き、`compileScreen` に `ScreenSpec` を作らせている）
+- [ ] データ画面を**直接 JSX で書いていない**（パックの YAML に書き、`compileScreen` に `ScreenSpec` を作らせている。
+  画面まるごとの独自 UI は `kind: "custom"` として登録する）
 - [ ] 画面の配置を**変換器の特例で解決していない**（`columns` / `fill` / `slot` / `span` で表している）
 - [ ] 設定を**画面のコードに直書きしていない**（`SettingDefinition` から作っている）
 - [ ] コア専用の分岐（`if (id === "cubicworld:...")`）を**画面側に書いていない**
 - [ ] ID は名前空間付きで、**公開した ID を変えていない**
 - [ ] 新しい拡張点を足したら、**この文書と API のバージョン**を同じ変更で更新した
 - [ ] 文言を**コードに直書きしていない**（パックのインラインか `i18n` のキー。[`i18n.md`](./i18n.md)）
+- [ ] 独自画面（`kind: "custom"`）で **`props.react` を使い**、自前の React を持ち込んでいない
+- [ ] 独自画面を**エラーバウンダリで包んでいる**（描画中の例外でアプリを落とさない）
 - [ ] 保存は名前空間付きで、**知らない ID を捨てていない**
