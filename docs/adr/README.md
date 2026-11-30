@@ -24,3 +24,4 @@
 | [ADR-0010](./0010-i18n-inline-labels-with-registry.md) | 文言はインライン既定と i18n レジストリの併用（ハイブリッド）にする | accepted | 2026-11-30 |
 | [ADR-0011](./0011-mods-provide-own-ui.md) | Mod は独自の UI（画面まるごと）を登録・差し替えできるようにする | accepted | 2026-11-30 |
 | [ADR-0012](./0012-two-tier-mod-trust.md) | Mod を 2 層（信頼済み Mod / サンドボックスパック）に分け、受領仕様は第 2 層の設計図にする | accepted | 2026-11-30 |
+| [ADR-0013](./0013-mod-api-v1.md) | Mod API v1 を固める（Manifest・ID・ライフサイクル・権限・画面・保存） | accepted | 2026-11-30 |

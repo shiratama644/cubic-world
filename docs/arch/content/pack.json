@@ -1,9 +1,10 @@
 {
+  "schema_version": 1,
   "id": "cubicworld",
   "name": "Core content (Minecraft 1.21.11 + Essential)",
   "version": "1.0.0",
-  "api": 1,
-  "kind": "pack",
+  "api_compatibility": "^1.0.0",
+  "mod_type": "data",
   "files": [
     "meta.yml",
     "storage.yml",

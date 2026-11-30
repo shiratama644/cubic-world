@@ -182,6 +182,12 @@ function checkScreen(id: string, screen: Bag, allowed: Set<string>, problems: st
   }
 }
 
+/** API の版は SemVer の範囲で、v1 系だけを受ける（ADR-0013）。 */
+function checkApi(value: unknown, problems: string[]): void {
+  if (typeof value !== "string" || !/^\^?1\.\d+(\.\d+)?$/.test(value))
+    problems.push(`api_compatibility は ^1.x の形で書く: ${String(value)}`)
+}
+
 /** 保存のキーと版の持ち方を確かめる（ADR-0009）。 */
 function checkStorage(storage: Bag, problems: string[]): void {
   const shape = /^[a-z0-9_-]{2,32}:[a-z0-9_./-]{1,64}$/
@@ -237,9 +243,11 @@ export function checkContent(base = root): number {
     return 1
   }
   const pack = bag(JSON.parse(readFileSync(packPath, "utf8")))
-  for (const key of ["id", "name", "version", "api"])
+  for (const key of ["schema_version", "id", "name", "version", "api_compatibility", "mod_type"])
     if (pack[key] === undefined) problems.push(`pack.json に ${key} が無い`)
-  if (pack.kind !== "pack") problems.push("pack.json の kind は pack")
+  if (pack.mod_type !== "data")
+    problems.push("pack.json の mod_type は data（内蔵パックはコードを持たない）")
+  checkApi(pack.api_compatibility, problems)
   const files = strings(pack.files)
   if (files.length === 0) problems.push("pack.json の files が空")
   const pending = new Set(strings(pack.pending_screens))

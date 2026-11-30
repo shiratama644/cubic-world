@@ -63,7 +63,7 @@ Sodium は「Video Settings の遷移先を自前の画面に差し替え、独�
 
 | 取り込むもの | 仕様書の節 | 反映先 | 理由 |
 | :--- | :--- | :--- | :--- |
-| Manifest の互換性情報（`schema_version` / `game_compatibility` / `api_compatibility` / `load_after` / `mod_type`） | §5.4・§12 | [`arch/mods.md`](../arch/mods.md) §3.1 | ゲーム版と API 版を**別々に**判定する考え方が正しい。こちらの `api: 1` だけでは足りない |
+| Manifest の互換性情報（`schema_version` / `game_compatibility` / `api_compatibility` / `load_after` / `mod_type`） | §5.4・§12 | [`arch/mods.md`](../arch/mods.md) §3.1 | ゲーム版と API 版を**別々に**判定する考え方が正しい。`api: 1` を `api_compatibility` に一本化した |
 | ZIP の安全な展開（絶対パス・`..`・シンボリックリンク・暗号化 ZIP・上限） | §5.5 | `mods.md` §3.2（新設） | フォルダ取り込みだけでも ZIP を受ける以上、同じ攻撃面がある |
 | 権限は**既定拒否**・ワイルドカードなし・未知の権限名は拒否 | §8.1 | `mods.md` §10 | こちらの表は一部を「許可」にしていた。既定拒否に寄せる |
 | ライフサイクルを状態として持つ（`failed` / `disabled` / `quarantined`）と `onDisable` / `onUnload` | §6・§10.2 | `mods.md` §4・§11 | こちらの 4 段階は「起動」だけで、停止と隔離の状態が無い |
