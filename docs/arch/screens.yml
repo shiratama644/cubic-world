@@ -18,6 +18,10 @@ meta:
   target: "Minecraft Java Edition 1.21.11"
   target_release: "2025-12-09"
   added_ui: "Essential Mod（バージョンは画面ごとに書く。未確認の箇所は verify: 未確認）"
+  namespace: "cubicworld"
+  id_rule: "設定と画面の ID は namespace:path。名前空間を省いた ID は cubicworld: とみなす（mods.md §2）"
+  content_model: "このファイルは内蔵パックとして読む。コアも Mod と同じ 5 つのレジストリ（settings / screens / widgets / keybinds / i18n）へ登録し、画面ごとの専用コードを書かない（ADR-0007）"
+  layout_overrides: "並び順は利用者が変えられる。変更は cubicworld:layout に保存し、内蔵パックの既定より優先する（mods.md §7）"
   updated: "2026-11-28"
   deep_research: "2026-11-28 に追加調査。バージョン履歴（25w41a〜26.4）で各項目の追加版を裏取りし、verify を更新した"
   order_priority: "並び順の厳密な一致は優先度を下げる。将来 Mod でレイアウトと設定の並びを変えられるようにするため、要素が揃っていることを優先する（ADR-0006 決定 8）"
@@ -1486,10 +1490,45 @@ additions:
     opens: options_customize
     status: 保留
 
+  - id: options_mods_button
+    name: { en: "Mods button", ja: "Mod のボタン" }
+    parent: options
+    label: { en: "Mods...", ja: "Mod..." }
+    opens: options_mods
+    status: 保留
+    reason: "Mod 画面（T19）と同時に出す"
+
+  - id: options_mods
+    name: { en: "Mods", ja: "Mod" }
+    parent: options
+    when: "Options > Mods...（このゲームの追加。Minecraft の Mod 一覧に相当）"
+    layout:
+      title: "Mods"
+      list: "読み込んだパックと Mod の一覧。名前・版・API・作者・状態（有効／無効／エラー）を 1 行に出す"
+      detail: "選ぶと右に詳細。権限（storage / settings.override / network）と、エラーがあればその理由"
+      actions: "有効化・無効化・並び替え・フォルダから追加・ログを見る"
+      order: "並び順の変更はその場で反映し、cubicworld:layout に保存する"
+    buttons:
+      - { id: enable, label: { en: "Enable", ja: "有効にする" }, status: 保留 }
+      - { id: disable, label: { en: "Disable", ja: "無効にする" }, status: 保留 }
+      - { id: add_from_folder, label: { en: "Add from folder...", ja: "フォルダから追加..." }, status: 保留 }
+      - { id: open_log, label: { en: "Log", ja: "ログ" }, status: 保留 }
+      - { id: done, label: { en: "Done", ja: "完了" }, status: 保留 }
+    notes:
+      - "Mod が 0 件でも画面は出す（追加の入口になる）。1 件も無いときは説明文を出す"
+      - "失敗した Mod は落とさず、この画面に理由を出す（mods.md §11）"
+    status: 保留
+    reason: "レジストリとローダー（T18）の後。ゲーム本体が動いてから作る"
+    source: "ADR-0007、mods.md §10・§11"
+
 # ---------------------------------------------------------------------------
 # 作る順番（この仕様をどう実装するか）
 # ---------------------------------------------------------------------------
 build_order:
+  - step: 0
+    name: "レジストリとローダー"
+    detail: "5 つのレジストリ、名前空間付き ID、マニフェスト検証・依存解決・ステージング登録。コアの内蔵パックを流し込むだけで画面はまだ作らない"
+    status: 保留
   - step: 1
     name: "設定ストア（型と既定値）"
     detail: "settings の全項目を型として定義し、既定値と保存を実装する。画面はまだ作らない"

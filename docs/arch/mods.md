@@ -1,0 +1,262 @@
+# Mod の仕様（コアも Mod と同じ仕組みで動く）
+
+> 判断の理由は [ADR-0007](../adr/0007-mod-ready-core.md)。この文書は**作り方の約束**を書きます。
+> アプリ本体はまだ無い（[architecture.md](./architecture.md) §4）ため、ここに書いた型と名前が実装の正本になります。
+
+## 1. 何を目指すか
+
+Minecraft (Fabric) と同じ**考え方**で、画面・設定・キー・翻訳・ウィジェットを Mod から足したり
+差し替えたりできるようにします。目標は「Fabric と同じことができること」ではなく、
+**利用者が並び順や項目を自分で変えられ、Mod がそれを壊さずに拡張できること**です。
+
+| 目標 | この仕様での実現 |
+| :--- | :--- |
+| 設定項目を足す | `settings` レジストリに `SettingDefinition` を登録する |
+| 画面を足す | `screens` レジストリに `ScreenSpec` を登録する |
+| 並びを変える | `LayoutOverride`（利用者の操作・Mod の既定値の両方） |
+| 見た目を変える | `widgets` レジストリの型を差し替える／変換器で要素を加工する |
+| キーを足す | `keybinds` レジストリに登録する（競合は自動で印を付ける） |
+| 翻訳を足す | `i18n` レジストリに言語表を登録する |
+| 動きを足す | イベントを購読する（`world:tick` など） |
+
+## 2. ID と名前空間
+
+- ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_setting`。
+- `namespace` は `[a-z0-9_-]{2,32}`。`path` は `[a-z0-9_./-]{1,64}`。
+- コアの名前空間は **`cubicworld` で固定**。既存の `screens.yml` の `graphics.fov` は
+  `cubicworld:graphics.fov` を指す（名前空間を省略した ID は `cubicworld:` とみなす）。
+- ID は**一度公開したら変えない**。名前を変えたいときは新しい ID を足し、古い ID を別名として残す。
+
+## 3. パックと Mod
+
+| 種類 | 中身 | 例 |
+| :--- | :--- | :--- |
+| **パック** | データだけ（画面・設定・翻訳・レイアウト）。コードを実行しない | 画面の並びを変える、設定の区切りを足す |
+| **Mod** | パック＋エントリポイント（コード） | 設定を足して、その値をゲームに効かせる |
+
+コアの [`screens.yml`](./screens.yml) は**内蔵パック**として同じ経路で読みます（コア専用の近道を作らない）。
+
+### 3.1 `pack.json` / `mod.json`
+
+```jsonc
+{
+  "id": "example_mod",              // 名前空間と同じ
+  "name": "Example Mod",
+  "version": "1.2.0",               // semver
+  "api": 1,                          // 対象の API バージョン
+  "entry": "index.js",               // Mod のみ。パックは省略
+  "depends": { "cubicworld": "*" },  // 依存（バージョン範囲は semver）
+  "optional": ["other_mod"],
+  "permissions": ["settings.define", "storage", "widget.register"],
+  "assets": ["icon.png"]
+}
+```
+
+- `depends` を満たせない Mod は**読み込まずに理由を出す**（他の Mod は動かす）。
+- `permissions` は初回に一覧で承認を取る。`network` は既定で拒否。
+
+## 4. 読み込みの順序とライフサイクル
+
+```
+スキャン → manifest 検証 → 依存グラフの解決 → ステージング登録 → コミット → ready
+              │                  │                    │
+              │                  └ 循環・不足は無効化    └ 失敗した Mod の登録だけ捨てる
+              └ 依存なし・ID 重複は無効化
+```
+
+| 段階 | 何ができるか |
+| :--- | :--- |
+| `load` | 状態を持たない準備。レジストリには触れない |
+| `preInit` | **登録だけ**（設定・画面・キー・翻訳・ウィジェット） |
+| `init` | 他の Mod の登録を読める。配線とイベント購読 |
+| `ready` | アプリの起動後。ワールドや画面に触れる |
+
+順序は `depends` のトポロジカルソート、同着は ID 順。**同じ入力なら毎回同じ順序**にします。
+
+## 5. レジストリ
+
+```ts
+interface Registry<T> {
+  register(id: string, value: T): Disposable; // 失敗した Mod の分はまとめて破棄される
+  get(id: string): T | undefined;
+  list(): ReadonlyArray<{ id: string; value: T; owner: string }>;
+  replace(id: string, value: T): void;        // 差し替え（所有者の記録は残す）
+  remove(id: string): void;
+  tag(id: string, ...tags: string[]): void;   // "video", "accessibility" など
+}
+```
+
+| レジストリ | 型 | 主な用途 |
+| :--- | :--- | :--- |
+| `settings` | `SettingDefinition` | 設定項目。画面の行はここから自動で作る |
+| `screens` | `ScreenSpec` | 画面。要素の並び・スロット・開く先 |
+| `widgets` | `WidgetFactory` | 行の見た目（スライダー・トグル・選択肢・キー入力・ボタン） |
+| `keybinds` | `KeybindDefinition` | キーの割り当てと競合の検出 |
+| `i18n` | `TranslationTable` | 言語ごとの文言 |
+
+## 6. イベント
+
+| イベント | 種類 | 引数 | 使いどころ |
+| :--- | :--- | :--- | :--- |
+| `app:boot` | 発火 | — | 起動直後 |
+| `app:ready` | 発火 | — | 画面を出せる状態になった |
+| `screen:open` / `screen:close` | 発火 | `screenId` | 画面の出入り |
+| `screen:layout` | 変換 | `ScreenSpec` → `ScreenSpec` | 要素の追加・並び替え・非表示 |
+| `settings:define` | 変換 | `SettingDefinition` → `SettingDefinition` | 既定値や説明の調整 |
+| `settings:changed` | 発火 | `{ id, value, previous }` | 値の反映 |
+| `settings:render-row` | 変換 | `RowSpec` → `RowSpec` | 行の見た目だけ変える |
+| `world:tick` | 発火 | `{ deltaMs }` | ゲームの更新（購読者がいなければ即 return） |
+| `input:key` / `input:pointer` | 変換 | `InputEvent` → `InputEvent` | 入力の横取り・加工 |
+| `storage:migrate` | 変換 | `{ from, to, data }` | 保存形式の移行 |
+
+- **発火型**は戻り値を使わない（並列に呼ぶ。1 つ失敗しても他は動かす）。
+- **変換型**は優先度の高い順に 1 本の鎖で呼ぶ。途中で例外が出たら**その Mod を無効化**し、
+  鎖は**その手前の値**で続行する。
+
+## 7. 画面のデータ形式
+
+```ts
+interface ScreenSpec {
+  id: string;                       // "cubicworld:options_video"
+  kind: "buttons" | "list" | "custom";
+  titleKey: string;                 // 翻訳キー
+  slots: Record<string, SlotSpec>;  // "top", "main", "footer" など
+  elements: ElementSpec[];          // 並び順が画面の順序
+  widget?: string;                  // kind: "custom" のときの型
+}
+
+interface ElementSpec {
+  id: string;                       // 要素の ID（設定なら SettingDefinition の ID）
+  type: string;                     // widgets の型（"slider" "toggle" "button" ...）
+  slot: string;                     // どのスロットに入るか
+  column?: number;                  // 2 列のどちらか
+  when?: string;                    // 表示条件（"inWorld" など）
+}
+```
+
+- **並び順は `elements` の順**。Mod は変換器で挿入・削除・並べ替えができる。
+- 利用者の並べ替えは `cubicworld:layout` に `LayoutOverride` として保存し、
+  内蔵パックの既定より**利用者の設定を優先**する（Mod が既定を変えても利用者の変更は消さない）。
+- 画面の `spec` は 1 画面 1 ファイル（内蔵パックは `screens.yml` を分割して同梱する）。
+
+## 8. 設定の定義
+
+```ts
+interface SettingDefinition {
+  id: string;                       // "cubicworld:graphics.fov"
+  label: { en: string; ja: string }; // 翻訳キーでもよい
+  type: "bool" | "int" | "float" | "enum" | "keys";
+  default: unknown;
+  min?: number; max?: number; step?: number;
+  values?: ReadonlyArray<string>;   // type: "enum"
+  unit?: string;
+  section?: string;                 // 画面の区切り（"display" など）
+  status: "実装" | "保留" | "対象外";
+  apply?: string;                   // ゲームへの効かせ方（説明）
+  modifiableBy?: "user" | "mod" | "both"; // Mod が既定値を変えられるか
+}
+```
+
+- `screens.yml` の全項目はこの型に**そのまま写せる**（実装時に変換する）。
+- `status` が `保留` の行は無効表示にし、理由を添える（ADR-0006）。
+- Mod が既定値を変えるには `settings.override` の権限と利用者の承認が要る。
+
+## 9. 保存
+
+- ストアは名前空間ごと: `cubicworld:settings`、`example_mod:progress`。
+- **知らない ID も保存時に残す**（Mod を外して入れ直しても値が戻る）。
+- 読めない ID は既定値で埋め、`settings:unknown` として 1 回だけ警告する。
+- 形式を変えるときは `storage:migrate` を使い、`schema` 番号を上げる。
+
+## 10. 権限と信頼
+
+| 権限 | いつ要るか | 既定 |
+| :--- | :--- | :--- |
+| `settings.define` | 設定項目を足す | 許可（承認画面で確認） |
+| `settings.override` | 既存の既定値を変える | **拒否**（明示承認） |
+| `widget.register` | 行の見た目を足す | 許可 |
+| `storage` | 自分のストアを持つ | 許可 |
+| `network` | 外部と通信する | **拒否** |
+| `files` | ファイルを読む・書く | 拒否 |
+
+同一オリジンで、利用者が**明示的に入れた** Mod だけを動かします。読み込んだ Mod の一覧と
+権限は「Mod」画面に出し、いつでも無効化できます。
+
+## 11. 失敗したとき
+
+- manifest が壊れている / 依存が無い / ID が重複 → **その Mod だけ無効**、理由を一覧に出す。
+- `preInit` で例外 → **その Mod の登録を全部捨てる**（半端な状態を残さない）。
+- 実行中に例外 → その Mod を無効化し、画面は**その Mod を除いた状態**で組み直す。
+- どの場合も**アプリは落とさない**。エラーは Mod 画面とコンソールに出す。
+
+## 12. API のバージョン
+
+- `api: 1` から始める。追加は後方互換（フィールドの追加・イベントの追加）。
+- 壊す変更は `api: 2` を**並置**し、`1` を 1 世代サポートする（両方の `ModContext` を出す）。
+- Mod 側は `"api": 1` を宣言し、`2` しか無いときは「対応していない」と一覧に出す。
+
+## 13. 開発の流れ
+
+1. フォルダ（`pack.json` か `mod.json` ＋ データ／`index.js`）を作る。
+2. アプリの「Mod」画面から**フォルダを選んで読み込む**（`File System Access API`。使えない環境では ZIP）。
+3. 開発モードでは**保存のたびに再読み込み**し、変更を即座に反映する。
+4. エラーは Mod 画面の「ログ」に出す。スタックトレースには**どの Mod が原因か**を必ず付ける。
+
+リポジトリを調べるときは `/tmp` にクローンして中身を確認する（利用者の指示・2026-11-30）。
+
+## 14. 例
+
+### 14.1 設定を 1 つ足す（Mod）
+
+```js
+export default function (ctx) {
+  ctx.registries.settings.register("example_mod:gamma_boost", {
+    label: { en: "Gamma Boost", ja: "ガンマの補正" },
+    type: "float", min: 0, max: 2, step: 0.05, default: 1,
+    section: "display", status: "実装",
+  });
+  ctx.events.on("settings:changed", ({ id, value }) => {
+    if (id === "example_mod:gamma_boost") ctx.log.info("gamma", value);
+  });
+}
+```
+
+### 14.2 並びを変える（パックだけ）
+
+```jsonc
+// pack.json
+{ "id": "example_pack", "name": "Video tweaks", "version": "1.0.0", "api": 1 }
+```
+
+```jsonc
+// layout/video.json — 変換器ではなく「既定の上書き」として置く
+{ "screen": "cubicworld:options_video",
+  "move": { "from": "cubicworld:graphics.chunkFade", "to": "cubicworld:graphics.attackIndicator", "position": "after" } }
+```
+
+### 14.3 行の見た目を変える（変換器）
+
+```js
+ctx.events.transform("settings:render-row", (row) => {
+  if (row.id !== "cubicworld:graphics.fov") return row;
+  return { ...row, help: "視野角（度）" };
+}, { priority: 10 });
+```
+
+## 15. やらないこと（今回の範囲外）
+
+- レンダラ（Babylon.js の描画パイプライン）の差し替え
+- 専用サーバー・マルチプレイの同期
+- 別プロセス・Worker・iframe でのサンドボックス実行
+- バイトコードや関数の書き換え（Mixin 相当）— **変換器とデータで代替する**
+
+必要になった時点で新しい ADR を足します（[ADR-0007](../adr/0007-mod-ready-core.md) 決定 10）。
+
+## 16. コアを書く人のチェックリスト
+
+- [ ] 画面を**直接 JSX で書いていない**（`ScreenSpec` として登録している）
+- [ ] 設定を**画面のコードに直書きしていない**（`SettingDefinition` から作っている）
+- [ ] コア専用の分岐（`if (id === "cubicworld:...")`）を**画面側に書いていない**
+- [ ] ID は名前空間付きで、**公開した ID を変えていない**
+- [ ] 新しい拡張点を足したら、**この文書と API のバージョン**を同じ変更で更新した
+- [ ] 保存は名前空間付きで、**知らない ID を捨てていない**

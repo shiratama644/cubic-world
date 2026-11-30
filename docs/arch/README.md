@@ -23,6 +23,7 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | 設定と Esc メニューを作りたい | [settings.md](./settings.md) |
 | 画面（タイトル・ポーズ・設定）の構成を知りたい | [screens.md](./screens.md) |
 | その仕様の根拠（MojoLauncher・Minecraft の実装）を知りたい | [`../research/`](../research/README.md) |
+| Mod で拡張できる作りを知りたい | [mods.md](./mods.md) |
 | 構成と責務を知りたい | [architecture.md](./architecture.md) |
 | 次にやることを知りたい | [`../task-list.md`](../task-list.md) |
 | なぜそう決めたかを知りたい | [`../adr/`](../adr/README.md) |
@@ -38,3 +39,4 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | [screens.yml](./screens.yml) | 画面と設定項目の正本（YAML）。全 119 項目の型・既定値・status・verify と、画面の並び順 |
 | [settings.md](./settings.md) | ゲーム全体の設定の正本。保存形式・型・項目（描画・操作・カスタマイズ）と既定値・効かせ方・テスト方針 |
 | [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |
+| [mods.md](./mods.md) | Mod の仕様。名前空間付き ID、パックと Mod、4 段階のライフサイクル、5 つのレジストリ、イベント、画面と設定のデータ形式、保存・権限・失敗時の扱い、コアを書く人のチェックリスト |
