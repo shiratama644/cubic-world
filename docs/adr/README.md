@@ -17,3 +17,4 @@
 | [ADR-0003](./0003-joystick-emits-direction-keys.md) | ジョイスティックは方向ごとのキーを出力する | accepted | 2026-11-28 |
 | [ADR-0004](./0004-mojolauncher-input-layer-as-reference.md) | 入力層は MojoLauncher の挙動を正とし、ポインタの意味を grab 状態で切り替える | accepted | 2026-11-28 |
 | [ADR-0005](./0005-settings-and-menu-before-game.md) | 設定ストアと Esc メニューをゲームより先に作り、ゲームは設定を読む | accepted | 2026-11-28 |
+| [ADR-0006](./0006-minecraft-12111-screens-and-essential-menus.md) | 設定画面は Minecraft 1.21.11 と同じ構成にし、Essential のメニューを取り入れる | accepted（ADR-0005 の決定 5 を置き換え） | 2026-11-28 |

@@ -1,22 +1,24 @@
 # 設定（設定ストア）
 
-> ゲーム全体の設定の**正本**です。項目・型・既定値・効かせ方をここに書き、実装はこの表に従います。
+> ゲーム全体の設定の**運用の正本**です。項目・型・既定値の一覧は [`screens.yml`](./screens.yml) の `settings` にあります
+> （画面と項目を 1 か所で管理するため）。このファイルは保存・型の作り方・テスト・未確定を書きます。
 > なぜこの順序で作るのかは [ADR-0005](../adr/0005-settings-and-menu-before-game.md)、
-> 進捗は [`../task-list.md`](../task-list.md)（T1〜T3）に置きます。
-> 状態は `未着手` / `有効`（効き目を確認済み）/ `暫定`（効くが本実装で置き換える）/ `未対応`（UI に出すが無効）です。
+> 画面の構成は [ADR-0006](../adr/0006-minecraft-12111-screens-and-essential-menus.md) と [`screens.md`](./screens.md)。
+> 進捗は [`../task-list.md`](../task-list.md)（T1〜T3・T15）に置きます。
 
 ## 1. 位置づけ
 
 設定は**1 つのストア**に集約します。書くのは Esc メニューだけ、読むのはゲームループと変換層です。
 
 ```
-Esc メニュー ──書く──▶ 設定ストア ──読む──▶ ゲーム（カメラ・プレイヤー・霧）
+Esc メニュー ──書く──▶ 設定ストア ──読む──▶ ゲーム（カメラ・プレイヤー・霧・HUD）
                               └────読む──▶ 変換層（カーソル・キーバインド）※T13
 ```
 
 - 設定値をコードに直書きしない（[ADR-0005](../adr/0005-settings-and-menu-before-game.md) 決定 2）。
 - エンジンの値へ変換するのは**1 か所だけ**（例: 視野の度数 → `camera.fov` のラジアン）。
-- 画面コントロール（`sandbox/controlmap.html`）のマップは、このストアとは別の持ち物です（T13 で接続）。
+- 画面コントロール（[`../../sandbox/controlmap.html`](../../sandbox/controlmap.html)）のマップは、このストアとは別の持ち物です（T13 で接続）。
+- 項目は Minecraft 1.21.11 の名前・並び・既定値に合わせます（[`screens.md`](./screens.md)）。
 
 ## 2. 保存
 
@@ -28,98 +30,52 @@ Esc メニュー ──書く──▶ 設定ストア ──読む──▶ ゲ
 | 範囲外の値 | **範囲に丸める**（`fov: 500` は 110 として読み込む） |
 | 未知の `version` | 読み込まずに既定値を使い、保存は上書きしない（新しい版のデータを壊さない） |
 | 壊れた JSON | 既定値を使い、壊れた値は破棄する。エラーはコンソールに 1 行だけ出す |
-| 保存の契機 | 値が変わった時点（スライダーは離したとき・確定したとき） |
+| 保存の契機 | 値が変わった時点（スライダーは離したとき） |
 
-## 3. 型
+## 3. 型の作り方
+
+`screens.yml` の `settings` を**唯一の入力**として型を起こします。手で書き写しません。
+
+- 型は `type`（`int` / `float` / `bool` / `enum` / `keys` / `list`）から機械的に決まる。
+- `enum` は `values` から文字列のユニオンになる。
+- `min` / `max` / `step` は `int` と `float` の検証に使う。
+- `default` は `DEFAULT_SETTINGS` の唯一の出所になる。
+- `apply` はエンジンへの変換の説明。実装では**変換関数 1 つ**に集約する。
+
+例（`screens.yml` の `graphics.fov` から起こる型）:
 
 ```ts
-type SettingsVersion = 1;
-
-type Settings = {
-  version: SettingsVersion;
-  graphics: GraphicsSettings;
-  controls: ControlsSettings;
-};
-
-type GraphicsSettings = {
-  fov: number;            // 30〜110（度）。既定 70
-  renderDistance: number; // 4〜16（チャンク相当）。既定 8
-};
-
-type ControlsSettings = {
-  sensitivity: number;    // 0〜200（%）。既定 100
-  invertY: boolean;       // 既定 false
-  showCursor: boolean;    // 既定 false（メニュー中のカーソルの動かし方）
-  keybinds: Record<ActionId, string[]>;
-};
-
-type ActionId =
-  | "forward" | "back" | "left" | "right"
-  | "jump" | "sneak" | "sprint"
-  | "inventory" | "chat" | "menu" | "hud";
-
-type StoredKey = string; // KeyboardEvent.code（"KeyW" / "ShiftLeft"）または MOUSE_LEFT など
+type Fov = { kind: "int"; min: 30; max: 110; default: 70 };
+// 実装では const fovDeg = settings.graphics.fov;
+// camera.fov = (fovDeg * Math.PI) / 180;
 ```
 
-- キーは**`KeyboardEvent.code`** で持ちます（配列に依存しない）。左右の修飾キーは別の値です
-  （`ShiftLeft` と `ShiftRight`）。表示名への変換は UI 側で 1 回だけ行います。
-- マウス・ホイールの語彙は [`input.md`](./input.md) §4 と同じ `MOUSE_LEFT` / `MOUSE_RIGHT` /
-  `MOUSE_MIDDLE` / `WHEEL_UP` / `WHEEL_DOWN` を使います。
-- 1 アクション = 1 キーの配列（多くても数個）。画面コントロールの**コンボ**は変換層側の持ち物で、
-  T13 でアクションへ読み替えます（Minecraft も 1 アクション 1 キー）。
+## 4. 項目の状態
 
-## 4. 項目（タブごと）
+`settings` の各項目は `status` を持ちます。件数は 2026-11-28 時点で **実装 15・保留 83・対象外 17**（全 115）。
 
-### 4.1 描画タブ（T2）
+| status | 画面での扱い | 例 |
+| :--- | :--- | :--- |
+| `実装` | 操作でき、値がゲームに効く | 視野・描画距離・GUI Scale・感度・上下反転・キーバインド・ハイコントラスト・揺れ・言語・カーソルを表示する |
+| `保留` | 表示するが **disabled**。理由を添える | 音量（音をまだ鳴らしていない）・影・雲・描画距離以外のチャンク設定 |
+| `対象外` | 出さない | テレメトリ・オンライン・Realms・VSync・音声デバイス・解像度 |
 
-| 項目 | 型 | 既定 | 範囲 | 効く先 | 状態 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 視野 | `number`（度） | 70 | 30〜110 | `camera.fov`（`fov * Math.PI / 180`） | 有効 |
-| 描画距離 | `number` | 8 | 4〜16 | スタブでは地面グリッドの半径と霧の距離。本実装ではチャンクの読み込み半径 | 暫定 |
-
-### 4.2 操作タブ（T2）
-
-| 項目 | 型 | 既定 | 範囲 | 効く先 | 状態 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| マウス感度 | `number`（%） | 100 | 0〜200 | ポインタの移動量 → カメラ回転の係数（`値 / 100`） | 有効 |
-| 視点の上下反転 | `boolean` | false | — | カメラ回転の縦方向の符号 | 有効 |
-| カーソルを表示する | `boolean` | false | — | メニュー中のカーソルの動かし方（[`input.md`](./input.md) §5） | 未対応（T13） |
-
-### 4.3 カスタマイズタブ（T3）
-
-Minecraft Java Edition の既定操作（[調査](../research/minecraft-controls_RESEARCH.md)）に合わせます。
-
-| アクション | 表示名 | 既定 | 変更 | 状態 |
-| :--- | :--- | :--- | :--- | :--- |
-| `forward` | 前進 | `KeyW` | 可 | 未着手 |
-| `back` | 後退 | `KeyS` | 可 | 未着手 |
-| `left` | 左移動 | `KeyA` | 可 | 未着手 |
-| `right` | 右移動 | `KeyD` | 可 | 未着手 |
-| `jump` | ジャンプ | `Space` | 可 | 未着手 |
-| `sneak` | スニーク | `ShiftLeft` | 可 | 未着手 |
-| `sprint` | スプリント | `ControlLeft` | 可 | 未着手 |
-| `inventory` | インベントリ | `KeyE` | 可 | 未着手 |
-| `chat` | チャット | `KeyT` | 可 | 未着手 |
-| `hud` | HUD の表示切替 | `KeyF1` | 可 | 未着手 |
-| `menu` | メニュー | `Escape` | **不可** | 未着手 |
-
-- 攻撃・使用・ブロック選択（左・右・中クリック）は Minecraft でも変更できません。
-  キーバインドではなく、変換層の特殊ボタンとして [`input.md`](./input.md) §4 に従います。
-- `menu`（`Esc`）はメニューを閉じる役割を兼ねるため変更不可にします。
-- 同じキーを 2 つのアクションに割り当てられません（重複は拒否して元の値に戻す）。
+`保留` を `実装` に変えるときは、**効き目を確かめる手段**（テストかスクリーンショット）を同じ変更で用意します。
 
 ## 5. テスト
 
 | 対象 | 方法 | 確かめること |
 | :--- | :--- | :--- |
+| `screens.yml` の整合 | `bun test`（YAML を読む） | 画面が参照する id が全部ある／id の重複が無い／`status` と `verify` が決めた語彙だけ／`default` が範囲内 |
 | ストア | happy-dom（canvas 不要） | 既定値・保存と読込・欠けた項目の補完・範囲の丸め・壊れた JSON・未知の `version` |
-| Esc メニュー | happy-dom | 開閉、タブの切替、スライダーの変更がストアに届く、未対応項目が無効になっている |
-| 効き目 | happy-dom と Chromium のスクリーンショット | 視野・描画距離・感度・上下反転を変えると、スタブシーンの見え方が変わる |
+| 画面 | happy-dom | 開閉、画面遷移、変更がストアに届く、`保留` と `対象外` が押せない |
+| 効き目 | Chromium のスクリーンショット | 視野・描画距離・感度・上下反転・GUI Scale を変えると見え方が変わる |
 
-「押せるのに何も起きない」状態を作らないため、**未対応の項目は `disabled` にし、理由を添えて表示**します。
+YAML の整合テストを先に置くと、画面を作る前に**項目の抜けと重複**が見つかります。
 
 ## 6. 未確定
 
 - メニューの開き方（`pointerlockchange` を主経路にできるか）は T2 の実機確認で決めます。
-- 描画距離の単位（チャンク相当か、霧の距離か）はワールド生成の実装時に確定します。
+- 描画距離の単位（チャンク半径か、霧の距離か）はワールド生成の実装時に確定します。
 - キーバインドのコンボ（変換層）との接続方法は T13 で決めます。
+- 1.21.11 の細部（FOV の位置、ポーズ画面の項目）は [`screens.md`](./screens.md) §7 の未確認一覧に従います。

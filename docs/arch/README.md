@@ -21,6 +21,7 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | 操作系（キーボード・マウスと画面コントロール）を知りたい | [input.md](./input.md) |
 | 編集画面・デモの使い方を知りたい | [controlmap.md](./controlmap.md) |
 | 設定と Esc メニューを作りたい | [settings.md](./settings.md) |
+| 画面（タイトル・ポーズ・設定）の構成を知りたい | [screens.md](./screens.md) |
 | その仕様の根拠（MojoLauncher・Minecraft の実装）を知りたい | [`../research/`](../research/README.md) |
 | 構成と責務を知りたい | [architecture.md](./architecture.md) |
 | 次にやることを知りたい | [`../task-list.md`](../task-list.md) |
@@ -33,5 +34,7 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | [product.md](./product.md) | 目的・対象・最初のマイルストーン・非目標・用語 |
 | [input.md](./input.md) | 入力モデル。ゲーム本体はキーボード・マウスだけを受け取り、画面コントロールは変換層になる。特殊ボタン、grab 状態と「カーソルを表示する」による判定、既定値、実装上の注意 |
 | [controlmap.md](./controlmap.md) | コントロールマップ編集画面とデモ（試作 `sandbox/controlmap.html`）の機能・操作・アクセシビリティ・T12 で変わる点 |
+| [screens.md](./screens.md) | 画面の仕様。Minecraft 1.21.11 のタイトル画面・ポーズ画面・設定画面と Essential のメニュー。読み方・1.21.11 の要点・未確認・実装順 |
+| [screens.yml](./screens.yml) | 画面と設定項目の正本（YAML）。全 115 項目の型・既定値・status・verify と、画面の並び順 |
 | [settings.md](./settings.md) | ゲーム全体の設定の正本。保存形式・型・項目（描画・操作・カスタマイズ）と既定値・効かせ方・テスト方針 |
 | [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |

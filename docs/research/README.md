@@ -21,4 +21,6 @@ research/
 | 文書 | 内容 | 状態 |
 | :--- | :--- | :--- |
 | [`mojolauncher-input_RESEARCH.md`](./mojolauncher-input_RESEARCH.md) | MojoLauncher の入力変換層をソース全読で確定（ボタン・特殊キー・ジョイスティック・タッチのジェスチャ・保存形式）と、再現方針 | 採用（[ADR-0004](../adr/0004-mojolauncher-input-layer-as-reference.md)）。実装は T12 |
+| [`minecraft-1.21.11-menus_RESEARCH.md`](./minecraft-1.21.11-menus_RESEARCH.md) | Minecraft Java Edition 1.21.11 のタイトル画面・ポーズ画面・設定画面の構成と既定値、1.21.11 で変わった点（映像設定の 3 区切り・Preset・削除された 4 項目） | 採用（[ADR-0006](../adr/0006-minecraft-12111-screens-and-essential-menus.md) → [`../arch/screens.yml`](../arch/screens.yml)） |
+| [`essential-menus_RESEARCH.md`](./essential-menus_RESEARCH.md) | Essential Mod のタイトル画面・ポーズ画面の導線、ソーシャル・ワードローブ・ピクチャ・ホスト・設定の構成、既定のキーバインド 9 個 | 採用（[ADR-0006](../adr/0006-minecraft-12111-screens-and-essential-menus.md)） |
 | [`minecraft-controls_RESEARCH.md`](./minecraft-controls_RESEARCH.md) | Minecraft Java Edition の既定操作の一覧と、画面コントロールでの表現（キー／特殊ボタン／ジェスチャ）。特殊ボタンを 5 種に絞る根拠 | 採用（[`../arch/input.md`](../arch/input.md) §4） |
