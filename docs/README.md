@@ -18,6 +18,7 @@
 | なぜそう決めたか | [`adr/`](./adr/README.md) | [`research/`](./research/README.md) |
 | 何を調べたか | [`research/`](./research/README.md) | [`adr/`](./adr/README.md) |
 | 見つけた問題・計画との差分 | [`audit/`](./audit/index.md) | [`task-list.md`](./task-list.md) |
+| 受け取った原本（改変しない） | [`uploads/`](./uploads/README.md) | 評価は [`research/`](./research/README.md) |
 | 手順（デプロイ・設定・検証） | [`ops/`](./ops/index.md) | — |
 
 **迷ったときの原則**: 仕様は `arch/`、理由は `adr/`、根拠（出典・数値）は `research/`、進捗は `task-list.md` に置きます。
@@ -49,9 +50,10 @@
 | [`task-list.md`](./task-list.md) | 進捗の唯一の正本。タスク・状態・証拠 |
 | [`arch/`](./arch/README.md) | 何を作るか（[product.md](./arch/product.md)）、設定とメニュー（[settings.md](./arch/settings.md)）、操作系（[input.md](./arch/input.md)・[controlmap.md](./arch/controlmap.md)）、どう作るか（[architecture.md](./arch/architecture.md)） |
 | [`adr/`](./adr/README.md) | 設計判断を番号順に記録（[ADR-0001](./adr/0001-touch-controls-as-input-mapping.md) 以降） |
-| [`research/`](./research/README.md) | 調査結果と採否の記録（[MojoLauncher の入力層](./research/mojolauncher-input_RESEARCH.md)、[Minecraft の操作方法](./research/minecraft-controls_RESEARCH.md)） |
+| [`research/`](./research/README.md) | 調査結果と採否の記録（[MojoLauncher の入力層](./research/mojolauncher-input_RESEARCH.md)、[Minecraft の操作方法](./research/minecraft-controls_RESEARCH.md)、[受領した Mod 仕様の評価](./research/modding-spec-review_RESEARCH.md)） |
 | [`planning/`](./planning/README.md) | 計画書の作り方と [`_TEMPLATE.md`](./planning/_TEMPLATE.md)。初期設定の記録は [`planning/INIT_PLAN.md`](./planning/INIT_PLAN.md) と [`planning/INIT_STATE.md`](./planning/INIT_STATE.md)（どちらも初期設定時点の記録） |
 | [`audit/`](./audit/index.md) | 発見した問題・差分・品質の記録 |
+| [`uploads/`](./uploads/README.md) | 利用者・外部から受け取った原本。**改変しない**（採否は `research/` と `adr/`） |
 | [`ops/`](./ops/index.md) | 品質ゲート・CI・Dependabot・Git フックの運用手順 |
 | [`ops/CLOUDFLARE_PAGES.md`](./ops/CLOUDFLARE_PAGES.md) | Cloudflare Pages へのデプロイ手順（2 経路） |
 | [`ops/GITHUB_SETTINGS.md`](./ops/GITHUB_SETTINGS.md) | GitHub 側の設定を画面から行う手順と、`main` の ruleset 雛形 [`ops/main-ruleset.json`](./ops/main-ruleset.json) |

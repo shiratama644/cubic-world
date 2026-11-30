@@ -24,6 +24,7 @@
 | T14 | 未着手 | WASD で地面に沿って移動できるようにする（キーバインドは設定ストアから読む） |
 | T12 | 保留 | デモの入力を MojoLauncher 準拠へ移行する（ゲーム本体への統合時に T13 で行う） |
 | T13 | 未着手 | ゲーム本体の上に画面コントロールを重ね、Esc メニューの「カスタマイズ」タブから設定できるようにする |
+| T20 | 保留 | 未信頼パックのサンドボックス層（Worker + QuickJS）。**v1 では作らない**（[ADR-0012](./adr/0012-two-tier-mod-trust.md)） |
 
 ## タスク一覧
 
@@ -48,4 +49,5 @@
 | T16 | タイトル画面・言語・アクセシビリティ | 未着手 | 0% | T3 | タイトル画面が 2 列のボタンとアイコンで表示され、スプラッシュと版が出る／言語の切り替えが全画面に効く（文言は [`arch/i18n.md`](./arch/i18n.md) の解決順で、インラインの既定と `i18n` の共通文言が切り替わる）／辞書に無いキーでも落ちない／ハイコントラスト・揺れ・スプラッシュの表示が効く | — |
 | T17 | Essential の列と設定画面 | 未着手 | 0% | T16 | タイトル画面とポーズ画面に Essential の列が出る／Essential の設定画面でローカル設定を変えられる／ホスト・ソーシャル・ワードローブ・ピクチャは無効で理由が出る | — |
 | T18 | Mod 対応のコア（レジストリ・パック・ローダー・画面のコンパイル） | 未着手 | 0% | —（`screens.yml` の `build_order` では T1 より前） | 名前空間付き ID で 5 つのレジストリ（設定・画面・ウィジェット・キーバインド・翻訳）に登録できる／内蔵パック（`content/`）を Mod と同じ経路で読める／manifest の検証・依存解決・ステージング登録と巻き戻しができる／失敗した Mod があってもアプリが起動する／画面側に ID の特例が無い／**パックの YAML を `ScreenSpec` へコンパイルする変換器（`compileScreen`）があり、[ADR-0008](./adr/0008-pack-format-compiles-to-screen-spec.md) の写像と不変条件 5 つをテストで確かめている**（同じ入力なら同じ出力・ID の保存・並びの維持・`column` の範囲・知らないキーで失敗）／**独自画面（`kind: "custom"`）をマウントでき、差し替え（`replace`）で既存 ID の実体を入れ替えられ、描画中の例外はエラーバウンダリで受け止めて元の画面へ戻る**（[ADR-0011](./adr/0011-mods-provide-own-ui.md)） | [`arch/mods.md`](./arch/mods.md)、[`adr/0007-mod-ready-core.md`](./adr/0007-mod-ready-core.md)、[`adr/0008-pack-format-compiles-to-screen-spec.md`](./adr/0008-pack-format-compiles-to-screen-spec.md) |
-| T19 | Mod の管理画面・導入経路・並び替え | 未着手 | 0% | T18 | Mod 画面で一覧・有効化・無効化・権限・ログ・並び替えができる／フォルダから追加できる／**独自画面を持つ Mod を有効化・無効化すると、差し替えた画面が元に戻る**／並びの変更が `cubicworld:layout` に保存され、内蔵パックの既定より優先される | [`arch/screens.yml`](./arch/screens.yml) の `additions.options_mods`、[`arch/mods.md`](./arch/mods.md) §7・§10・§13 |
+| T20 | 未信頼パックのサンドボックス層（第 2 層） | 保留 | 0% | T18・T19、ワールド仕様と Entity モデルの確定 | 受領仕様 [GAME-MOD-SPEC-001](./uploads/threejs_modding_spec.md) に沿って、Mod 1 つにつき Worker + QuickJS WASM で動かす／宣言型 UI だけを許可する／RPC を Zod で検証し、requestId・sessionId・レート制限・タイムアウトを実装する／未信頼パックがゲーム内部・DOM・ネットワークに触れられないことをテストで示す。**v1 では作らない**（[ADR-0012](./adr/0012-two-tier-mod-trust.md)） | [`research/modding-spec-review_RESEARCH.md`](./research/modding-spec-review_RESEARCH.md) |
+| T19 | Mod の管理画面・導入経路・並び替え | 未着手 | 0% | T18 | Mod 画面で一覧・有効化・無効化・権限・ログ・並び替えができる／フォルダから追加できる／**独自画面を持つ Mod を有効化・無効化すると、差し替えた画面が元に戻る**／一覧に**層（信頼済み / サンドボックス）**と権限の状態が出る／削除時に「Mod だけ削除 / データも削除」を選べる／並びの変更が `cubicworld:layout` に保存され、内蔵パックの既定より優先される | [`arch/screens.yml`](./arch/screens.yml) の `additions.options_mods`、[`arch/mods.md`](./arch/mods.md) §7・§10・§13 |

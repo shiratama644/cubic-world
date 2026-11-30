@@ -9,6 +9,9 @@ Minecraft (Fabric) と同じ**考え方**で、画面・設定・キー・翻訳
 差し替えたりできるようにします。目標は「Fabric と同じことができること」ではなく、
 **利用者が並び順や項目を自分で変えられ、Mod がそれを壊さずに拡張できること**です。
 
+利用者が入れる Mod は**信頼済み**として扱い（第 1 層）、配布された未信頼のパックを安全に動かす層（第 2 層）は
+後から足します。層の分け方は [ADR-0012](../adr/0012-two-tier-mod-trust.md)。
+
 | 目標 | この仕様での実現 |
 | :--- | :--- |
 | 設定項目を足す | `settings` レジストリに `SettingDefinition` を登録する |
@@ -42,20 +45,49 @@ Minecraft (Fabric) と同じ**考え方**で、画面・設定・キー・翻訳
 
 ```jsonc
 {
-  "id": "example_mod",              // 名前空間と同じ
+  "schema_version": 1,               // manifest 自身の形式
+  "id": "example_mod",               // 名前空間と同じ
   "name": "Example Mod",
-  "version": "1.2.0",               // semver
-  "api": 1,                          // 対象の API バージョン
-  "entry": "index.js",               // Mod のみ。パックは省略
+  "version": "1.2.0",                // semver
+  "mod_type": "hybrid",              // data / script / hybrid
+  "entry": "index.js",               // script と hybrid で必須。data では書かない
+  "game_compatibility": { "min": "0.1.0", "max_exclusive": "1.0.0" },  // ゲーム本体の版
+  "api_compatibility": "^1.0.0",     // Mod API の版（こちらの `api: 1` と同じ意味）
   "depends": { "cubicworld": "*" },  // 依存（バージョン範囲は semver）
   "optional": ["other_mod"],
+  "load_after": [],                  // 版に依存しない順序の制約
   "permissions": ["settings.define", "storage", "widget.register"],
   "assets": ["icon.png"]
 }
 ```
 
+- **ゲームの版と API の版は別々に判定する**（`game_compatibility` と `api_compatibility`）。片方だけ合っていても読み込まない。
 - `depends` を満たせない Mod は**読み込まずに理由を出す**（他の Mod は動かす）。
-- `permissions` は初回に一覧で承認を取る。`network` は既定で拒否。
+- `load_after` は依存ではない順序の指定。同順位は ID の辞書順で決める（起動順が毎回同じになる）。
+- 知らないフィールドは**拒否**する（書いたつもりの設定が黙って無視されない）。
+- `permissions` は初回に一覧で承認を取る。**既定は拒否**（§10）。
+### 3.2 パッケージの受け取り（安全な展開）
+
+フォルダ（`File System Access API`）と ZIP の両方を受けるので、**ZIP の攻撃面を塞いでから**読みます
+（受領仕様 GAME-MOD-SPEC-001 §5.5 から採用。評価は [`../research/modding-spec-review_RESEARCH.md`](../research/modding-spec-review_RESEARCH.md)）。
+
+- 絶対パス・`..`・ドライブ文字・UNC パス・NUL・正規化後の重複パスを拒否する。
+- シンボリックリンク・特殊ファイル・暗号化 ZIP を拒否する。
+- 展開後のファイル数・1 ファイルのサイズ・合計・圧縮率に上限を設ける（初期値は下の表）。
+- Manifest は読み込む前にサイズを検査する（不正な巨大 JSON で固まらないように）。
+- 拡張子や MIME だけで安全と判断しない（中身の形式を見る）。
+- SHA-256 は**破損検出**に使い、発行者の真正性の保証とは書かない。
+
+| 項目 | 初期上限 | 出所 |
+| :--- | :--- | :--- |
+| Manifest | 64 KiB | 受領仕様 §5.5 |
+| パッケージ（圧縮後） | 100 MiB | 同上 |
+| 展開後合計 | 250 MiB | 同上 |
+| ファイル数 | 2,000 | 同上 |
+| 1 つの JSON | 2 MiB | 同上 |
+| スクリプトのバンドル | 2 MiB | 同上 |
+
+数値は実機で測って調整します（受領仕様も「実機試験で調整する」と書いている）。
 
 ## 4. 読み込みの順序とライフサイクル
 
@@ -65,6 +97,17 @@ Minecraft (Fabric) と同じ**考え方**で、画面・設定・キー・翻訳
               │                  └ 循環・不足は無効化    └ 失敗した Mod の登録だけ捨てる
               └ 依存なし・ID 重複は無効化
 ```
+
+外から見える**状態**も持ちます（受領仕様 §6.1 の考え方を採用。段階はこちらの 4 つ）。
+
+| 状態 | 意味 |
+| :--- | :--- |
+| `discovered` / `validating` / `validated` | 見つけた・検査中・検査済み |
+| `waiting_permissions` | 権限の承認待ち |
+| `enabled` | 動いている |
+| `disabled` | 利用者が無効にした（登録は取り消し済み） |
+| `failed` | 読み込みに失敗した（理由を Mod 画面に出す） |
+| `quarantined` | 実行中に繰り返し失敗した（そのセッションでは再起動しない） |
 
 | 段階 | 何ができるか |
 | :--- | :--- |
@@ -288,20 +331,24 @@ interface SettingDefinition {
 
 ## 10. 権限と信頼
 
+**既定はすべて拒否**（受領仕様 §8.1 の考え方を採用）。`mod.json` の `permissions` は**要求**であり、
+利用者が承認したものだけが有効になります。未知の権限名は拒否して警告します。ワイルドカードはありません。
+
 | 権限 | いつ要るか | 既定 |
 | :--- | :--- | :--- |
-| `settings.define` | 設定項目を足す | 許可（承認画面で確認） |
-| `settings.override` | 既存の既定値を変える | **拒否**（明示承認） |
-| `widget.register` | 行の見た目を足す | 許可 |
-| `ui.custom` | 独自画面（`kind: "custom"`）を登録する | 許可（承認画面で確認） |
-| `screen.replace` | 既存の画面 ID を差し替える | **拒否**（明示承認） |
-| `settings.write` | コアの設定値を書き換える | 許可（承認画面で確認） |
-| `storage` | 自分のストアを持つ | 許可 |
-| `network` | 外部と通信する | **拒否** |
-| `files` | ファイルを読む・書く | 拒否 |
+| `settings.define` | 設定項目を足す | 拒否（承認画面で許可） |
+| `settings.override` | 既存の既定値を変える | 拒否（承認画面で許可） |
+| `widget.register` | 行の見た目を足す | 拒否（承認画面で許可） |
+| `ui.custom` | 独自画面（`kind: "custom"`）を登録する | 拒否（承認画面で許可） |
+| `screen.replace` | 既存の画面 ID を差し替える | 拒否（承認画面で許可） |
+| `settings.write` | コアの設定値を書き換える | 拒否（承認画面で許可） |
+| `storage` | 自分のストアを持つ | 拒否（承認画面で許可） |
+| `network` | 外部と通信する | 拒否（許可の口を作らない） |
+| `files` | ファイルを読む・書く | 拒否（許可の口を作らない） |
 
-同一オリジンで、利用者が**明示的に入れた** Mod だけを動かします。読み込んだ Mod の一覧と
-権限は「Mod」画面に出し、いつでも無効化できます。
+同一オリジンで、利用者が**明示的に入れた** Mod だけを動かします（[ADR-0007](../adr/0007-mod-ready-core.md) 決定 9）。
+つまり権限は**防御ではなく事故防止**です。権限画面では「何ができるか」を利用者向けの言葉で書き、
+「安全になる」と誤解させない文言にします（[ADR-0012](../adr/0012-two-tier-mod-trust.md) の Risks）。
 
 ## 11. 失敗したとき
 
@@ -311,6 +358,10 @@ interface SettingDefinition {
 - **独自画面の描画中に例外** → エラーバウンダリが受け止め、その画面をマウント解除して
   「この画面は表示できません（Mod 名）」と元の画面へ戻るボタンを出す（アプリは落とさない）。
 - どの場合も**アプリは落とさない**。エラーは Mod 画面とコンソールに出す。
+- 失敗の理由は**決まった語彙**で出す（受領仕様 §9.2 から採用）。
+  `PERMISSION_DENIED` / `INVALID_ARGUMENT` / `NOT_FOUND` / `CONFLICT` / `DEPENDENCY_MISSING` /
+  `API_VERSION_MISMATCH` / `RATE_LIMITED` / `REQUEST_TIMEOUT` / `MOD_UNLOADED` / `RUNTIME_TERMINATED` / `INTERNAL_ERROR`。
+  エラー文に内部パスや秘密情報を入れない（開発モードでは追加の診断を出してよい）。
 
 ## 12. API のバージョン
 
@@ -370,7 +421,8 @@ ctx.events.transform("settings:render-row", (row) => {
 
 - レンダラ（Babylon.js の描画パイプライン）の差し替え
 - 専用サーバー・マルチプレイの同期
-- 別プロセス・Worker・iframe でのサンドボックス実行
+- 未信頼パックのサンドボックス実行（Worker + QuickJS WASM）。**v1 では作らない**が、
+  第 2 層として T20 で扱う（設計の出発点は受領仕様 GAME-MOD-SPEC-001。[ADR-0012](../adr/0012-two-tier-mod-trust.md)）
 - バイトコードや関数の書き換え（Mixin 相当）— 変換器・データ・**レジストリの `replace`** で代替する
   （Sodium は Mixin で「Video Settings」の遷移先を差し替えているが、本設計では `screens.replace` で同じことをする）
 
@@ -389,3 +441,22 @@ ctx.events.transform("settings:render-row", (row) => {
 - [ ] 独自画面（`kind: "custom"`）で **`props.react` を使い**、自前の React を持ち込んでいない
 - [ ] 独自画面を**エラーバウンダリで包んでいる**（描画中の例外でアプリを落とさない）
 - [ ] 保存は名前空間付きで、**知らない ID を捨てていない**
+
+## 17. 受領仕様（GAME-MOD-SPEC-001）との関係
+
+利用者が作成した Mod システム仕様（`docs/uploads/threejs_modding_spec.md`）と突き合わせた結果です。
+判断は [ADR-0012](../adr/0012-two-tier-mod-trust.md)、詳細な採否は [`../research/modding-spec-review_RESEARCH.md`](../research/modding-spec-review_RESEARCH.md)。
+
+| 論点 | 受領仕様 | こちら |
+| :--- | :--- | :--- |
+| 3D | Three.js | **Babylon.js**（方針だけ採用） |
+| 信頼モデル | すべて未信頼（Worker + QuickJS） | **2 層**。v1 は信頼済み Mod（第 1 層）、未信頼パックは第 2 層（T20） |
+| Mod の UI | 宣言型のみ（DOM・CSS 禁止） | **独自 UI を許可**（第 1 層。[ADR-0011](../adr/0011-mods-provide-own-ui.md)） |
+| 既存画面の差し替え | 禁止（Override API 待ち） | `screen.replace`（既定拒否・承認制）で許可 |
+| Manifest の互換性 | `schema_version` / `game_compatibility` / `api_compatibility` / `load_after` | **採用**（§3.1） |
+| パッケージの安全性 | ZIP のパス検査・上限 | **採用**（§3.2） |
+| 権限 | 既定拒否・ワイルドカードなし | **採用**（§10） |
+| 状態と隔離 | 13 状態・`quarantined` | **採用**（§4・§11） |
+| レート制限 | 数値の初期値 | **採用**（第 2 層の実装時。第 1 層は目安） |
+| 保存 | IndexedDB | `localStorage`（[ADR-0009](../adr/0009-storage-keys-and-versioning.md)）。増えたら移す |
+| SDK / CLI | `@game/mod-sdk` / `@game/mod-cli` | 保留（第 2 層と同じ時期） |
