@@ -200,7 +200,7 @@ interface ElementSpec {
 
 ### 7.4 並びの上書き
 
-- 利用者の並べ替えは `cubicworld:layout` に `LayoutOverride` として保存し、
+- 利用者の並べ替えは `cubicworld:layout` に `LayoutOverride` として保存し（形は §9）、
   内蔵パックの既定より**利用者の設定を優先**する（Mod が既定を変えても利用者の変更は消さない）。
 - 上書きは **`ScreenSpec` ではなくパック形式の並び**に対して行う（人が読める差分になる）。
 - 画面の `spec` は 1 画面 1 ファイル（内蔵パックは `content/screens/*.yml` に分割して同梱している）。
@@ -230,10 +230,12 @@ interface SettingDefinition {
 
 ## 9. 保存
 
-- ストアは名前空間ごと: `cubicworld:settings`、`example_mod:progress`。
+- キーは `<namespace>:<ストア>`（[ADR-0009](../adr/0009-storage-keys-and-versioning.md)）。コアは `cubicworld:settings`（設定）と
+  `cubicworld:layout`（並びの上書き）の 2 つ。Mod は自分のデータを分けたいときだけ `<modid>:<ストア>` を持つ。
+- **版はキー名に入れない**。JSON の `version`（整数）で持ち、上げるときは `storage:migrate` で移す。
 - **知らない ID も保存時に残す**（Mod を外して入れ直しても値が戻る）。
 - 読めない ID は既定値で埋め、`settings:unknown` として 1 回だけ警告する。
-- 形式を変えるときは `storage:migrate` を使い、`schema` 番号を上げる。
+- 保存できない環境（プライベートモード・容量超過）ではメモリで動かし、画面に 1 回だけ知らせる。
 
 ## 10. 権限と信頼
 

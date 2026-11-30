@@ -170,6 +170,21 @@ function checkScreen(id: string, screen: Bag, allowed: Set<string>, problems: st
   }
 }
 
+/** 保存のキーと版の持ち方を確かめる（ADR-0009）。 */
+function checkStorage(storage: Bag, problems: string[]): void {
+  const shape = /^[a-z0-9_-]{2,32}:[a-z0-9_./-]{1,64}$/
+  const keys = bag(storage.keys)
+  for (const name of ["settings", "layout"]) {
+    const key = keys[name]
+    if (typeof key !== "string" || !shape.test(key))
+      problems.push(`storage.keys.${name} が namespace:store の形でない: ${String(key)}`)
+    else if (/\.v\d+$/.test(key))
+      problems.push(`storage.keys.${name} に版を入れない（JSON の version で持つ）: ${key}`)
+  }
+  if (typeof storage.version !== "number") problems.push("storage.version は数値で持つ")
+  if (storage.version_field !== "version") problems.push("storage.version_field は version")
+}
+
 /**
  * 同じ階層で同じキーが 2 回出ていないかを見る。
  * Bun.YAML は重複を後勝ちで捨てるので、書いた項目が黙って消えるのを防ぐ。
@@ -254,6 +269,7 @@ export function checkContent(base = root): number {
       if (screens.has(id)) problems.push(`画面 ID が重複: ${id}（${file}）`)
       screens.set(id, screen)
     }
+    if (parsed.storage) checkStorage(bag(parsed.storage), problems)
     for (const value of list(parsed.additions)) additions.push(bag(value))
     if (parsed.essential) essential = bag(parsed.essential)
   }
