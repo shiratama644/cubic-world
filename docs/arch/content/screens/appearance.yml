@@ -19,7 +19,7 @@ screens:
       footer: "最下部に Open Pack Folder と Done"
     buttons:
       - { id: open_folder, label: { en: "Open Pack Folder", ja: "パックのフォルダを開く" }, status: 対象外, reason: "ブラウザにパックのフォルダが無い" }
-      - { id: done, label: { en: "Done", ja: "完了" }, status: 対象外 }
+      - { id: done, label: "cubicworld:common.done", status: 対象外 }
     notes:
       - "このゲームはリソースパックを持たないため、画面は作らず「対象外」として記録だけ残す"
       - "1.21.10 の画面で確認（左に入れたパック、右に入っているパックが並ぶ）"

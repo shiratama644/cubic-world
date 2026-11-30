@@ -22,6 +22,7 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | 編集画面・デモの使い方を知りたい | [controlmap.md](./controlmap.md) |
 | 設定と Esc メニューを作りたい | [settings.md](./settings.md) |
 | 画面（タイトル・ポーズ・設定）の構成を知りたい | [screens.md](./screens.md) |
+| 文言・翻訳の持ち方を知りたい | [i18n.md](./i18n.md) |
 | その仕様の根拠（MojoLauncher・Minecraft の実装）を知りたい | [`../research/`](../research/README.md) |
 | Mod で拡張できる作りを知りたい | [mods.md](./mods.md) |
 | 構成と責務を知りたい | [architecture.md](./architecture.md) |
@@ -39,5 +40,6 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | [screens.yml](./screens.yml) | 内蔵パックの**索引**。中身は [`content/`](./content/pack.json) に分割してある（設定 8 ファイル・画面 9 ファイルほか全 22 ファイル、119 項目・16 画面） |
 | [content/](./content/pack.json) | 内蔵パック本体。`pack.json` の順に読み、`settings` はマージ・`screens` は ID でまとめる。整合は `bun run check` の「内容（YAML）」ゲートが見る |
 | [settings.md](./settings.md) | ゲーム全体の設定の正本。保存形式・型・項目（描画・操作・カスタマイズ）と既定値・効かせ方・テスト方針 |
+| [i18n.md](./i18n.md) | 文言の持ち方。ドメイン固有ラベル（インライン）と共通文言（i18n レジストリ）のハイブリッド、キーの規則、解決の順序、言語の切り替え |
 | [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |
 | [mods.md](./mods.md) | Mod の仕様。名前空間付き ID、パックと Mod、4 段階のライフサイクル、5 つのレジストリ、イベント、画面と設定のデータ形式、保存・権限・失敗時の扱い、コアを書く人のチェックリスト |

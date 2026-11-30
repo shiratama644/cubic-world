@@ -96,8 +96,7 @@ function checkSetting(id: string, setting: Bag, problems: string[]): void {
     problems.push(`${id} の verify が語彙外: ${String(setting.verify)}`)
   if (!TYPES.has(String(setting.type)))
     problems.push(`${id} の type が語彙外: ${String(setting.type)}`)
-  const label = bag(setting.label)
-  if (!label.en || !label.ja) problems.push(`${id} の label に en と ja が要る`)
+  checkLabel(id, setting.label, problems)
 
   if (setting.type === "enum") {
     const values = list(setting.values)
@@ -111,6 +110,18 @@ function checkSetting(id: string, setting: Bag, problems: string[]): void {
     if (typeof setting.max === "number" && setting.default > setting.max)
       problems.push(`${id} の default が max 超`)
   }
+}
+
+/** label はインライン（en と ja）か翻訳キーの文字列（ADR-0010）。 */
+function checkLabel(where: string, value: unknown, problems: string[]): void {
+  if (typeof value === "string") {
+    if (!/^[a-z0-9_-]{2,32}:[a-z0-9_./-]{1,64}$/.test(value))
+      problems.push(`${where} の label が翻訳キーの形でない: ${value}`)
+    return
+  }
+  const label = bag(value)
+  if (!label.en || !label.ja)
+    problems.push(`${where} の label に en と ja が要る（キー参照なら文字列で書く）`)
 }
 
 /** slot と span が決めた語彙・列数に収まっているか。 */
@@ -134,6 +145,8 @@ function checkScreen(id: string, screen: Bag, allowed: Set<string>, problems: st
   const columns = declared === 2 ? 2 : 1
   if (screen.fill !== undefined && !FILLS.has(String(screen.fill)))
     problems.push(`${id} の fill が語彙外: ${String(screen.fill)}`)
+
+  if (screen.name !== undefined) checkLabel(id, screen.name, problems)
 
   const sections = list(screen.sections)
   if (sections.length > 0 && columns !== 1)
@@ -160,8 +173,7 @@ function checkScreen(id: string, screen: Bag, allowed: Set<string>, problems: st
     for (const key of Object.keys(button))
       if (!BUTTON_KEYS.has(key)) problems.push(`${id} の buttons に知らないキー ${key}`)
     if (typeof button.id !== "string" || !button.id) problems.push(`${id} の buttons に id が無い`)
-    const label = bag(button.label)
-    if (!label.en || !label.ja) problems.push(`${where} の label に en と ja が要る`)
+    checkLabel(where, button.label, problems)
     if (button.status !== undefined && !STATUS.has(String(button.status)))
       problems.push(`${where} の status が語彙外: ${String(button.status)}`)
     if (button.verify !== undefined && !VERIFY.has(String(button.verify)))

@@ -26,7 +26,7 @@ screens:
       - { id: accessibility, label: { en: "Accessibility Settings...", ja: "アクセシビリティ設定..." }, opens: options_accessibility, status: 実装 }
       - { id: telemetry, label: { en: "Telemetry Data...", ja: "テレメトリ..." }, opens: options_telemetry, status: 対象外 }
       - { id: credits, label: { en: "Credits & Attribution...", ja: "クレジット..." }, opens: options_credits, status: 対象外 }
-      - { id: done, label: { en: "Done", ja: "完了" }, slot: footer, status: 実装 }
+      - { id: done, label: "cubicworld:common.done", slot: footer, status: 実装 }
     notes:
       - "FOV はこの画面の最上部（左）にある。映像設定には無い（利用者の画面で確認）"
       - "Online... はタイトル画面の Options の右上にある（利用者の画面で確認）。ワールド内では同じ場所が Difficulty になる"

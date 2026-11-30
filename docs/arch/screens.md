@@ -26,7 +26,8 @@
 
 ## 3. 読み方
 
-- `settings` の各項目は `label`（英語名と日本語名）・`type`・`default`・`status`・`verify` を持ちます。
+- `settings` の各項目は `label`（英語名と日本語名）・`type`・`default`・`status`・`verify` を持ちます。`label` はインラインの既定で、
+  共通文言はキーで参照します（解決の順序は [`i18n.md`](./i18n.md)）。
 - 画面の `rows` は、その画面に並べる設定を**上から順に** `settings` の id で書いています。Minecraft の並び順をそのまま使います。
 - **画面の配置はデータで書きます**。`columns`（1 か 2）・`fill`（行優先か列優先）・要素の `slot`（`top` / `main` / `footer` / `overlay-left` / `overlay-right`）・`span`（全幅は 2）です。
   `layout` は Minecraft との対応を書いた**仕様メモ**で、実行時には捨てます。ローダーがこの YAML を `ScreenSpec` へ**コンパイル**します

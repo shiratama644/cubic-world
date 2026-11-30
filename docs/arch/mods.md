@@ -92,7 +92,7 @@ interface Registry<T> {
 | `screens` | `ScreenSpec` | 画面。要素の並び・スロット・開く先 |
 | `widgets` | `WidgetFactory` | 行の見た目（スライダー・トグル・選択肢・キー入力・ボタン） |
 | `keybinds` | `KeybindDefinition` | キーの割り当てと競合の検出 |
-| `i18n` | `TranslationTable` | 言語ごとの文言 |
+| `i18n` | `TranslationTable` | 言語ごとの文言。共通文言は `cubicworld:common.*`、インラインのラベルは自動でキーになる（[`i18n.md`](./i18n.md)） |
 
 ## 6. イベント
 
@@ -181,7 +181,7 @@ interface ElementSpec {
 | パック形式 | `ScreenSpec` | 決め方 |
 | :--- | :--- | :--- |
 | `screens[].id` | `id` | 名前空間を補う（`options` → `cubicworld:options`） |
-| `screens[].name` | `titleKey` | `screens.<id>.title` を生成し、`name` を既定の翻訳として `i18n` に登録する |
+| `screens[].name` | `titleKey` | `cubicworld:screen.<id>.title` を生成し、`name` を既定の翻訳として `i18n` に登録する（[ADR-0010](../adr/0010-i18n-inline-labels-with-registry.md)） |
 | `screens[].name` | `kind` | 既定は `"buttons"`。`sections` があれば `"list"` |
 | `columns` / `fill` / `slot` / `span` | `slots` と `elements[].column` / `span` | 並び順と `fill` から列を**決定的に**計算する |
 | `rows[]`（文字列） | `elements[]` | 設定 ID から `type` を引く。`slot: "main"` |
@@ -329,4 +329,5 @@ ctx.events.transform("settings:render-row", (row) => {
 - [ ] コア専用の分岐（`if (id === "cubicworld:...")`）を**画面側に書いていない**
 - [ ] ID は名前空間付きで、**公開した ID を変えていない**
 - [ ] 新しい拡張点を足したら、**この文書と API のバージョン**を同じ変更で更新した
+- [ ] 文言を**コードに直書きしていない**（パックのインラインか `i18n` のキー。[`i18n.md`](./i18n.md)）
 - [ ] 保存は名前空間付きで、**知らない ID を捨てていない**

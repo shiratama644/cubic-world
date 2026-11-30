@@ -44,7 +44,7 @@ additions:
       - { id: disable, label: { en: "Disable", ja: "無効にする" }, status: 保留 }
       - { id: add_from_folder, label: { en: "Add from folder...", ja: "フォルダから追加..." }, status: 保留 }
       - { id: open_log, label: { en: "Log", ja: "ログ" }, status: 保留 }
-      - { id: done, label: { en: "Done", ja: "完了" }, status: 保留 }
+      - { id: done, label: "cubicworld:common.done", status: 保留 }
     notes:
       - "Mod が 0 件でも画面は出す（追加の入口になる）。1 件も無いときは説明文を出す"
       - "失敗した Mod は落とさず、この画面に理由を出す（mods.md §11）"

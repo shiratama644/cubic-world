@@ -21,3 +21,4 @@
 | [ADR-0007](./0007-mod-ready-core.md) | コアを Mod と同じ仕組みで組み、最初から Mod で差し替えられるようにする | accepted | 2026-11-30 |
 | [ADR-0008](./0008-pack-format-compiles-to-screen-spec.md) | 画面の正本はパックの YAML とし、実行時の `ScreenSpec` へコンパイルする | accepted | 2026-11-30 |
 | [ADR-0009](./0009-storage-keys-and-versioning.md) | 保存は `cubicworld:settings` と `cubicworld:layout` に分け、版はキー名ではなく中身で持つ | accepted | 2026-11-30 |
+| [ADR-0010](./0010-i18n-inline-labels-with-registry.md) | 文言はインライン既定と i18n レジストリの併用（ハイブリッド）にする | accepted | 2026-11-30 |
