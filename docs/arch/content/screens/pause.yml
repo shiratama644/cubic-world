@@ -5,21 +5,22 @@ screens:
   - id: pause
     name: { en: "Game Menu", ja: "ポーズ画面" }
     when: "ゲーム中に Esc（GUI が開いていないとき）"
+    columns: 2
     layout:
       background: "ゲーム画面にぼかしと暗いオーバーレイを重ねる（24w09a 以降）"
       title: "画面上部に「Game Menu」の見出しを置く"
       buttons: "全幅 2 つと 2 列 3 組。上から Back to Game（全幅）、Advancements / Statistics、Give Feedback / Report Bugs、Options... / Open to LAN、Save and Quit to Title（全幅）"
     buttons:
-      - { id: back, label: { en: "Back to Game", ja: "ゲームに戻る" }, status: 実装 }
+      - { id: back, label: { en: "Back to Game", ja: "ゲームに戻る" }, span: 2, status: 実装 }
       - { id: advancements, label: { en: "Advancements", ja: "進捗" }, status: 対象外, reason: "進捗を持っていない" }
       - { id: statistics, label: { en: "Statistics", ja: "統計" }, status: 保留 }
       - { id: give_feedback, label: { en: "Give Feedback", ja: "フィードバック" }, status: 対象外, reason: "外部サイトへのリンクを持たない" }
       - { id: report_bugs, label: { en: "Report Bugs", ja: "バグを報告" }, status: 対象外, reason: "外部サイトへのリンクを持たない" }
-      - { id: social_interactions, label: { en: "Social Interactions", ja: "プレイヤー一覧" }, kind: icon, status: 対象外, reason: "マルチプレイをしない", verify: 確認済み }
+      - { id: social_interactions, label: { en: "Social Interactions", ja: "プレイヤー一覧" }, kind: icon, slot: overlay-left, status: 対象外, reason: "マルチプレイをしない", verify: 確認済み }
       - { id: options, label: { en: "Options...", ja: "オプション..." }, opens: options, status: 実装 }
       - { id: open_to_lan, label: { en: "Open to LAN", ja: "LAN に公開" }, status: 対象外, reason: "サーバーを持たない（1.21.11 にあり、26.3 で World Options に置き換えられた）", verify: 確認済み }
       - { id: world_options, label: { en: "World Options...", ja: "ワールドのオプション..." }, status: 対象外, verify: 後発, reason: "26.1 と 26.3 で追加・移設された（1.21.11 には無い）" }
-      - { id: save_quit, label: { en: "Save and Quit to Title", ja: "保存してタイトルへ" }, status: 保留, reason: "保存の実装後" }
+      - { id: save_quit, label: { en: "Save and Quit to Title", ja: "保存してタイトルへ" }, span: 2, status: 保留, reason: "保存の実装後" }
     notes:
       - "サーバーのリンクは 1.21.6（25w20a）でデータパックのダイアログに置き換えられた（1.21.11 にボタンは無い）"
       - "フレンドのボタンは 26.2 で追加された（1.21.11 に無い）"

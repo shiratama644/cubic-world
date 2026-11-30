@@ -15,8 +15,8 @@ screens:
       - "Sprint Window は値が決まっていないとき『?』と表示される（1.21.10 の画面）"
       - "スニーク・スプリント・攻撃・使用はすべて Hold / Toggle の 2 択で、初期値は Hold"
     buttons:
-      - { id: mouse, label: { en: "Mouse Settings...", ja: "マウス設定..." }, opens: options_controls_mouse, status: 実装 }
-      - { id: keys, label: { en: "Key Binds...", ja: "キーバインド..." }, opens: options_controls_keys, status: 実装 }
+      - { id: mouse, label: { en: "Mouse Settings...", ja: "マウス設定..." }, opens: options_controls_mouse, slot: top, status: 実装 }
+      - { id: keys, label: { en: "Key Binds...", ja: "キーバインド..." }, opens: options_controls_keys, slot: top, status: 実装 }
     verify: 確認済み
     source: "minecraft.wiki/w/Options（Controls）"
 

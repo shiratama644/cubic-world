@@ -5,15 +5,17 @@ screens:
   - id: options
     name: { en: "Options", ja: "オプション" }
     when: "タイトル画面またはポーズ画面の Options..."
+    columns: 2
     layout:
       title: "Options"
       top: "最上部に 2 つ。左は常に FOV のスライダー。右は場面で入れ替わる（タイトル画面では Online...、ワールド内では Difficulty のボタン＋鍵のアイコン）"
       buttons: "2 列 5 行。Skin Customization / Music & Sounds、Video Settings / Controls、Language / Chat Settings、Resource Packs / Accessibility Settings、Telemetry Data / Credits & Attribution"
       done: "最下部に Done（全幅）"
-    rows: [graphics.fov]
+    rows:
+      - { id: graphics.fov, slot: top }
     buttons:
-      - { id: online, label: { en: "Online...", ja: "オンライン..." }, opens: options_online, status: 対象外, reason: "アカウントを持たない（FOV の右に出るが、ワールド内では Difficulty に入れ替わる）", verify: 確認済み }
-      - { id: difficulty, label: { en: "Difficulty: Peaceful", ja: "難易度: ピースフル" }, kind: toggle, status: 対象外, reason: "難易度を持たない（ワールド内の Options でのみ FOV の右に出る。鍵のアイコンで固定を切り替える）", verify: 確認済み }
+      - { id: online, label: { en: "Online...", ja: "オンライン..." }, opens: options_online, slot: top, status: 対象外, reason: "アカウントを持たない（FOV の右に出るが、ワールド内では Difficulty に入れ替わる）", verify: 確認済み }
+      - { id: difficulty, label: { en: "Difficulty: Peaceful", ja: "難易度: ピースフル" }, kind: toggle, slot: top, status: 対象外, reason: "難易度を持たない（ワールド内の Options でのみ FOV の右に出る。鍵のアイコンで固定を切り替える）", verify: 確認済み }
       - { id: skin, label: { en: "Skin Customization...", ja: "スキンの設定..." }, opens: options_skin, status: 保留 }
       - { id: sounds, label: { en: "Music & Sounds...", ja: "音楽とサウンド..." }, opens: options_sounds, status: 保留 }
       - { id: video, label: { en: "Video Settings...", ja: "映像設定..." }, opens: options_video, status: 実装 }
@@ -24,7 +26,7 @@ screens:
       - { id: accessibility, label: { en: "Accessibility Settings...", ja: "アクセシビリティ設定..." }, opens: options_accessibility, status: 実装 }
       - { id: telemetry, label: { en: "Telemetry Data...", ja: "テレメトリ..." }, opens: options_telemetry, status: 対象外 }
       - { id: credits, label: { en: "Credits & Attribution...", ja: "クレジット..." }, opens: options_credits, status: 対象外 }
-      - { id: done, label: { en: "Done", ja: "完了" }, status: 実装 }
+      - { id: done, label: { en: "Done", ja: "完了" }, slot: footer, status: 実装 }
     notes:
       - "FOV はこの画面の最上部（左）にある。映像設定には無い（利用者の画面で確認）"
       - "Online... はタイトル画面の Options の右上にある（利用者の画面で確認）。ワールド内では同じ場所が Difficulty になる"

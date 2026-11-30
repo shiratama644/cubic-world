@@ -113,14 +113,55 @@ interface Registry<T> {
 - **変換型**は優先度の高い順に 1 本の鎖で呼ぶ。途中で例外が出たら**その Mod を無効化**し、
   鎖は**その手前の値**で続行する。
 
-## 7. 画面のデータ形式
+## 7. 画面のデータ形式（パックの YAML → `ScreenSpec` へコンパイル）
+
+判断の理由は [ADR-0008](../adr/0008-pack-format-compiles-to-screen-spec.md)。**人が書く形式と実行時の形を分けます。**
+
+| 層 | 形式 | 誰が書くか | 実行時に使うか |
+| :--- | :--- | :--- | :--- |
+| **パック形式（正本）** | YAML（`content/screens/*.yml`） | コアも Mod も**これだけ**を書く | — |
+| **実行時モデル** | `ScreenSpec`（下記） | 書かない（`compileScreen` が作る） | 使う |
+
+### 7.1 パック形式（作者が書く形）
+
+```yaml
+screens:
+  - id: options
+    name: { en: "Options", ja: "オプション" }
+    when: "タイトル画面またはポーズ画面の Options..."   # 画面に入る経路（説明）
+    columns: 2                     # 1 か 2（既定 1）。3 列以上は kind: custom のウィジェットで作る
+    fill: row                      # row（行優先。Options）か column（列優先。タイトル画面）
+    layout:                        # 仕様メモ。Minecraft との対応を書く。実行時は捨てる
+      title: "Options"
+      buttons: "2 列 5 行。Skin Customization / Music & Sounds、…"
+    rows:                          # 設定の行。id だけでよい
+      - { id: graphics.fov, slot: top }
+    buttons:
+      - { id: done, label: { en: "Done", ja: "完了" }, slot: footer, status: 実装 }
+```
+
+| キー | 値 | 既定 | 意味 |
+| :--- | :--- | :--- | :--- |
+| `id` / `name` / `when` | — | 必須 | 画面の ID・名前・入り方 |
+| `columns` | `1` / `2` | `1` | 列数 |
+| `fill` | `row` / `column` | `row` | 2 列の詰める向き（Options は `row`、タイトル画面は `column`） |
+| `slot`（行・ボタン） | `top` / `main` / `footer` / `overlay-left` / `overlay-right` | `main` | 置き場所。`footer` は全幅・縦積み、`overlay-*` は角に浮くアイコン |
+| `span`（行・ボタン） | `1`〜`columns` | `1` | 横に何列ぶん使うか（全幅は `span: 2`） |
+| `sections[]` | `{ id, name, rows }` | — | 区切り（映像設定）。`section:<id>` スロット＝縦 1 列になり、`columns` を持てない |
+| `layout` / `notes` / `verify` / `source` | — | — | **仕様メモと出典**。描画には使わない |
+
+- 同じスロットの中は **`rows` が先、`buttons` が後**。
+- 列の計算には **`status: 対象外` の要素も含める**（1 つ消しても他の要素がずれない）。
+- **知らないキーはエラー**。書いたつもりの項目が黙って無視されないようにする。
+
+### 7.2 実行時モデル（`compileScreen` が作る形）
 
 ```ts
 interface ScreenSpec {
   id: string;                       // "cubicworld:options_video"
   kind: "buttons" | "list" | "custom";
   titleKey: string;                 // 翻訳キー
-  slots: Record<string, SlotSpec>;  // "top", "main", "footer" など
+  slots: Record<string, SlotSpec>;  // "top", "main", "footer" …
   elements: ElementSpec[];          // 並び順が画面の順序
   widget?: string;                  // kind: "custom" のときの型
 }
@@ -129,15 +170,41 @@ interface ElementSpec {
   id: string;                       // 要素の ID（設定なら SettingDefinition の ID）
   type: string;                     // widgets の型（"slider" "toggle" "button" ...）
   slot: string;                     // どのスロットに入るか
-  column?: number;                  // 2 列のどちらか
+  column?: number;                  // 2 列のどちらか（compileScreen が計算する）
+  span?: number;                    // 横に使う列数
   when?: string;                    // 表示条件（"inWorld" など）
 }
 ```
 
-- **並び順は `elements` の順**。Mod は変換器で挿入・削除・並べ替えができる。
+### 7.3 写像（パック形式 → `ScreenSpec`）
+
+| パック形式 | `ScreenSpec` | 決め方 |
+| :--- | :--- | :--- |
+| `screens[].id` | `id` | 名前空間を補う（`options` → `cubicworld:options`） |
+| `screens[].name` | `titleKey` | `screens.<id>.title` を生成し、`name` を既定の翻訳として `i18n` に登録する |
+| `screens[].name` | `kind` | 既定は `"buttons"`。`sections` があれば `"list"` |
+| `columns` / `fill` / `slot` / `span` | `slots` と `elements[].column` / `span` | 並び順と `fill` から列を**決定的に**計算する |
+| `rows[]`（文字列） | `elements[]` | 設定 ID から `type` を引く。`slot: "main"` |
+| `rows[]`（`{ id, slot }`） | `elements[]` | 指定したスロットに入れる |
+| `sections[].rows` | `elements[]` | `slot: "section:<id>"`、1 列 |
+| `buttons[]` | `elements[]` | `type: "button"`。`label` は `ElementSpec` の翻訳、`opens` は遷移先 |
+| `layout` / `notes` / `verify` / `source` | — | 捨てる（開発用に `ScreenSpec.meta` へ写すだけ。描画には使わない） |
+
+**不変条件**（変換器のテストで確かめる）:
+
+1. 同じ入力からは毎回同じ `ScreenSpec` が出る（乱数・時刻・Map の反復順に依存しない）。
+2. ID は保存される。`elements[].id` は重複しない。
+3. `elements` の順はパックの並び（`rows` → `buttons`）と同じ相対順を保つ。
+4. `column` は `0 <= column < columns`、`column + span <= columns`。
+5. 知らないキーがあれば変換しない（例外）。半分だけ作った `ScreenSpec` を登録しない。
+
+### 7.4 並びの上書き
+
 - 利用者の並べ替えは `cubicworld:layout` に `LayoutOverride` として保存し、
   内蔵パックの既定より**利用者の設定を優先**する（Mod が既定を変えても利用者の変更は消さない）。
+- 上書きは **`ScreenSpec` ではなくパック形式の並び**に対して行う（人が読める差分になる）。
 - 画面の `spec` は 1 画面 1 ファイル（内蔵パックは `content/screens/*.yml` に分割して同梱している）。
+- 配置の計算（`columns` / `fill` / `span`）はパック形式の情報だけで決まるので、上書きも同じ規則で再計算できる。
 
 ## 8. 設定の定義
 
@@ -254,7 +321,8 @@ ctx.events.transform("settings:render-row", (row) => {
 
 ## 16. コアを書く人のチェックリスト
 
-- [ ] 画面を**直接 JSX で書いていない**（`ScreenSpec` として登録している）
+- [ ] 画面を**直接 JSX で書いていない**（パックの YAML に書き、`compileScreen` に `ScreenSpec` を作らせている）
+- [ ] 画面の配置を**変換器の特例で解決していない**（`columns` / `fill` / `slot` / `span` で表している）
 - [ ] 設定を**画面のコードに直書きしていない**（`SettingDefinition` から作っている）
 - [ ] コア専用の分岐（`if (id === "cubicworld:...")`）を**画面側に書いていない**
 - [ ] ID は名前空間付きで、**公開した ID を変えていない**

@@ -7,7 +7,9 @@
 #   1. content/pack.json を読み、files を順に読む
 #   2. settings は ID をキーにマージする（重複はエラー）
 #   3. screens は ID でまとめる（並び順は意味を持たない。行の順序は各画面の rows が正本）
-#   4. essential / additions / build_order はそのまま使う
+#   4. 画面は「パック形式」で書く。columns / fill / slot / span で配置を表し、
+#      ローダーが ScreenSpec へコンパイルする（ADR-0008。layout は仕様メモで実行時は捨てる）
+#   5. essential / additions / build_order はそのまま使う
 #
 # status の意味
 #   実装      このゲームで作る（値が実際にゲームへ効く）

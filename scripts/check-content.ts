@@ -3,9 +3,12 @@ import { join } from "node:path"
 import { root } from "./walk.ts"
 
 // 内蔵パック（docs/arch/content）を読み、分割しても壊れていないことを確かめる（ADR-0007）。
+// 画面の形（columns / fill / slot / span）は ADR-0008 のパック形式に従う。
 const STATUS = new Set(["実装", "保留", "対象外"])
 const VERIFY = new Set(["確認済み", "未確認", "後発"])
 const TYPES = new Set(["bool", "int", "float", "enum", "keys", "list"])
+const SLOTS = new Set(["top", "main", "footer", "overlay-left", "overlay-right"])
+const FILLS = new Set(["row", "column"])
 const SECTIONS = new Set([
   "meta",
   "storage",
@@ -15,6 +18,35 @@ const SECTIONS = new Set([
   "additions",
   "build_order",
 ])
+const SCREEN_KEYS = new Set([
+  "id",
+  "name",
+  "when",
+  "columns",
+  "fill",
+  "layout",
+  "sections",
+  "rows",
+  "buttons",
+  "notes",
+  "verify",
+  "source",
+  "reason",
+])
+const ADDITION_KEYS = new Set([...SCREEN_KEYS, "parent", "label", "opens", "status"])
+const SECTION_KEYS = new Set(["id", "name", "rows"])
+const BUTTON_KEYS = new Set([
+  "id",
+  "label",
+  "opens",
+  "status",
+  "reason",
+  "verify",
+  "kind",
+  "slot",
+  "span",
+])
+const ROW_KEYS = new Set(["id", "slot", "span"])
 
 type Bag = Record<string, unknown>
 const bag = (value: unknown): Bag =>
@@ -23,11 +55,18 @@ const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
 const strings = (value: unknown): string[] =>
   list(value).filter((item): item is string => typeof item === "string")
 
+/** rows の 1 要素から設定 ID を取り出す（文字列か { id, ... }）。 */
+const rowId = (row: unknown): string | undefined => {
+  if (typeof row === "string") return row
+  const id = bag(row).id
+  return typeof id === "string" ? id : undefined
+}
+
 /** 画面の中の rows（直下と sections）を集める。 */
 function rowsOf(screen: Bag): string[] {
-  const rows = strings(screen.rows)
-  for (const section of list(screen.sections)) rows.push(...strings(bag(section).rows))
-  return rows
+  const ids = list(screen.rows).map(rowId)
+  for (const section of list(screen.sections)) ids.push(...list(bag(section).rows).map(rowId))
+  return ids.filter((id): id is string => typeof id === "string")
 }
 
 /** opens の参照先を集める。 */
@@ -74,6 +113,94 @@ function checkSetting(id: string, setting: Bag, problems: string[]): void {
   }
 }
 
+/** slot と span が決めた語彙・列数に収まっているか。 */
+function checkPlacement(where: string, columns: number, item: Bag, problems: string[]): void {
+  const { slot, span } = item
+  if (slot !== undefined && (typeof slot !== "string" || !SLOTS.has(slot)))
+    problems.push(`${where} の slot が語彙外: ${String(slot)}`)
+  if (span !== undefined) {
+    if (typeof span !== "number" || !Number.isInteger(span) || span < 1 || span > columns)
+      problems.push(`${where} の span は 1〜${columns}: ${String(span)}`)
+  }
+}
+
+/** 画面 1 つの形を確かめる（知らないキー・配置の語彙・ボタンの必須項目）。 */
+function checkScreen(id: string, screen: Bag, allowed: Set<string>, problems: string[]): void {
+  for (const key of Object.keys(screen))
+    if (!allowed.has(key)) problems.push(`${id} に知らないキー ${key}`)
+  const declared = screen.columns
+  if (declared !== undefined && declared !== 1 && declared !== 2)
+    problems.push(`${id} の columns は 1 か 2: ${String(declared)}`)
+  const columns = declared === 2 ? 2 : 1
+  if (screen.fill !== undefined && !FILLS.has(String(screen.fill)))
+    problems.push(`${id} の fill が語彙外: ${String(screen.fill)}`)
+
+  const sections = list(screen.sections)
+  if (sections.length > 0 && columns !== 1)
+    problems.push(`${id} は sections を持つので columns は 1（区切りは 1 列）`)
+  for (const value of sections) {
+    const section = bag(value)
+    for (const key of Object.keys(section))
+      if (!SECTION_KEYS.has(key)) problems.push(`${id} の sections に知らないキー ${key}`)
+    if (typeof section.id !== "string") problems.push(`${id} の sections に id の無い区切り`)
+  }
+
+  for (const row of list(screen.rows)) {
+    if (typeof row === "string") continue
+    const item = bag(row)
+    for (const key of Object.keys(item))
+      if (!ROW_KEYS.has(key)) problems.push(`${id} の rows に知らないキー ${key}`)
+    if (typeof item.id !== "string") problems.push(`${id} の rows に id の無い要素`)
+    checkPlacement(`${id} の行 ${String(item.id)}`, columns, item, problems)
+  }
+
+  for (const value of list(screen.buttons)) {
+    const button = bag(value)
+    const where = `${id} のボタン ${String(button.id)}`
+    for (const key of Object.keys(button))
+      if (!BUTTON_KEYS.has(key)) problems.push(`${id} の buttons に知らないキー ${key}`)
+    if (typeof button.id !== "string" || !button.id) problems.push(`${id} の buttons に id が無い`)
+    const label = bag(button.label)
+    if (!label.en || !label.ja) problems.push(`${where} の label に en と ja が要る`)
+    if (button.status !== undefined && !STATUS.has(String(button.status)))
+      problems.push(`${where} の status が語彙外: ${String(button.status)}`)
+    if (button.verify !== undefined && !VERIFY.has(String(button.verify)))
+      problems.push(`${where} の verify が語彙外: ${String(button.verify)}`)
+    checkPlacement(where, columns, button, problems)
+  }
+}
+
+/**
+ * 同じ階層で同じキーが 2 回出ていないかを見る。
+ * Bun.YAML は重複を後勝ちで捨てるので、書いた項目が黙って消えるのを防ぐ。
+ */
+function checkDuplicateKeys(file: string, text: string, problems: string[]): void {
+  const scopes: Array<{ indent: number; keys: Set<string> }> = []
+  for (const [index, raw] of text.split("\n").entries()) {
+    const content = raw.trim()
+    if (!content || content.startsWith("#") || content.startsWith("- {")) continue
+    const isItem = content.startsWith("- ")
+    const indent = raw.length - raw.trimStart().length + (isItem ? 2 : 0)
+    const key = /^([A-Za-z_][A-Za-z0-9_]*):(\s|$)/.exec(isItem ? content.slice(2).trim() : content)
+    // 新しい - 項目は常に別のマッピング。それ以外は深い階層だけを閉じる。
+    const closes = (scope: { indent: number }): boolean =>
+      isItem ? scope.indent >= indent : scope.indent > indent
+    while (scopes.length > 0 && closes(scopes[scopes.length - 1])) scopes.pop()
+    if (!key) {
+      if (isItem) scopes.push({ indent, keys: new Set() })
+      continue
+    }
+    const top = scopes[scopes.length - 1]
+    if (!top || top.indent < indent) {
+      scopes.push({ indent, keys: new Set([key[1]]) })
+      continue
+    }
+    if (top.keys.has(key[1]))
+      problems.push(`${file}:${index + 1} で ${key[1]} が同じ階層に重複している`)
+    top.keys.add(key[1])
+  }
+}
+
 export function checkContent(base = root): number {
   const dir = join(base, "docs/arch/content")
   const problems: string[] = []
@@ -101,9 +228,11 @@ export function checkContent(base = root): number {
       problems.push(`pack.json にある ${file} が無い`)
       continue
     }
+    const text = readFileSync(path, "utf8")
+    checkDuplicateKeys(file, text, problems)
     let parsed: Bag
     try {
-      parsed = bag(Bun.YAML.parse(readFileSync(path, "utf8")))
+      parsed = bag(Bun.YAML.parse(text))
     } catch (error) {
       problems.push(`${file} を YAML として読めない（${String(error)}）`)
       continue
@@ -130,6 +259,9 @@ export function checkContent(base = root): number {
   }
 
   for (const [id, setting] of settings) checkSetting(id, setting, problems)
+  for (const [id, screen] of screens) checkScreen(id, screen, SCREEN_KEYS, problems)
+  for (const addition of additions)
+    checkScreen(String(addition.id ?? ""), addition, ADDITION_KEYS, problems)
 
   const essentialKeys = new Set(Object.keys(essential).filter((key) => key !== "meta"))
   const targets = new Set<string>([

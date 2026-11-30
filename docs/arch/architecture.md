@@ -108,5 +108,6 @@ Vite + React + Babylon.js の構成は T1（[`docs/task-list.md`](../task-list.m
 
 1. **レジストリとローダー**（T18）— 設定ストアより先に作る。空のレジストリにコアのパックを流し込む。
 2. **設定ストア**（T1）— 定義から型と既定値を作る。
-3. 画面（T2・T16）— `ScreenSpec` を描くレイアウトエンジンを作る。
+3. 画面（T2・T16）— `ScreenSpec` を描くレイアウトエンジンを作る。`ScreenSpec` はパックの YAML から
+   `compileScreen` が作る（[ADR-0008](../adr/0008-pack-format-compiles-to-screen-spec.md)）。
 4. **Mod 画面**（T19）— 一覧・有効化・権限・ログ・並び替えの入口。
