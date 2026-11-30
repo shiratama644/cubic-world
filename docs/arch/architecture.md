@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-> 現在は**初期設定だけが完了**した状態です。アプリのコードはまだ無く、ここには実在するディレクトリと責務だけを書きます。アプリの構成が決まったら、同じ変更でこの文書を更新します。
+> 現在は**入力層の試作まで**が進んだ状態です。アプリ本体（Vite + React + Babylon.js）のコードはまだ無く、ここには実在するディレクトリと責務だけを書きます。アプリの構成が決まったら、同じ変更でこの文書を更新します。
 
 ## 1. 現在の構成
 
@@ -10,6 +10,7 @@ cubic-world/
 ├── README.md            # 概要・セットアップ・デプロイの入口
 ├── .agent/              # Agent 設定（rules / skills / hooks / agents / commands）
 ├── docs/                # 仕様・計画・調査・監査・運用・進捗
+├── upload/              # 単一 HTML の試作（controlmap.html = 入力層の編集画面とデモ）
 ├── scripts/             # 検証ゲート（bun run check の 9 本）と運用 CLI
 ├── .githooks/           # pre-commit（bun run check）と commit-msg
 ├── .github/             # CI・依存レビュー・Dependabot・SECURITY.md
@@ -27,6 +28,7 @@ cubic-world/
 | :--- | :--- | :--- |
 | 指示 | `AGENTS.md`・`.agent/` | 進め方の規約、分野別の手順、トリガー別のチェック |
 | 記録 | `docs/` | 仕様・計画・進捗・判断（`task-list.md` が正本） |
+| 試作 | `upload/` | ビルド不要の単一 HTML。入力層（コントロールマップ）の編集画面とデモ。仕様は [`input.md`](./input.md) |
 | 検証 | `scripts/`・`.githooks/`・`.github/workflows/` | ローカルと CI で同じゲートを通す |
 | 依存 | `package.json`・`bun.lock` | 実行環境の再現 |
 

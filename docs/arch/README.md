@@ -2,7 +2,9 @@
 
 `cubic-world` の**何を作るか**（[product.md](./product.md)）と**どう作るか**（[architecture.md](./architecture.md)）を置きます。進捗は [`../task-list.md`](../task-list.md)、個別の計画は [`../planning/`](../planning/README.md)。
 
-cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリです。Vite + React + Babylon.js を予定し、静的成果物を Cloudflare Pages で公開します。現在は初期設定が終わった段階で、アプリのコードはまだありません。
+cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリです。Vite + React + Babylon.js を予定し、静的成果物を Cloudflare Pages で公開します。
+現在は**入力層（コントロールマップ）の仕様と試作**まで進んでいます。アプリ本体（Vite + React + Babylon.js）のコードはまだ無く、
+動くものは単一 HTML の試作 [`../../upload/controlmap.html`](../../upload/controlmap.html) だけです。
 
 ## 実装・変更時に守ること
 
@@ -17,6 +19,8 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | :--- | :--- |
 | 何を作るのかを知りたい | [product.md](./product.md) |
 | 操作系（キーボード・マウスと画面コントロール）を知りたい | [input.md](./input.md) |
+| 編集画面・デモの使い方を知りたい | [controlmap.md](./controlmap.md) |
+| その仕様の根拠（MojoLauncher・Minecraft の実装）を知りたい | [`../research/`](../research/README.md) |
 | 構成と責務を知りたい | [architecture.md](./architecture.md) |
 | 次にやることを知りたい | [`../task-list.md`](../task-list.md) |
 | なぜそう決めたかを知りたい | [`../adr/`](../adr/README.md) |
@@ -26,5 +30,6 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | ファイル | 内容 |
 | :--- | :--- |
 | [product.md](./product.md) | 目的・対象・最初のマイルストーン・非目標・用語 |
-| [input.md](./input.md) | 入力モデル。ゲーム本体はキーボード・マウスだけを受け取り、画面コントロールは変換層になる。ポインタの 2 モードと判定規則、既定値、実装上の注意 |
+| [input.md](./input.md) | 入力モデル。ゲーム本体はキーボード・マウスだけを受け取り、画面コントロールは変換層になる。特殊ボタン、grab 状態と「マウスを表示する」による判定、既定値、実装上の注意 |
+| [controlmap.md](./controlmap.md) | コントロールマップ編集画面とデモ（試作 `upload/controlmap.html`）の機能・操作・アクセシビリティ・T12 で変わる点 |
 | [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |

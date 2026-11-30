@@ -5,6 +5,8 @@
 - 書式と承認手順は [architecture-decision-records](../../.agent/skills/architecture-decision-records/SKILL.md) を参照します。
 - 1 判断 1 ファイルとし、`NNNN-<kebab-case-title>.md` で番号を付けます（最初は `0001`）。
 - 既存の判断を変えるときは古い ADR を改変せず、新しい ADR に置き換え理由を記録します。
+- 状態は `accepted`（有効）と `superseded by ADR-XXXX`（新しい判断に置き換え済み）の 2 つです。
+  置き換えた ADR も**削除しません**（なぜその判断をやめたかの記録になるため）。
 
 ## 判断の一覧
 
