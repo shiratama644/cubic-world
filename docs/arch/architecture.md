@@ -42,7 +42,10 @@ cubic-world/
 
 ## 4. アプリの構成（未導入）
 
-Vite + React + Babylon.js の構成は T1（[`docs/task-list.md`](../task-list.md)）で追加します。追加時は次の 3 点を同じ変更で記録します。
+Vite + React + Babylon.js の構成は T1（[`docs/task-list.md`](../task-list.md)）で追加します。
+**作る順序は「ゲーム層 → 入力層」**です。ボクセルの世界とキーボード・マウスの操作を先に完成させ、その上に画面コントロール（変換層）を重ねます（T13）。
+
+追加時は次の 3 点を同じ変更で記録します。
 
 1. 実際に作ったディレクトリと責務を本節に書く。
 2. `package.json` の scripts（開発サーバー・ビルド）と `AGENTS.md §6.1` を一致させる。
