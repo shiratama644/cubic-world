@@ -147,3 +147,44 @@
 
 - ポーズ画面の**右側**に Essential の縦列。**左側**には回転するプレイヤーの 3D モデルがあり、スキン・装飾のカスタマイズ（ワードローブ）へ入るボタンが付く。
 - タイトル画面の列の左右は、この確認からの**推定**（右）として残した。
+
+## 9. 全画面の突き合わせ（2026-11-30、12 枚の画面）
+
+利用者から Options 配下の 12 画面（タイトル・Options・リソースパック・映像・サウンド・操作・マウス・キーバインド・チャット・アクセシビリティ 2 枚・映像の続き）の提供を受け、`screens.yml` と 1 行ずつ突き合わせました。
+
+### 9.1 版の注意
+
+**この映像は Minecraft 1.21.10**（タイトル画面の左下に `Minecraft 1.21.10`、リソースパックに `Bare Bones 1.21.9.zip` と `John Smith Legacy 1.21.10`）。1.21.11 とは次の点が違うため、**画面の骨格はそのまま採り、1.21.11 で変わった部分だけ wiki の履歴どおりに上書き**しています。
+
+| 項目 | 1.21.10（映像） | 1.21.11（この仕様） |
+| :--- | :--- | :--- |
+| 映像設定の構成 | 1 列の平坦なリスト（区切りなし） | Display / Quality & Performance / Preferences の 3 区切り（25w41a・25w44a） |
+| Graphics | Fast / Fancy / Fabulous! の 3 択 | Preset スライダー（Fast / Fancy / Fabulous! / Custom） |
+| View Bobbing・Glint Speed・Glint Strength・FOV Effects・Distortion Effects | 映像設定にもある | アクセシビリティへ一本化（25w31a 以降） |
+| Chunk Fade・Texture Filtering・Anisotropic Filtering・See-Through Leaves・Weather Effect Radius | **無い** | ある（25w44a・pre1・25w41a） |
+| Quit Shortcuts・Raw Input | 無い（Raw Input はある） | Quit Shortcuts は 26.3、Raw Input は 26.3 で削除 |
+
+### 9.2 画面ごとの突き合わせ結果
+
+| 画面 | 映像で確認した内容 | 仕様との関係 |
+| :--- | :--- | :--- |
+| タイトル | ロゴ・スプラッシュ・Singleplayer / Multiplayer / Realms / Options / Quit Game・左下に地球と人のアイコン・左下に版・右下に著作権 | 一致。フレンドのアイコンは無い（26.2 の後発と整合） |
+| Options | 上段 **FOV｜Online...**、2 列 5 行（スキン／サウンド、映像／操作、言語／チャット、リソースパック／アクセシビリティ、テレメトリ／クレジット）、**Done** 全幅 | **修正**: 右上はタイトルでは Online...、ワールド内では Difficulty |
+| リソースパック | 見出し・案内・入力欄・Available / Selected・Open Pack Folder | **追加**: 画面仕様が抜けていた（`options_resource_packs`） |
+| 映像設定 | 解像度・Biome Blend・Graphics・描画距離…Cloud Distance まで 15 段（1 列） | 1.21.10 の並び。3 区切りは 1.21.11 の変更として維持 |
+| サウンド | Master → 2 列 9 段 → Device → Closed Captions / Directional Audio / Music Frequency / Show Music Toast → Done | 完全一致（16 行） |
+| 操作 | Mouse Settings... / Key Binds...、Sneak・Sprint・Attack・Use の Hold、Auto-Jump、Sprint Window、Operator Items Tab | 完全一致（7 行）。Sprint Window は未設定時 `?` |
+| マウス | Sensitivity / Touchscreen Mode / Scroll Sensitivity / Discrete Scrolling / Invert X / Invert Y / Allow Cursor Changes / Raw Input | **修正**: Touchscreen Mode と Raw Input が抜けていた |
+| キーバインド | Movement と Miscellaneous の見出し、各行にキーと Reset、下に Reset Keys / Done | **修正**: 語彙が 11 個だけだったので、確認できた行を追加 |
+| チャット | Chat → Save Unsent Chats まで 9 段（18 行） | 完全一致（並びも同じ） |
+| アクセシビリティ | Narrator / **Controls...** / **Closed Captions** / High Contrast 以下 23 行、Accessibility Guide / Done | **修正**: Closed Captions が抜けていた（サウンドと同じ設定を共有） |
+| メニュー背景のぼかし | 映像では `OFF`、アクセシビリティでは `10` と表示 | 同じ設定が 2 画面に出る。0 は OFF 表示として仕様に書いた |
+
+### 9.3 直したこと（まとめ）
+
+1. Options の右上を場面で入れ替わる形に修正（Online... / Difficulty）— 前回「Online の入口が不明」とした件はこれで解決。
+2. マウス設定に Touchscreen Mode と Raw Input を追加（設定 117 → 119）。
+3. アクセシビリティに Closed Captions を追加。
+4. リソースパック画面を追加（画面 15 → 16、対象外として記録）。
+5. キーバインドの語彙を 18 個に拡張し、カテゴリ・Reset・Not Bound の見え方を明記。
+6. メニュー背景のぼかしの表示（0 = OFF）を明記。

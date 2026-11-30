@@ -3,6 +3,8 @@
 > 画面の**正本**は [`screens.yml`](./screens.yml) です。このファイルは読み方と、決めた理由・未確認事項を書きます。
 > 設定値の保存と型は同じ YAML の `storage` と `settings` にあり、[`settings.md`](./settings.md) が運用を説明します。
 > 判断の理由は [ADR-0006](../adr/0006-minecraft-12111-screens-and-essential-menus.md)。
+>
+> **注意**: 参照した実行画面（2026-11-30 に利用者から提供）は **Minecraft 1.21.10** です。1.21.11 で変わった点（映像設定の 3 区切り・Preset・アクセシビリティへの移動・追加された 5 項目）は wiki の履歴で上書きし、それ以外の骨格は画面どおりに採っています（[`../research/minecraft-1.21.11-menus_RESEARCH.md`](../research/minecraft-1.21.11-menus_RESEARCH.md) §9）。
 
 ## 1. 何を作るか
 
@@ -92,6 +94,9 @@ Minecraft 1.21.11（2025-12-09 リリース）で、設定画面は次のよう�
 | **難易度のボタンの場所** | **ポーズ画面ではなく、Options 画面の右上**（FOV の右。右端に鍵のアイコン） | **利用者の画面** |
 | **FOV の位置** | **Options 画面の最上部（左）。映像設定には無い** | **利用者の画面** |
 | **Options の並び** | 2 列 5 行（スキン／サウンド、映像／操作、言語／チャット、リソースパック／アクセシビリティ、テレメトリ／クレジット）＋ Done 全幅 | **利用者の画面** |
+| **Online... の入口** | **タイトル画面の Options の右上**。ワールド内では同じ場所が Difficulty になる | **利用者の画面**（12 画面の突き合わせ） |
+| **マウス設定の行** | Sensitivity / Touchscreen Mode / Scroll Sensitivity / Discrete Scrolling / Invert X / Invert Y / Allow Cursor Changes / Raw Input | **利用者の画面** |
+| **アクセシビリティの行** | Narrator の右に Controls...、その下に Closed Captions / High Contrast 以下 23 行 | **利用者の画面** |
 | **See-Through Leaves・Weather Effect Radius** | **1.21.11 の映像設定に実在する** | **利用者の画面** |
 | タイトル画面のフレンドアイコン | **26.2 の後発**（`対象外`） | `Friends_List`・`Game_Menu` |
 | 映像設定の Texture Filtering | **1.21.11-pre1 で追加＝ある** | `Options` §History |
@@ -105,9 +110,9 @@ Minecraft 1.21.11（2025-12-09 リリース）で、設定画面は次のよう�
 
 | 未確認 | いま分かっていること | 確かめ方 |
 | :--- | :--- | :--- |
-| **Online... の入口** | 利用者の Options 画面には **Online... が無い**。一方 `Options` §History では Online Options は **1.18（21w44a）で追加**されており、消えた記録も無い。入口がこの画面の外（ポーズ画面など、条件付き）にある可能性がある | 1.21.11 で Online 画面を開き、どこから入ったかを確認する |
 | See-Through Leaves・Weather Effect Radius の**区切り** | 存在は確定。`Display` か `Quality & Performance` かだけ不明（いまは後者に置いている） | 1.21.11 の映像設定を上から撮る |
 | タイトル画面の Essential の列の左右 | ポーズ画面は右と確認。タイトル画面も右と**推定**している | タイトル画面のスクリーンショット |
+| See-Through Leaves の**並び順** | 区切りは未確認のうえ、区切りの中の位置も未確認 | 1.21.11 の映像設定を上から撮る |
 
 既定値の細部（GUI Scale・描画距離の上限）は画面サイズで変わるため、未確認ではなく**環境依存**として扱い、実装時に画面から決めます。
 

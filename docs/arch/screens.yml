@@ -227,6 +227,7 @@ settings:
     max: 10
     default: 5
     apply: "メニューの背景に CSS の backdrop-filter を当てる強さ"
+    display: "0 のときは OFF、1〜10 は数値で出す（画面では両方の表記を確認）"
     status: 実装
     verify: 確認済み
 
@@ -318,6 +319,22 @@ settings:
     reason: "1.21.11 の変更履歴に無い。26.x の透過処理の改善で追加された可能性が高い（1.21.11 には無い前提で扱う）"
 
   # --- 操作（Controls と Mouse Settings） ---
+  controls.touchscreenMode:
+    label: { en: "Touchscreen Mode", ja: "タッチスクリーンの操作" }
+    type: bool
+    default: false
+    status: 保留
+    reason: "タッチ操作を作るときに効かせる（26.2 で Minecraft から削除された項目）"
+    verify: 確認済み
+
+  controls.rawInput:
+    label: { en: "Raw Input", ja: "生の入力をそのまま使う" }
+    type: bool
+    default: true
+    status: 対象外
+    reason: "ブラウザでは Pointer Lock が担当する（26.3 で Minecraft から削除された項目）"
+    verify: 確認済み
+
   controls.sensitivity:
     label: { en: "Sensitivity", ja: "マウス感度" }
     type: int
@@ -436,7 +453,7 @@ settings:
   controls.keys:
     label: { en: "Key Binds", ja: "キーバインド" }
     type: keys
-    values: [forward, back, left, right, jump, sneak, sprint, inventory, chat, hud, menu]
+    values: [forward, back, left, right, jump, sneak, sprint, drop, inventory, chat, advancements, quickActions, screenshot, cinematicCamera, fullscreen, perspective, hud, menu]
     default:
       forward: [KeyW]
       back: [KeyS]
@@ -445,8 +462,15 @@ settings:
       jump: [Space]
       sneak: [ShiftLeft]
       sprint: [ControlLeft]
+      drop: [KeyQ]
       inventory: [KeyE]
       chat: [KeyT]
+      advancements: [KeyL]
+      quickActions: [KeyG]
+      screenshot: [F2]
+      cinematicCamera: []
+      fullscreen: [F11]
+      perspective: [F5]
       hud: [KeyF1]
       menu: [Escape]
     locked: [menu]
@@ -1117,12 +1141,13 @@ screens:
     when: "タイトル画面またはポーズ画面の Options..."
     layout:
       title: "Options"
-      top: "最上部に 2 つ。左が FOV のスライダー、右が Difficulty のボタン。難易度のボタンの右端に鍵のアイコンがあり、押すと難易度の固定を切り替える"
+      top: "最上部に 2 つ。左は常に FOV のスライダー。右は場面で入れ替わる（タイトル画面では Online...、ワールド内では Difficulty のボタン＋鍵のアイコン）"
       buttons: "2 列 5 行。Skin Customization / Music & Sounds、Video Settings / Controls、Language / Chat Settings、Resource Packs / Accessibility Settings、Telemetry Data / Credits & Attribution"
       done: "最下部に Done（全幅）"
     rows: [graphics.fov]
     buttons:
-      - { id: difficulty, label: { en: "Difficulty: Peaceful", ja: "難易度: ピースフル" }, kind: toggle, status: 対象外, reason: "難易度を持たない（1.21.11 では FOV の右にあり、鍵のアイコンで固定を切り替える）", verify: 確認済み }
+      - { id: online, label: { en: "Online...", ja: "オンライン..." }, opens: options_online, status: 対象外, reason: "アカウントを持たない（FOV の右に出るが、ワールド内では Difficulty に入れ替わる）", verify: 確認済み }
+      - { id: difficulty, label: { en: "Difficulty: Peaceful", ja: "難易度: ピースフル" }, kind: toggle, status: 対象外, reason: "難易度を持たない（ワールド内の Options でのみ FOV の右に出る。鍵のアイコンで固定を切り替える）", verify: 確認済み }
       - { id: skin, label: { en: "Skin Customization...", ja: "スキンの設定..." }, opens: options_skin, status: 保留 }
       - { id: sounds, label: { en: "Music & Sounds...", ja: "音楽とサウンド..." }, opens: options_sounds, status: 保留 }
       - { id: video, label: { en: "Video Settings...", ja: "映像設定..." }, opens: options_video, status: 実装 }
@@ -1136,7 +1161,8 @@ screens:
       - { id: done, label: { en: "Done", ja: "完了" }, status: 実装 }
     notes:
       - "FOV はこの画面の最上部（左）にある。映像設定には無い（利用者の画面で確認）"
-      - "利用者の画面（1.21.11）には Online... が無い。Online Options 自体は 1.18（21w44a）で追加されており、入口がこの画面の外にある可能性がある。入口は未確認"
+      - "Online... はタイトル画面の Options の右上にある（利用者の画面で確認）。ワールド内では同じ場所が Difficulty になる"
+      - "Online Options 自体は 1.18（21w44a）で追加された"
     verify: 確認済み
     source: "利用者の画面（2026-11-30、1.21.11）、minecraft.wiki/w/Options（FOV の表と §History の 21w44a）、Tutorial:Menu_screen (Java Edition)"
 
@@ -1178,6 +1204,8 @@ screens:
     notes:
       - "1.21.11 には Quit Shortcuts が無い（26.3 で追加）"
       - "1.21.9（25w31a）で Invert Mouse が Invert Mouse X / Y に分かれ、Sprint Window が追加された"
+      - "Sprint Window は値が決まっていないとき『?』と表示される（1.21.10 の画面）"
+      - "スニーク・スプリント・攻撃・使用はすべて Hold / Toggle の 2 択で、初期値は Hold"
     buttons:
       - { id: mouse, label: { en: "Mouse Settings...", ja: "マウス設定..." }, opens: options_controls_mouse, status: 実装 }
       - { id: keys, label: { en: "Key Binds...", ja: "キーバインド..." }, opens: options_controls_keys, status: 実装 }
@@ -1187,7 +1215,7 @@ screens:
   - id: options_controls_mouse
     name: { en: "Mouse Settings", ja: "マウス設定" }
     when: "Options > Controls > Mouse Settings..."
-    rows: [controls.sensitivity, controls.scrollSensitivity, controls.discreteScrolling, controls.invertMouseX, controls.invertMouseY, controls.allowCursorChanges]
+    rows: [controls.sensitivity, controls.touchscreenMode, controls.scrollSensitivity, controls.discreteScrolling, controls.invertMouseX, controls.invertMouseY, controls.allowCursorChanges, controls.rawInput]
     verify: 確認済み
     source: "minecraft.wiki/w/Options（Mouse Settings）"
 
@@ -1195,7 +1223,10 @@ screens:
     name: { en: "Key Binds", ja: "キーバインド" }
     when: "Options > Controls > Key Binds..."
     layout:
-      sections: "カテゴリごとに分ける（Movement / Gameplay / Inventory / Multiplayer / Miscellaneous / 1.21.11 以降は Creative と Spectator もある）"
+      sections: "カテゴリごとに分ける（Movement / Gameplay / Inventory / Multiplayer / Miscellaneous。1.21.11 以降は Creative と Spectator もある）"
+      observed: "1.21.10 の画面で確認した行: Movement = Jump / Sneak / Sprint / Strafe Left / Strafe Right / Walk Backward / Walk Forward、Miscellaneous = Advancements / Quick Actions / Take Screenshot / Toggle Cinematic Camera / Toggle Fullscreen / Toggle Perspective"
+      footer: "最下部に Reset Keys と Done"
+      empty: "割り当てが無い行は Not Bound と出る（Toggle Cinematic Camera など）"
       rows: "各行に 操作名・現在のキー・Reset。行を押すと「Press a key」の状態になり、次のキーを割り当てる"
       conflict: "同じキーを 2 つの操作に割り当てると、片方のキーが赤く表示される"
     rows: [controls.keys]
@@ -1240,7 +1271,10 @@ screens:
   - id: options_accessibility
     name: { en: "Accessibility Settings", ja: "アクセシビリティ設定" }
     when: "タイトル画面のアクセシビリティアイコン、または Options > Accessibility Settings..."
-    rows: [accessibility.narrator, accessibility.highContrast, graphics.menuBackgroundBlur, chat.backgroundOpacity, accessibility.textBackground, chat.textOpacity, chat.lineSpacing, chat.delay, accessibility.notificationTime, accessibility.viewBobbing, accessibility.distortionEffects, accessibility.fovEffects, accessibility.darknessPulsing, accessibility.damageTilt, accessibility.glintSpeed, accessibility.glintStrength, accessibility.hideSkyFlashes, accessibility.monochromeLogo, accessibility.panoramaScrollSpeed, accessibility.hideSplashTexts, accessibility.narratorHotkey, accessibility.rotateWithMinecarts, accessibility.highContrastBlockOutlines]
+    layout:
+      buttons: "最上部の右に Controls...（Narrator の隣）。最下部に Accessibility Guide と Done"
+      scroll: "1 画面に収まらないので縦スクロール"
+    rows: [accessibility.narrator, sound.closedCaptions, accessibility.highContrast, graphics.menuBackgroundBlur, chat.backgroundOpacity, accessibility.textBackground, chat.textOpacity, chat.lineSpacing, chat.delay, accessibility.notificationTime, accessibility.viewBobbing, accessibility.distortionEffects, accessibility.fovEffects, accessibility.darknessPulsing, accessibility.damageTilt, accessibility.glintSpeed, accessibility.glintStrength, accessibility.hideSkyFlashes, accessibility.monochromeLogo, accessibility.panoramaScrollSpeed, accessibility.hideSplashTexts, accessibility.narratorHotkey, accessibility.rotateWithMinecarts, accessibility.highContrastBlockOutlines]
     buttons:
       - { id: controls, label: { en: "Controls...", ja: "操作..." }, opens: options_controls, status: 実装 }
     notes:
@@ -1250,12 +1284,29 @@ screens:
 
   - id: options_online
     name: { en: "Online", ja: "オンライン" }
-    when: "Online...（入口の位置が未確認。1.21.11 の Options 画面には見当たらない）"
+    when: "タイトル画面の Options > Online...（ワールド内の Options には出ない）"
     rows: [online.allowServerListings, online.realmsNewsInvites]
     notes:
       - "1.21.11 の Online は Allow Server Listings と News & Invites だけ（フレンド関係の 3 項目は 26.2 で追加）"
     verify: 確認済み
     source: "minecraft.wiki/w/Options（Online と §History。Allow Server Listings と News & Invites は 1.21 で追加）"
+
+  - id: options_resource_packs
+    name: { en: "Resource Packs", ja: "リソースパック" }
+    when: "Options > Resource Packs..."
+    layout:
+      title: "Select Resource Packs"
+      hint: "上に「Drag and drop files into this window to add packs」の案内と、横長の入力欄（検索）"
+      panels: "左が Available、右が Selected。各行にアイコン・名前・説明。選ぶと右へ移る"
+      footer: "最下部に Open Pack Folder と Done"
+    buttons:
+      - { id: open_folder, label: { en: "Open Pack Folder", ja: "パックのフォルダを開く" }, status: 対象外, reason: "ブラウザにパックのフォルダが無い" }
+      - { id: done, label: { en: "Done", ja: "完了" }, status: 対象外 }
+    notes:
+      - "このゲームはリソースパックを持たないため、画面は作らず「対象外」として記録だけ残す"
+      - "1.21.10 の画面で確認（左に入れたパック、右に入っているパックが並ぶ）"
+    verify: 確認済み
+    source: "利用者の画面（2026-11-30、1.21.10）、minecraft.wiki/w/Options（Resource Packs）"
 
   - id: options_telemetry
     name: { en: "Telemetry Data", ja: "テレメトリ" }
