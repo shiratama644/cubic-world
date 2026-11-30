@@ -253,8 +253,8 @@ settings:
     type: bool
     default: true
     status: 保留
-    verify: 未確認
-    note: "25w41a の『Graphics に隠れていた設定を独立させた』記述からは 1.21.11 に存在すると読めるが、項目名との対応が取れていない"
+    verify: 確認済み
+    note: "1.21.11 の映像設定に実在する（利用者の画面で確認）。どの区切りに入るかは未確認で、いまは Quality & Performance に置いている"
 
   graphics.weatherEffectRadius:
     label: { en: "Weather Effect Radius", ja: "天候の効果範囲" }
@@ -263,8 +263,8 @@ settings:
     max: 10
     default: 10
     status: 保留
-    verify: 未確認
-    note: "See-Through Leaves と同じ理由。25w41a の独立化の対象に含まれる可能性が高い"
+    verify: 確認済み
+    note: "1.21.11 の映像設定に実在する（利用者の画面で確認）。区切りは See-Through Leaves と同じく未確認"
 
   graphics.chunkFade:
     label: { en: "Chunk Fade", ja: "チャンクのフェード" }
@@ -1092,15 +1092,14 @@ screens:
     layout:
       background: "ゲーム画面にぼかしと暗いオーバーレイを重ねる（24w09a 以降）"
       title: "画面上部に「Game Menu」の見出しを置く"
-      buttons: "2 列。Back to Game と Save and Quit to Title は全幅、Advancements / Statistics、Give Feedback / Report Bugs、Options... / Open to LAN は 2 列"
+      buttons: "全幅 2 つと 2 列 3 組。上から Back to Game（全幅）、Advancements / Statistics、Give Feedback / Report Bugs、Options... / Open to LAN、Save and Quit to Title（全幅）"
     buttons:
       - { id: back, label: { en: "Back to Game", ja: "ゲームに戻る" }, status: 実装 }
       - { id: advancements, label: { en: "Advancements", ja: "進捗" }, status: 対象外, reason: "進捗を持っていない" }
       - { id: statistics, label: { en: "Statistics", ja: "統計" }, status: 保留 }
-      - { id: report_bugs, label: { en: "Report Bugs", ja: "バグを報告" }, kind: icon, status: 対象外, reason: "外部サイトへのリンクを持たない" }
-      - { id: give_feedback, label: { en: "Give Feedback", ja: "フィードバック" }, kind: icon, status: 対象外, reason: "外部サイトへのリンクを持たない" }
+      - { id: give_feedback, label: { en: "Give Feedback", ja: "フィードバック" }, status: 対象外, reason: "外部サイトへのリンクを持たない" }
+      - { id: report_bugs, label: { en: "Report Bugs", ja: "バグを報告" }, status: 対象外, reason: "外部サイトへのリンクを持たない" }
       - { id: social_interactions, label: { en: "Social Interactions", ja: "プレイヤー一覧" }, kind: icon, status: 対象外, reason: "マルチプレイをしない", verify: 確認済み }
-      - { id: difficulty, label: { en: "Difficulty", ja: "難易度" }, status: 対象外, reason: "難易度を持たない（1.21.11 にあり、26.1 で World Options に置き換えられた）", verify: 確認済み }
       - { id: options, label: { en: "Options...", ja: "オプション..." }, opens: options, status: 実装 }
       - { id: open_to_lan, label: { en: "Open to LAN", ja: "LAN に公開" }, status: 対象外, reason: "サーバーを持たない（1.21.11 にあり、26.3 で World Options に置き換えられた）", verify: 確認済み }
       - { id: world_options, label: { en: "World Options...", ja: "ワールドのオプション..." }, status: 対象外, verify: 後発, reason: "26.1 と 26.3 で追加・移設された（1.21.11 には無い）" }
@@ -1108,20 +1107,22 @@ screens:
     notes:
       - "サーバーのリンクは 1.21.6（25w20a）でデータパックのダイアログに置き換えられた（1.21.11 にボタンは無い）"
       - "フレンドのボタンは 26.2 で追加された（1.21.11 に無い）"
-      - "難易度のボタンの位置は未確認（26.1 の変更では『ポーズ画面の難易度ボタン』とだけ書かれている）"
+      - "難易度はこの画面のボタンではない。1.21.11 では Options 画面の右上にある（利用者の画面で確認）"
+      - "Give Feedback が左、Report Bugs が右（利用者の画面で確認）"
     verify: 確認済み
-    source: "minecraft.wiki/w/Game_Menu（History と 1.21.6・26.1・26.2・26.3 の記述）、Tutorial:Menu_screen (Java Edition)、ポーズ画面の画像"
+    source: "minecraft.wiki/w/Game_Menu（History と 1.21.6・26.1・26.2・26.3 の記述）、Tutorial:Menu_screen (Java Edition)、利用者の画面（2026-11-30）"
 
   - id: options
     name: { en: "Options", ja: "オプション" }
     when: "タイトル画面またはポーズ画面の Options..."
     layout:
       title: "Options"
-      buttons: "2 列。下中央に Done"
-      slider: "最上部に FOV（wiki の現行版と 24w09a 時点の版の両方が Options 直下と書いている。映像設定側の写真が無いため、映像設定に移っていないことまでは言い切れない）"
+      top: "最上部に 2 つ。左が FOV のスライダー、右が Difficulty のボタン。難易度のボタンの右端に鍵のアイコンがあり、押すと難易度の固定を切り替える"
+      buttons: "2 列 5 行。Skin Customization / Music & Sounds、Video Settings / Controls、Language / Chat Settings、Resource Packs / Accessibility Settings、Telemetry Data / Credits & Attribution"
+      done: "最下部に Done（全幅）"
     rows: [graphics.fov]
     buttons:
-      - { id: online, label: { en: "Online...", ja: "オンライン..." }, opens: options_online, status: 対象外, reason: "アカウントを持たない" }
+      - { id: difficulty, label: { en: "Difficulty: Peaceful", ja: "難易度: ピースフル" }, kind: toggle, status: 対象外, reason: "難易度を持たない（1.21.11 では FOV の右にあり、鍵のアイコンで固定を切り替える）", verify: 確認済み }
       - { id: skin, label: { en: "Skin Customization...", ja: "スキンの設定..." }, opens: options_skin, status: 保留 }
       - { id: sounds, label: { en: "Music & Sounds...", ja: "音楽とサウンド..." }, opens: options_sounds, status: 保留 }
       - { id: video, label: { en: "Video Settings...", ja: "映像設定..." }, opens: options_video, status: 実装 }
@@ -1133,9 +1134,11 @@ screens:
       - { id: telemetry, label: { en: "Telemetry Data...", ja: "テレメトリ..." }, opens: options_telemetry, status: 対象外 }
       - { id: credits, label: { en: "Credits & Attribution...", ja: "クレジット..." }, opens: options_credits, status: 対象外 }
       - { id: done, label: { en: "Done", ja: "完了" }, status: 実装 }
-    verify: 未確認
-    reason: "FOV だけ位置が確定していない。ほかの 11 個のボタンと並びは 2 版の記述で一致した"
-    source: "minecraft.wiki/w/Options（現行と 2024-02 の版）、Tutorial:Menu_screen (Java Edition)"
+    notes:
+      - "FOV はこの画面の最上部（左）にある。映像設定には無い（利用者の画面で確認）"
+      - "利用者の画面（1.21.11）には Online... が無い。Online Options 自体は 1.18（21w44a）で追加されており、入口がこの画面の外にある可能性がある。入口は未確認"
+    verify: 確認済み
+    source: "利用者の画面（2026-11-30、1.21.11）、minecraft.wiki/w/Options（FOV の表と §History の 21w44a）、Tutorial:Menu_screen (Java Edition)"
 
   - id: options_video
     name: { en: "Video Settings", ja: "映像設定" }
@@ -1161,6 +1164,7 @@ screens:
       - "スライダーは離したときに最寄りの値へ吸着する（1.21.11）。キーボードの左右は 1px ではなく次の値へ動く"
       - "Ctrl + ホイールで GUI Scale を変えられる（1.21.11）"
       - "「Interface」は 1.21.11 で「Preferences」に改名された"
+      - "See-Through Leaves と Weather Effect Radius は 1.21.11 の映像設定に実在する（利用者の画面で確認）。どの区切りに入るかだけ未確認で、いまは Quality & Performance に置いている"
     verify: 確認済み
     source: "minecraft.wiki/w/Options（Video Settings / Display / Quality & Performance / Preferences）と Java Edition 1.21.11 の変更点"
 
@@ -1246,7 +1250,7 @@ screens:
 
   - id: options_online
     name: { en: "Online", ja: "オンライン" }
-    when: "Options > Online..."
+    when: "Online...（入口の位置が未確認。1.21.11 の Options 画面には見当たらない）"
     rows: [online.allowServerListings, online.realmsNewsInvites]
     notes:
       - "1.21.11 の Online は Allow Server Listings と News & Invites だけ（フレンド関係の 3 項目は 26.2 で追加）"
@@ -1286,7 +1290,7 @@ essential:
   title:
     name: { en: "Essential buttons on title screen", ja: "タイトル画面の Essential" }
     layout:
-      position: "タイトル画面の右側に縦並び（ボタン幅は Minecraft と同じ）"
+      position: "タイトル画面の右側に縦並び（ボタン幅は Minecraft と同じ）。※左右はポーズ画面の確認からの推定"
       extra: "フレンドのオンライン表示、新着があるボタンに NEW の印"
     buttons:
       - { id: host, label: { en: "Host", ja: "ホスト" }, opens: essential_host, status: 保留, reason: "つなぐ先が無い（サーバーを持たない）" }
@@ -1298,13 +1302,15 @@ essential:
   pause:
     name: { en: "Essential buttons on game menu", ja: "ポーズ画面の Essential" }
     layout:
-      position: "ポーズ画面の左側に Essential の列（Social / Wardrobe / Pictures など）。Minecraft のボタン列とは別の列にする。左右の位置は公開画像では決められず未確認（左で進める）"
+      position: "ポーズ画面の右側に Essential の縦列。Minecraft のボタン列とは別の列にする（利用者の画面で確認）"
+      left_panel: "左側に回転するプレイヤーの 3D モデルと、スキン・装飾のカスタマイズ（ワードローブ）へ入るボタンを置く（利用者の画面で確認）"
     buttons:
       - { id: essential_menu, label: { en: "Essential", ja: "Essential" }, status: 保留, reason: "開いた先の機能（友だち・ワールドの公開）が未実装" }
       - { id: host_world, label: { en: "Host World", ja: "ワールドを公開" }, opens: essential_host, status: 保留 }
       - { id: screenshots, label: { en: "Screenshot Manager", ja: "スクリーンショット" }, opens: essential_pictures, status: 保留 }
+      - { id: customize, label: { en: "Customize", ja: "カスタマイズ" }, opens: essential_wardrobe, status: 保留, reason: "左のプレイヤーの 3D 表示に付くボタン" }
       - { id: settings, label: { en: "Settings", ja: "設定" }, opens: essential_settings, status: 実装 }
-    source: "Essential の UI 改善の記述（Pause menu: Essential button / Host World / Screenshot Manager / Settings access）"
+    source: "利用者の画面（2026-11-30、1.21.11 + Essential）、Essential の UI 改善の記述（Pause menu: Essential button / Host World / Screenshot Manager / Settings access）"
 
   social:
     name: { en: "Social Menu", ja: "ソーシャルメニュー" }
