@@ -1,0 +1,143 @@
+# 内蔵パック — 設定 / chat
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+settings:
+  chat.chat:
+    label: { en: "Chat", ja: "チャット" }
+    type: enum
+    values: [Shown, CommandsOnly, Hidden]
+    default: Shown
+    status: 保留
+    verify: 確認済み
+
+  chat.colors:
+    label: { en: "Colors", ja: "色" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  chat.webLinks:
+    label: { en: "Web Links", ja: "リンク" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  chat.promptOnLinks:
+    label: { en: "Prompt on Links", ja: "リンクを開く前に確認" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  chat.textOpacity:
+    label: { en: "Chat Text Opacity", ja: "チャットの文字の不透明度" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  chat.backgroundOpacity:
+    label: { en: "Text Background Opacity", ja: "文字の背景の不透明度" }
+    type: int
+    min: 0
+    max: 100
+    default: 50
+    status: 保留
+    verify: 確認済み
+
+  chat.textSize:
+    label: { en: "Chat Text Size", ja: "チャットの文字の大きさ" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  chat.lineSpacing:
+    label: { en: "Line Spacing", ja: "行の間隔" }
+    type: int
+    min: 0
+    max: 100
+    default: 0
+    status: 保留
+    verify: 確認済み
+
+  chat.delay:
+    label: { en: "Chat Delay", ja: "チャットの遅延" }
+    type: enum
+    values: [None, "1s", "2s", "3s"]
+    default: None
+    status: 保留
+    verify: 確認済み
+
+  chat.width:
+    label: { en: "Width", ja: "幅" }
+    type: int
+    min: 40
+    max: 320
+    default: 320
+    unit: px
+    status: 保留
+    verify: 確認済み
+
+  chat.focusedHeight:
+    label: { en: "Focused Height", ja: "入力中の高さ" }
+    type: int
+    min: 20
+    max: 180
+    default: 180
+    unit: px
+    status: 保留
+    verify: 確認済み
+
+  chat.unfocusedHeight:
+    label: { en: "Unfocused Height", ja: "通常の高さ" }
+    type: int
+    min: 20
+    max: 180
+    default: 90
+    unit: px
+    status: 保留
+    verify: 確認済み
+
+  chat.commandSuggestions:
+    label: { en: "Command Suggestions", ja: "コマンドの候補" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  chat.hideMatchedNames:
+    label: { en: "Hide Matched Names", ja: "一致した名前を隠す" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  chat.reducedDebugInfo:
+    label: { en: "Reduced Debug Info", ja: "デバッグ情報を減らす" }
+    type: bool
+    default: false
+    status: 対象外
+    reason: "F3 のデバッグ画面を実装していない"
+    verify: 確認済み
+
+  chat.onlyShowSecureChat:
+    label: { en: "Only Show Secure Chat", ja: "検証済みのチャットだけ表示" }
+    type: bool
+    default: false
+    status: 対象外
+    reason: "チャットの署名を扱っていない"
+    verify: 確認済み
+
+  chat.saveUnsentChats:
+    label: { en: "Save Unsent Chats", ja: "送信前の文を保存" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み

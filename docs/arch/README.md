@@ -36,7 +36,8 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | [input.md](./input.md) | 入力モデル。ゲーム本体はキーボード・マウスだけを受け取り、画面コントロールは変換層になる。特殊ボタン、grab 状態と「カーソルを表示する」による判定、既定値、実装上の注意 |
 | [controlmap.md](./controlmap.md) | コントロールマップ編集画面とデモ（試作 `sandbox/controlmap.html`）の機能・操作・アクセシビリティ・T12 で変わる点 |
 | [screens.md](./screens.md) | 画面の仕様。Minecraft 1.21.11 のタイトル画面・ポーズ画面・設定画面と Essential のメニュー。読み方・1.21.11 の要点・未確認・実装順 |
-| [screens.yml](./screens.yml) | 画面と設定項目の正本（YAML）。全 119 項目の型・既定値・status・verify と、画面の並び順 |
+| [screens.yml](./screens.yml) | 内蔵パックの**索引**。中身は [`content/`](./content/pack.json) に分割してある（設定 8 ファイル・画面 9 ファイルほか全 22 ファイル、119 項目・16 画面） |
+| [content/](./content/pack.json) | 内蔵パック本体。`pack.json` の順に読み、`settings` はマージ・`screens` は ID でまとめる。整合は `bun run check` の「内容（YAML）」ゲートが見る |
 | [settings.md](./settings.md) | ゲーム全体の設定の正本。保存形式・型・項目（描画・操作・カスタマイズ）と既定値・効かせ方・テスト方針 |
 | [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |
 | [mods.md](./mods.md) | Mod の仕様。名前空間付き ID、パックと Mod、4 段階のライフサイクル、5 つのレジストリ、イベント、画面と設定のデータ形式、保存・権限・失敗時の扱い、コアを書く人のチェックリスト |

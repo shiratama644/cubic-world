@@ -1,0 +1,36 @@
+# 内蔵パック — 設定 / game
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+settings:
+  language.language:
+    label: { en: "Language", ja: "言語" }
+    type: enum
+    values: [ja_JP, en_US]
+    default: ja_JP
+    status: 実装
+    verify: 確認済み
+
+  server.resourcePacks:
+    label: { en: "Server Resource Packs", ja: "サーバーのリソースパック" }
+    type: enum
+    values: [Prompt, Enabled, Disabled]
+    default: Prompt
+    status: 対象外
+    reason: "サーバーに接続しない"
+    verify: 確認済み
+
+  cubicWorld.showCursor:
+    label: { en: "Show Cursor", ja: "カーソルを表示する" }
+    type: bool
+    default: false
+    apply: "メニュー中のポインタの動かし方（docs/arch/input.md §5）"
+    note: "マップ編集画面の歯車を廃止したあとの置き場所。Esc メニューの「カスタマイズ」タブに出す"
+    status: 実装
+    verify: 確認済み
+
+  cubicWorld.controlMap:
+    label: { en: "Control Map", ja: "コントロールマップ" }
+    type: list
+    status: 保留
+    reason: "画面コントロールの統合（T13）で作る"
+    verify: 確認済み

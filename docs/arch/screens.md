@@ -1,6 +1,6 @@
 # 画面仕様（Minecraft 1.21.11 と Essential）
 
-> 画面の**正本**は [`screens.yml`](./screens.yml) です。このファイルは読み方と、決めた理由・未確認事項を書きます。
+> 画面の**正本**は [`screens.yml`](./screens.yml)（索引）とその中身 [`content/`](./content/pack.json) です。このファイルは読み方と、決めた理由・未確認事項を書きます。
 > 設定値の保存と型は同じ YAML の `storage` と `settings` にあり、[`settings.md`](./settings.md) が運用を説明します。
 > 判断の理由は [ADR-0006](../adr/0006-minecraft-12111-screens-and-essential-menus.md)。
 >
@@ -18,7 +18,8 @@
 
 | ファイル | 内容 |
 | :--- | :--- |
-| [`screens.yml`](./screens.yml) | 画面・設定項目・既定値・状態の一覧（機械で読める形） |
+| [`screens.yml`](./screens.yml) | 内蔵パックの索引（読み込み順と探し方） |
+| [`content/`](./content/pack.json) | 画面・設定項目・既定値・状態の実体（設定 8・画面 9 ほか全 22 ファイル） |
 | このファイル | 読み方、1.21.11 の要点、未確認事項、実装の順 |
 | [`../research/minecraft-1.21.11-menus_RESEARCH.md`](../research/minecraft-1.21.11-menus_RESEARCH.md) | 出典（URL・版・確認日）と、1.21.11 で変わった点 |
 | [`../research/essential-menus_RESEARCH.md`](../research/essential-menus_RESEARCH.md) | Essential の画面・キーバインドの出典 |

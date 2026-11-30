@@ -1,0 +1,46 @@
+# 内蔵パック — 画面 / controls
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+screens:
+  - id: options_controls
+    name: { en: "Controls", ja: "操作" }
+    when: "Options > Controls..."
+    layout:
+      title: "Controls"
+      buttons: "上に Mouse Settings... と Key Binds...。その下に設定の行"
+    rows: [controls.sneak, controls.sprint, controls.attackDestroy, controls.useItemPlaceBlock, controls.autoJump, controls.sprintWindow, controls.operatorItemsTab]
+    notes:
+      - "1.21.11 には Quit Shortcuts が無い（26.3 で追加）"
+      - "1.21.9（25w31a）で Invert Mouse が Invert Mouse X / Y に分かれ、Sprint Window が追加された"
+      - "Sprint Window は値が決まっていないとき『?』と表示される（1.21.10 の画面）"
+      - "スニーク・スプリント・攻撃・使用はすべて Hold / Toggle の 2 択で、初期値は Hold"
+    buttons:
+      - { id: mouse, label: { en: "Mouse Settings...", ja: "マウス設定..." }, opens: options_controls_mouse, status: 実装 }
+      - { id: keys, label: { en: "Key Binds...", ja: "キーバインド..." }, opens: options_controls_keys, status: 実装 }
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Controls）"
+
+  - id: options_controls_mouse
+    name: { en: "Mouse Settings", ja: "マウス設定" }
+    when: "Options > Controls > Mouse Settings..."
+    rows: [controls.sensitivity, controls.touchscreenMode, controls.scrollSensitivity, controls.discreteScrolling, controls.invertMouseX, controls.invertMouseY, controls.allowCursorChanges, controls.rawInput]
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Mouse Settings）"
+
+  - id: options_controls_keys
+    name: { en: "Key Binds", ja: "キーバインド" }
+    when: "Options > Controls > Key Binds..."
+    layout:
+      sections: "カテゴリごとに分ける（Movement / Gameplay / Inventory / Multiplayer / Miscellaneous。1.21.11 以降は Creative と Spectator もある）"
+      observed: "1.21.10 の画面で確認した行: Movement = Jump / Sneak / Sprint / Strafe Left / Strafe Right / Walk Backward / Walk Forward、Miscellaneous = Advancements / Quick Actions / Take Screenshot / Toggle Cinematic Camera / Toggle Fullscreen / Toggle Perspective"
+      footer: "最下部に Reset Keys と Done"
+      empty: "割り当てが無い行は Not Bound と出る（Toggle Cinematic Camera など）"
+      rows: "各行に 操作名・現在のキー・Reset。行を押すと「Press a key」の状態になり、次のキーを割り当てる"
+      conflict: "同じキーを 2 つの操作に割り当てると、片方のキーが赤く表示される"
+    rows: [controls.keys]
+    notes:
+      - "Minecraft の全キーと既定値は research/minecraft-controls_RESEARCH.md に一覧がある"
+      - "このゲームで最初に持つのは 11 操作（移動 7・インベントリ・チャット・HUD・メニュー）"
+      - "Esc（メニュー）は変更不可。メニューを閉じる役割を兼ねるため"
+    verify: 確認済み
+    source: "minecraft.wiki/w/Controls、research/minecraft-controls_RESEARCH.md"

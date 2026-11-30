@@ -1,0 +1,14 @@
+# 内蔵パック — 保存形式
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+storage:
+  backend: localStorage
+  key: cubic-world.settings.v1
+  format: json
+  version_field: version
+  rules:
+    - "欠けた項目は既定値で埋める"
+    - "範囲外の値は範囲へ丸める"
+    - "未知の version は読み込まず、上書きもしない"
+    - "壊れた JSON は既定値を使い、破棄したことをコンソールへ 1 行だけ出す"
+    - "保存の契機は値の確定（スライダーは離したとき）"

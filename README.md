@@ -13,7 +13,7 @@
 | スタイル | Tailwind CSS 4.3.5（`@tailwindcss/vite`） | 未導入（T1） |
 | 言語 | TypeScript 6.0.3 | 導入済み（検証スクリプト用） |
 | パッケージ管理 | Bun 1.4.4（`packageManager` で固定） | 導入済み |
-| 検証 | `bun run check`（9 ゲート）と `bun run knip` | 導入済み |
+| 検証 | `bun run check`（10 ゲート）と `bun run knip` | 導入済み |
 | 公開 | Cloudflare Pages | 手順のみ |
 
 バージョンは 2026-11-28 時点の npm レジストリの `latest` です。追加するときに最新を確認し、`bun.lock` を同じ変更に含めてください。
@@ -24,7 +24,7 @@ Bun 1.4.4 以降が必要です。
 
 ```bash
 bun install --frozen-lockfile   # postinstall が .githooks を有効化する
-bun run check                   # 9 ゲート。commit 前に必須
+bun run check                   # 10 ゲート。commit 前に必須
 bun run knip                    # 未使用コード・依存
 ```
 
@@ -34,7 +34,7 @@ bun run knip                    # 未使用コード・依存
 
 | コマンド | 内容 |
 | :--- | :--- |
-| `bun run check` | 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査の 9 ゲート |
+| `bun run check` | 内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査の 10 ゲート |
 | `bun run knip` | 未使用のコードと依存 |
 | `bun run links` / `mermaid` / `lang` / `agents` / `index` / `shell` / `length` | 個別ゲート |
 | `bun run format` | Biome で整形 |

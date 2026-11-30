@@ -10,8 +10,9 @@ cubic-world/
 ├── README.md            # 概要・セットアップ・デプロイの入口
 ├── .agent/              # Agent 設定（rules / skills / hooks / agents / commands）
 ├── docs/                # 仕様・計画・調査・監査・運用・進捗
+├── docs/arch/content/   # 内蔵パック（画面・設定・Essential・作る順番の実体。pack.json の順に読む）
 ├── sandbox/             # 単一 HTML の試作（controlmap.html = 入力層の編集画面とデモ）
-├── scripts/             # 検証ゲート（bun run check の 9 本）と運用 CLI
+├── scripts/             # 検証ゲート（bun run check の 10 本）と運用 CLI
 ├── .githooks/           # pre-commit（bun run check）と commit-msg
 ├── .github/             # CI・依存レビュー・Dependabot・SECURITY.md
 ├── package.json         # 依存とコマンドの正本（Bun 1.4.4）
@@ -30,6 +31,7 @@ cubic-world/
 | :--- | :--- | :--- |
 | 指示 | `AGENTS.md`・`.agent/` | 進め方の規約、分野別の手順、トリガー別のチェック |
 | 記録 | `docs/` | 仕様・計画・進捗・判断（`task-list.md` が正本） |
+| 内容 | `docs/arch/content/` | 内蔵パック。画面・設定の実体で、Mod と同じローダーを通す（[`mods.md`](./mods.md)） |
 | 試作 | `sandbox/` | ビルド不要の単一 HTML。入力層（コントロールマップ）の編集画面とデモ。仕様は [`input.md`](./input.md) |
 | 拡張 | （未導入）`content/`・`mods/` | 内蔵パックと Mod。コアの画面・設定もパックとして読み込み、Mod と同じローダーを通す。仕様は [`mods.md`](./mods.md) |
 | 検証 | `scripts/`・`.githooks/`・`.github/workflows/` | ローカルと CI で同じゲートを通す |
@@ -40,7 +42,7 @@ cubic-world/
 | 項目 | 値 |
 | :--- | :--- |
 | ランタイム | Bun 1.4.4（`packageManager`。Node.js は npm bin の実行経路のみ） |
-| 検証 | `bun run check`（9 ゲート）と `bun run knip` |
+| 検証 | `bun run check`（10 ゲート）と `bun run knip` |
 | 公開 | Cloudflare Pages（ビルド `bun run build`、出力 `dist`）。手順は [`docs/ops/CLOUDFLARE_PAGES.md`](../ops/CLOUDFLARE_PAGES.md) |
 
 ## 4. アプリの構成（未導入）

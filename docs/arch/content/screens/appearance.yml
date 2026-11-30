@@ -1,0 +1,27 @@
+# 内蔵パック — 画面 / appearance
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+screens:
+  - id: options_skin
+    name: { en: "Skin Customization", ja: "スキンの設定" }
+    when: "Options > Skin Customization..."
+    rows: [skin.cape, skin.jacket, skin.leftSleeve, skin.rightSleeve, skin.leftPantsLeg, skin.rightPantsLeg, skin.hat, skin.mainHand]
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Skin Customization）"
+
+  - id: options_resource_packs
+    name: { en: "Resource Packs", ja: "リソースパック" }
+    when: "Options > Resource Packs..."
+    layout:
+      title: "Select Resource Packs"
+      hint: "上に「Drag and drop files into this window to add packs」の案内と、検索欄（利用者の確認で検索欄と確定）"
+      panels: "左が Available、右が Selected。各行にアイコン・名前・説明。選ぶと右へ移る"
+      footer: "最下部に Open Pack Folder と Done"
+    buttons:
+      - { id: open_folder, label: { en: "Open Pack Folder", ja: "パックのフォルダを開く" }, status: 対象外, reason: "ブラウザにパックのフォルダが無い" }
+      - { id: done, label: { en: "Done", ja: "完了" }, status: 対象外 }
+    notes:
+      - "このゲームはリソースパックを持たないため、画面は作らず「対象外」として記録だけ残す"
+      - "1.21.10 の画面で確認（左に入れたパック、右に入っているパックが並ぶ）"
+    verify: 確認済み
+    source: "利用者の画面（2026-11-30、1.21.10）、minecraft.wiki/w/Options（Resource Packs）"

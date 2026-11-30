@@ -1,0 +1,27 @@
+# 内蔵パック — 画面 / title
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+screens:
+  - id: title
+    name: { en: "Title Screen", ja: "タイトル画面" }
+    when: 起動直後
+    layout:
+      background: "パノラマ（ゆっくり流れる）＋ 暗いオーバーレイ"
+      logo: 上部中央（1/10000 の確率で Minceraft）
+      splash: ロゴの右下（回転する短い文。accessibility.hideSplashTexts で消せる）
+      buttons: "2 列。左に 1 人用・マルチ・Realms、右に オプション・終了"
+      icons: "左下にアイコン 2 つ（言語は地球の絵、アクセシビリティは人の絵）。フレンドのアイコンは 26.2 の後発で、1.21.11 には無い"
+      footer: "左下に版、右下に著作権表示"
+    buttons:
+      - { id: singleplayer, label: { en: "Singleplayer", ja: "シングルプレイ" }, opens: world_select, status: 実装 }
+      - { id: multiplayer, label: { en: "Multiplayer", ja: "マルチプレイ" }, opens: server_list, status: 対象外, reason: "サーバーに接続しない" }
+      - { id: realms, label: { en: "Minecraft Realms", ja: "Minecraft Realms" }, status: 対象外, reason: "Realms を使わない" }
+      - { id: options, label: { en: "Options...", ja: "オプション..." }, opens: options, status: 実装 }
+      - { id: quit, label: { en: "Quit Game", ja: "ゲームを終了" }, status: 保留, reason: "ブラウザではタブを閉じる操作になる。確認ダイアログの扱いを決めてから" }
+      - { id: language_icon, label: { en: "Language", ja: "言語" }, opens: options_language, kind: icon, status: 実装 }
+      - { id: accessibility_icon, label: { en: "Accessibility", ja: "アクセシビリティ" }, opens: options_accessibility, kind: icon, status: 実装 }
+      - { id: friends_icon, label: { en: "Friends", ja: "フレンド" }, opens: friends_list, kind: icon, status: 対象外, verify: 後発, reason: "26.2 でポーズ画面にフレンドボタンが追加された。タイトル画面のアイコンも同じ時期とみられる（1.21.11 には無い）" }
+    verify: 未確認
+    reason: "フレンドのアイコンが入った正確な版だけ未確定。対象外にするので画面には影響しない"
+    source: "minecraft.wiki/w/Title_screen、Tutorial:Menu_screen (Java Edition)、Friends_List、Game_Menu §History、画面写真"
+    source: "minecraft.wiki/w/Title_screen"

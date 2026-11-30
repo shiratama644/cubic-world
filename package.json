@@ -7,6 +7,7 @@
   "scripts": {
     "check": "bun scripts/check.ts",
     "links": "bun scripts/check-doc-links.ts",
+    "content": "bun scripts/check-content.ts",
     "mermaid": "bun scripts/check-mermaid.ts",
     "lang": "bun scripts/check-language.ts",
     "agents": "bun scripts/check-agents.ts",

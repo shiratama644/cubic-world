@@ -1,6 +1,6 @@
 # 設定（設定ストア）
 
-> ゲーム全体の設定の**運用の正本**です。項目・型・既定値の一覧は [`screens.yml`](./screens.yml) の `settings` にあります
+> ゲーム全体の設定の**運用の正本**です。項目・型・既定値の一覧は [`content/settings/`](./content/pack.json) に分割してあります（索引は [`screens.yml`](./screens.yml)）
 > （画面と項目を 1 か所で管理するため）。このファイルは保存・型の作り方・テスト・未確定を書きます。
 > なぜこの順序で作るのかは [ADR-0005](../adr/0005-settings-and-menu-before-game.md)、
 > 画面の構成は [ADR-0006](../adr/0006-minecraft-12111-screens-and-essential-menus.md) と [`screens.md`](./screens.md)。
@@ -34,7 +34,7 @@ Esc メニュー ──書く──▶ 設定ストア ──読む──▶ ゲ
 
 ## 3. 型の作り方
 
-`screens.yml` の `settings` を**唯一の入力**として型を起こします。手で書き写しません。
+`content/settings/*.yml` の `settings` を**唯一の入力**として型を起こします。手で書き写しません。
 
 - 型は `type`（`int` / `float` / `bool` / `enum` / `keys` / `list`）から機械的に決まる。
 - `enum` は `values` から文字列のユニオンになる。
@@ -68,7 +68,7 @@ type Fov = { kind: "int"; min: 30; max: 110; default: 70 };
 
 | 対象 | 方法 | 確かめること |
 | :--- | :--- | :--- |
-| `screens.yml` の整合 | `bun test`（YAML を読む） | 画面が参照する id が全部ある／id の重複が無い／`status` と `verify` が決めた語彙だけ／`default` が範囲内 |
+| 内蔵パックの整合 | `bun run check` の「内容（YAML）」ゲート（[`scripts/check-content.ts`](../../scripts/check-content.ts)） | 画面が参照する id が全部ある／id の重複が無い／`status` と `verify` が決めた語彙だけ／`default` が範囲内／`opens` の参照先がある |
 | ストア | happy-dom（canvas 不要） | 既定値・保存と読込・欠けた項目の補完・範囲の丸め・壊れた JSON・未知の `version` |
 | 画面 | happy-dom | 開閉、画面遷移、変更がストアに届く、`保留` と `対象外` が押せない |
 | 効き目 | Chromium のスクリーンショット | 視野・描画距離・感度・上下反転・GUI Scale を変えると見え方が変わる |

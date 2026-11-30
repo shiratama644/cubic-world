@@ -34,7 +34,7 @@ Minecraft (Fabric) と同じ**考え方**で、画面・設定・キー・翻訳
 | **パック** | データだけ（画面・設定・翻訳・レイアウト）。コードを実行しない | 画面の並びを変える、設定の区切りを足す |
 | **Mod** | パック＋エントリポイント（コード） | 設定を足して、その値をゲームに効かせる |
 
-コアの [`screens.yml`](./screens.yml) は**内蔵パック**として同じ経路で読みます（コア専用の近道を作らない）。
+コアの [`content/`](./content/pack.json) は**内蔵パック**として同じ経路で読みます（コア専用の近道を作らない）。索引は [`screens.yml`](./screens.yml)。
 
 ### 3.1 `pack.json` / `mod.json`
 
@@ -137,7 +137,7 @@ interface ElementSpec {
 - **並び順は `elements` の順**。Mod は変換器で挿入・削除・並べ替えができる。
 - 利用者の並べ替えは `cubicworld:layout` に `LayoutOverride` として保存し、
   内蔵パックの既定より**利用者の設定を優先**する（Mod が既定を変えても利用者の変更は消さない）。
-- 画面の `spec` は 1 画面 1 ファイル（内蔵パックは `screens.yml` を分割して同梱する）。
+- 画面の `spec` は 1 画面 1 ファイル（内蔵パックは `content/screens/*.yml` に分割して同梱している）。
 
 ## 8. 設定の定義
 
@@ -157,7 +157,7 @@ interface SettingDefinition {
 }
 ```
 
-- `screens.yml` の全項目はこの型に**そのまま写せる**（実装時に変換する）。
+- `content/settings/*.yml` の全項目はこの型に**そのまま写せる**（実装時に変換する）。
 - `status` が `保留` の行は無効表示にし、理由を添える（ADR-0006）。
 - Mod が既定値を変えるには `settings.override` の権限と利用者の承認が要る。
 

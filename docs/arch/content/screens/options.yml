@@ -1,0 +1,63 @@
+# 内蔵パック — 画面 / options
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+screens:
+  - id: options
+    name: { en: "Options", ja: "オプション" }
+    when: "タイトル画面またはポーズ画面の Options..."
+    layout:
+      title: "Options"
+      top: "最上部に 2 つ。左は常に FOV のスライダー。右は場面で入れ替わる（タイトル画面では Online...、ワールド内では Difficulty のボタン＋鍵のアイコン）"
+      buttons: "2 列 5 行。Skin Customization / Music & Sounds、Video Settings / Controls、Language / Chat Settings、Resource Packs / Accessibility Settings、Telemetry Data / Credits & Attribution"
+      done: "最下部に Done（全幅）"
+    rows: [graphics.fov]
+    buttons:
+      - { id: online, label: { en: "Online...", ja: "オンライン..." }, opens: options_online, status: 対象外, reason: "アカウントを持たない（FOV の右に出るが、ワールド内では Difficulty に入れ替わる）", verify: 確認済み }
+      - { id: difficulty, label: { en: "Difficulty: Peaceful", ja: "難易度: ピースフル" }, kind: toggle, status: 対象外, reason: "難易度を持たない（ワールド内の Options でのみ FOV の右に出る。鍵のアイコンで固定を切り替える）", verify: 確認済み }
+      - { id: skin, label: { en: "Skin Customization...", ja: "スキンの設定..." }, opens: options_skin, status: 保留 }
+      - { id: sounds, label: { en: "Music & Sounds...", ja: "音楽とサウンド..." }, opens: options_sounds, status: 保留 }
+      - { id: video, label: { en: "Video Settings...", ja: "映像設定..." }, opens: options_video, status: 実装 }
+      - { id: controls, label: { en: "Controls...", ja: "操作..." }, opens: options_controls, status: 実装 }
+      - { id: language, label: { en: "Language...", ja: "言語..." }, opens: options_language, status: 実装 }
+      - { id: chat, label: { en: "Chat Settings...", ja: "チャット設定..." }, opens: options_chat, status: 保留 }
+      - { id: resource_packs, label: { en: "Resource Packs...", ja: "リソースパック..." }, status: 対象外, reason: "リソースパックを持たない" }
+      - { id: accessibility, label: { en: "Accessibility Settings...", ja: "アクセシビリティ設定..." }, opens: options_accessibility, status: 実装 }
+      - { id: telemetry, label: { en: "Telemetry Data...", ja: "テレメトリ..." }, opens: options_telemetry, status: 対象外 }
+      - { id: credits, label: { en: "Credits & Attribution...", ja: "クレジット..." }, opens: options_credits, status: 対象外 }
+      - { id: done, label: { en: "Done", ja: "完了" }, status: 実装 }
+    notes:
+      - "FOV はこの画面の最上部（左）にある。映像設定には無い（利用者の画面で確認）"
+      - "Online... はタイトル画面の Options の右上にある（利用者の画面で確認）。ワールド内では同じ場所が Difficulty になる"
+      - "Online Options 自体は 1.18（21w44a）で追加された"
+    verify: 確認済み
+    source: "利用者の画面（2026-11-30、1.21.11）、minecraft.wiki/w/Options（FOV の表と §History の 21w44a）、Tutorial:Menu_screen (Java Edition)"
+
+  - id: options_video
+    name: { en: "Video Settings", ja: "映像設定" }
+    when: "Options > Video Settings..."
+    layout:
+      title: "Video Settings"
+      sections: "1.21.11 で 3 つの区切りに分かれた（Display / Quality & Performance / Preferences）。上から順に並べ、区切りの見出しを付ける"
+      scroll: "1 画面に収まらないので縦スクロール。区切りごとに見出しを固定する"
+    sections:
+      - id: display
+        name: { en: "Display", ja: "表示" }
+        rows: [graphics.fullscreenResolution, graphics.maxFramerate, graphics.vsync, graphics.reduceFpsWhen, graphics.guiScale, graphics.fullscreen, graphics.brightness]
+      - id: quality
+        name: { en: "Quality & Performance", ja: "画質と性能" }
+        rows: [graphics.preset, graphics.biomeBlend, graphics.renderDistance, graphics.chunkBuilder, graphics.simulationDistance, graphics.smoothLighting, graphics.clouds, graphics.particles, graphics.mipmapLevels, graphics.entityShadows, graphics.entityDistance, graphics.menuBackgroundBlur, graphics.cloudDistance, graphics.seeThroughLeaves, graphics.weatherEffectRadius, graphics.textureFiltering, graphics.anisotropicFiltering, graphics.improvedTransparency]
+      - id: preferences
+        name: { en: "Preferences", ja: "表示の好み" }
+        rows: [graphics.autosaveIndicator, graphics.showVignette, graphics.attackIndicator, graphics.chunkFade]
+    notes:
+      - "1.21.11 で Graphics の 3 択は Preset スライダーになった（Fast / Fancy / Fabulous! / Custom、既定は Fancy）"
+      - "Preset を動かすと Quality & Performance の多くの項目がまとめて変わる。1 つでも手で変えると Custom になる"
+      - "1.21.11 で View Bobbing・Glint Speed・Glint Strength・FOV Effects は映像設定から外れ、アクセシビリティへ移った"
+      - "スライダーは離したときに最寄りの値へ吸着する（1.21.11）。キーボードの左右は 1px ではなく次の値へ動く"
+      - "Ctrl + ホイールで GUI Scale を変えられる（1.21.11）"
+      - "「Interface」は 1.21.11 で「Preferences」に改名された"
+      - "区切りの中身（wiki の表で確認）: Display = 全画面の解像度・最大フレームレート・VSync・Reduce FPS when・GUI Scale・全画面・明るさ／Quality & Performance = Preset・Biome Blend・描画距離・Chunk Builder・処理距離・Smooth Lighting・雲・パーティクル・Mipmap・Entity Shadows・Entity Distance・メニュー背景のぼかし・雲の距離・See-Through Leaves・Weather Effect Radius・Texture Filtering・Anisotropic Filtering・Improved Transparency／Preferences = 自動保存の表示・周辺減光・攻撃インジケーター・Chunk Fade"
+      - "プリセットごとの推奨値（wiki）: Fast = 描画距離 8・Biome Blend 3×3、Fancy = 16・5×5、Fabulous! = 32。プリセットを動かすとこの値になる（初回起動の描画距離 12 とは別）"
+      - "See-Through Leaves と Weather Effect Radius は 1.21.11 の映像設定に実在する（利用者の画面で確認）。どの区切りに入るかだけ未確認で、いまは Quality & Performance に置いている"
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Video Settings / Display / Quality & Performance / Preferences）と Java Edition 1.21.11 の変更点"

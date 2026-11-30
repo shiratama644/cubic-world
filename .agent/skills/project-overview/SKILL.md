@@ -21,7 +21,7 @@ description: cubic-world（Vite + React + Babylon.js の 3D・ボクセル系 We
 | `AGENTS.md` | Agent が守る作業規約。**§6 がこのプロジェクト固有**（環境・サンドボックス制約・実装ルール） |
 | `.agent/` | Agent 設定（rules / skills / hooks / agents / commands） |
 | `docs/` | 仕様（`arch/`）・計画（`planning/`）・調査・監査・運用（`ops/`）・進捗（`task-list.md`） |
-| `scripts/` | 検証ゲート（`bun run check` の 9 本）と運用 CLI（GitHub 設定・Git レポート・OS 判定） |
+| `scripts/` | 検証ゲート（`bun run check` の 10 本）と運用 CLI（GitHub 設定・Git レポート・OS 判定） |
 | `.githooks/` | `pre-commit`（`bun run check`）と `commit-msg` |
 | `.github/` | CI・依存レビュー・Dependabot・`SECURITY.md` |
 | `package.json` / `bun.lock` | Bun 1.4.4 の依存とコマンド、その固定 |
@@ -36,12 +36,12 @@ description: cubic-world（Vite + React + Babylon.js の 3D・ボクセル系 We
 | UI | React 19.3.1 + Vite 8.4.0 + `@vitejs/plugin-react` 6.3.0 | 未導入（T1） |
 | スタイル | Tailwind CSS 4.3.5（`@tailwindcss/vite`） | 未導入（T1） |
 | 言語 | TypeScript 6.0.3 | 導入済み（検証スクリプト） |
-| 検証 | `bun run check`（9 ゲート）と `bun run knip` | 導入済み |
+| 検証 | `bun run check`（10 ゲート）と `bun run knip` | 導入済み |
 | 公開 | Cloudflare Pages（`bun run build` → `dist`） | 手順のみ |
 
 ## 検証と環境
 
-- 検証の正本は [`AGENTS.md`](../../../AGENTS.md) §6.1。`bun run check`（内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査）と `bun run knip`。
+- 検証の正本は [`AGENTS.md`](../../../AGENTS.md) §6.1。`bun run check`（内部リンク・内容（YAML）・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査）と `bun run knip`。
 - サンドボックスには Bun が最初から入っていない。`npm install -g bun@1.4.4` で導入してから `bun install --frozen-lockfile`。
 - ブラウザ・GPU が無いため、描画と操作の実機確認は人間が行う（§6.2）。
 

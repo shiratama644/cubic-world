@@ -14,7 +14,7 @@
 
 ## 品質ゲートと読み取り専用レポート
 
-- `bun run check` は 9 ゲート（内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査）、`bun run knip` は未使用コード/依存の独立ゲートです。このリポジトリ固有の観点は次のとおりです。
+- `bun run check` は 10 ゲート（内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査）、`bun run knip` は未使用コード/依存の独立ゲートです。このリポジトリ固有の観点は次のとおりです。
   - **POSIX sh**（`bun run shell`）: `.agent/hooks/*.sh` と `.githooks/*` の shebang・`dash -n`・bashism（`[[ ]]`・`${var/pat/rep}`・`&>`・`source`・`set -o` 等）を検査します。コメントは対象外で、`[[:space:]]` は POSIX の文字クラスとして許可します。Windows では skip を表示します。
   - **関数長**（`bun run length`）: `scripts/**/*.ts` の関数・メソッド・アロー関数を TypeScript の AST で数え、100 行超えたら失敗します（現状の最長は `install-hooks.ts` の `installHooks` 62 行）。
 - **テストとカバレッジのゲートはありません**。アプリ本体（Vite + React + Babylon.js）のコードがまだ無いためです（試作の [`sandbox/controlmap.html`](../../sandbox/controlmap.html) はブラウザで直接動かして確認します）。テストを追加するときは `package.json` に `test`（`bun test`）を定義し、`scripts/check.ts` の `gates` に加えてから `AGENTS.md §6.1` と本ファイルに記録してください。行カバレッジの下限を課すなら `bun test --coverage` を使うゲートを同じ手順で追加します。

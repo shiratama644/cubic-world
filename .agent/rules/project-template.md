@@ -13,13 +13,13 @@ paths:
 
 ## 現状
 
-`cubic-world` は、ブラウザで動く 3D・ボクセル系の Web アプリ。**アプリのコードと依存はまだ無く**、あるのは作業規約（`AGENTS.md`・`.agent/`）、検証ゲート（`bun run check` の 9 ゲートと `bun run knip`）、Git フック、CI と Dependabot、`docs/` の枠、運用 CLI、Cloudflare Pages のデプロイ手順。最初の実装タスクは [`docs/task-list.md`](../../docs/task-list.md) の T1。
+`cubic-world` は、ブラウザで動く 3D・ボクセル系の Web アプリ。**アプリのコードと依存はまだ無く**、あるのは作業規約（`AGENTS.md`・`.agent/`）、検証ゲート（`bun run check` の 10 ゲートと `bun run knip`）、Git フック、CI と Dependabot、`docs/` の枠、運用 CLI、Cloudflare Pages のデプロイ手順。最初の実装タスクは [`docs/task-list.md`](../../docs/task-list.md) の T1。
 
 ## 1. 環境・ツールチェーン（§6.1相当）
 
 - Bun 1.4.4（`package.json` の `packageManager`）。Node.js は CI の補助経路にだけ使う。
 - 依存は `bun install --frozen-lockfile` で固定し、`bun.lock` を commit する。
-- 検証は `bun run check`（9 ゲート）と `bun run knip`。テストはまだ無い。追加したら `AGENTS.md §6.1` と `scripts/check.ts` のゲートに同時に載せる。
+- 検証は `bun run check`（10 ゲート）と `bun run knip`。テストはまだ無い。追加したら `AGENTS.md §6.1` と `scripts/check.ts` のゲートに同時に載せる。
 - 予定スタック（**未導入**）: Vite 8.4.0 / React 19.3.1 / `@vitejs/plugin-react` 6.3.0 / `@babylonjs/core` 9.38.0 / Tailwind CSS 4.3.5 / TypeScript 6.0.3。
 
 ## 2. サンドボックス制約（§6.2相当）
