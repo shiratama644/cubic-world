@@ -19,6 +19,7 @@ meta:
   target_release: "2025-12-09"
   added_ui: "Essential Mod（バージョンは画面ごとに書く。未確認の箇所は verify: 未確認）"
   updated: "2026-11-28"
+  deep_research: "2026-11-28 に追加調査。バージョン履歴（25w41a〜26.4）で各項目の追加版を裏取りし、verify を更新した"
   language: ja
   source_docs:
     - "docs/research/minecraft-1.21.11-menus_RESEARCH.md"
@@ -229,12 +230,31 @@ settings:
     status: 実装
     verify: 確認済み
 
+  graphics.cloudDistance:
+    label: { en: "Cloud Distance", ja: "雲の距離" }
+    type: enum
+    values: ["32 chunks", "64 chunks", "128 chunks"]
+    default: "64 chunks"
+    status: 保留
+    verify: 確認済み
+    note: "1.21.6（25w17a）で追加され、1.21.11 にもある"
+
+  graphics.anisotropicFiltering:
+    label: { en: "Anisotropic Filtering", ja: "異方性フィルタリング" }
+    type: enum
+    values: [Disabled, "2x", "4x", "8x", "16x"]
+    default: "4x"
+    status: 保留
+    verify: 確認済み
+    note: "1.21.11（25w44a）で追加。テクスチャの補間が Anisotropic のときだけ効く"
+
   graphics.seeThroughLeaves:
     label: { en: "See-Through Leaves", ja: "葉を透かす" }
     type: bool
     default: true
     status: 保留
     verify: 未確認
+    note: "25w41a の『Graphics に隠れていた設定を独立させた』記述からは 1.21.11 に存在すると読めるが、項目名との対応が取れていない"
 
   graphics.weatherEffectRadius:
     label: { en: "Weather Effect Radius", ja: "天候の効果範囲" }
@@ -244,6 +264,7 @@ settings:
     default: 10
     status: 保留
     verify: 未確認
+    note: "See-Through Leaves と同じ理由。25w41a の独立化の対象に含まれる可能性が高い"
 
   graphics.chunkFade:
     label: { en: "Chunk Fade", ja: "チャンクのフェード" }
@@ -285,7 +306,8 @@ settings:
     values: [None, RGSS, Anisotropic]
     default: RGSS
     status: 保留
-    verify: 後発
+    verify: 確認済み
+    note: "1.21.11-pre1 で追加（1.21.11 に存在する）"
 
   graphics.improvedTransparency:
     label: { en: "Improved Transparency", ja: "透過の改善" }
@@ -293,6 +315,7 @@ settings:
     default: false
     status: 保留
     verify: 後発
+    reason: "1.21.11 の変更履歴に無い。26.x の透過処理の改善で追加された可能性が高い（1.21.11 には無い前提で扱う）"
 
   # --- 操作（Controls と Mouse Settings） ---
   controls.sensitivity:
@@ -398,8 +421,9 @@ settings:
     label: { en: "Quit Shortcuts", ja: "終了のショートカット" }
     type: bool
     default: true
-    status: 保留
-    verify: 確認済み
+    status: 対象外
+    verify: 後発
+    reason: "26.3 で追加された（1.21.11 には無い）。ブラウザでは終了キーを扱わない"
 
   controls.operatorItemsTab:
     label: { en: "Operator Items Tab", ja: "オペレーター用タブ" }
@@ -952,24 +976,24 @@ settings:
     type: bool
     default: true
     status: 対象外
-    reason: "アカウントを持たない（Essential 相当の画面は出すが、つながる先が無い）"
-    verify: 確認済み
+    reason: "26.2 で追加された（1.21.11 には無い）。加えてこのゲームはアカウントを持たない"
+    verify: 後発
 
   online.allowRequests:
     label: { en: "Allow Requests", ja: "フレンド申請を受け取る" }
     type: bool
     default: false
     status: 対象外
-    reason: "アカウントを持たない"
-    verify: 確認済み
+    reason: "26.2 で追加された（1.21.11 には無い）。加えてこのゲームはアカウントを持たない"
+    verify: 後発
 
   online.inGameNotification:
     label: { en: "In-Game Notification", ja: "ゲーム中の通知" }
     type: bool
     default: false
     status: 対象外
-    reason: "アカウントを持たない"
-    verify: 確認済み
+    reason: "26.2 で追加された（1.21.11 には無い）。加えてこのゲームはアカウントを持たない"
+    verify: 後発
 
   online.visibility:
     label: { en: "Visibility", ja: "公開範囲" }
@@ -977,8 +1001,8 @@ settings:
     values: [Hidden, Limited, Full]
     default: Full
     status: 対象外
-    reason: "アカウントを持たない"
-    verify: 確認済み
+    reason: "26.2 で追加された（1.21.11 には無い）。加えてこのゲームはアカウントを持たない"
+    verify: 後発
 
   online.allowServerListings:
     label: { en: "Allow Server Listings", ja: "サーバー一覧に名前を出す" }
@@ -1046,7 +1070,7 @@ screens:
       logo: 上部中央（1/10000 の確率で Minceraft）
       splash: ロゴの右下（回転する短い文。accessibility.hideSplashTexts で消せる）
       buttons: "2 列。左に 1 人用・マルチ・Realms、右に オプション・終了"
-      icons: "左下にアイコン 3 つ（言語・アクセシビリティ・フレンド）"
+      icons: "左下にアイコン 2 つ（言語は地球の絵、アクセシビリティは人の絵）。フレンドのアイコンは 26.2 の後発で、1.21.11 には無い"
       footer: "左下に版、右下に著作権表示"
     buttons:
       - { id: singleplayer, label: { en: "Singleplayer", ja: "シングルプレイ" }, opens: world_select, status: 実装 }
@@ -1056,30 +1080,37 @@ screens:
       - { id: quit, label: { en: "Quit Game", ja: "ゲームを終了" }, status: 保留, reason: "ブラウザではタブを閉じる操作になる。確認ダイアログの扱いを決めてから" }
       - { id: language_icon, label: { en: "Language", ja: "言語" }, opens: options_language, kind: icon, status: 実装 }
       - { id: accessibility_icon, label: { en: "Accessibility", ja: "アクセシビリティ" }, opens: options_accessibility, kind: icon, status: 実装 }
-      - { id: friends_icon, label: { en: "Friends", ja: "フレンド" }, opens: essential_social, kind: icon, status: 保留, verify: 未確認, reason: "1.21.11 にフレンドボタンがあるか実機で確認する" }
+      - { id: friends_icon, label: { en: "Friends", ja: "フレンド" }, opens: friends_list, kind: icon, status: 対象外, verify: 後発, reason: "26.2 でポーズ画面にフレンドボタンが追加された。タイトル画面のアイコンも同じ時期とみられる（1.21.11 には無い）" }
     verify: 未確認
+    reason: "フレンドのアイコンが入った正確な版だけ未確定。対象外にするので画面には影響しない"
+    source: "minecraft.wiki/w/Title_screen、Tutorial:Menu_screen (Java Edition)、Friends_List、Game_Menu §History、画面写真"
     source: "minecraft.wiki/w/Title_screen"
 
   - id: pause
     name: { en: "Game Menu", ja: "ポーズ画面" }
     when: "ゲーム中に Esc（GUI が開いていないとき）"
     layout:
-      background: "ゲーム画面を暗くする（1.21.11 で警告画面のフェードイン時間を設定できる）"
-      title: なし（見出しの文字は置かない）
-      buttons: "中央に 1 列。下に 2 つのアイコンボタン"
+      background: "ゲーム画面にぼかしと暗いオーバーレイを重ねる（24w09a 以降）"
+      title: "画面上部に「Game Menu」の見出しを置く"
+      buttons: "2 列。Back to Game と Save and Quit to Title は全幅、Advancements / Statistics、Give Feedback / Report Bugs、Options... / Open to LAN は 2 列"
     buttons:
       - { id: back, label: { en: "Back to Game", ja: "ゲームに戻る" }, status: 実装 }
       - { id: advancements, label: { en: "Advancements", ja: "進捗" }, status: 対象外, reason: "進捗を持っていない" }
       - { id: statistics, label: { en: "Statistics", ja: "統計" }, status: 保留 }
       - { id: report_bugs, label: { en: "Report Bugs", ja: "バグを報告" }, kind: icon, status: 対象外, reason: "外部サイトへのリンクを持たない" }
       - { id: give_feedback, label: { en: "Give Feedback", ja: "フィードバック" }, kind: icon, status: 対象外, reason: "外部サイトへのリンクを持たない" }
-      - { id: social_interactions, label: { en: "Social Interactions", ja: "プレイヤー一覧" }, kind: icon, status: 対象外, reason: "マルチプレイをしない", verify: 未確認 }
-      - { id: server_links, label: { en: "Server Links...", ja: "サーバーのリンク..." }, status: 対象外, reason: "サーバーに接続しない", verify: 未確認 }
+      - { id: social_interactions, label: { en: "Social Interactions", ja: "プレイヤー一覧" }, kind: icon, status: 対象外, reason: "マルチプレイをしない", verify: 確認済み }
+      - { id: difficulty, label: { en: "Difficulty", ja: "難易度" }, status: 対象外, reason: "難易度を持たない（1.21.11 にあり、26.1 で World Options に置き換えられた）", verify: 確認済み }
       - { id: options, label: { en: "Options...", ja: "オプション..." }, opens: options, status: 実装 }
-      - { id: world_options, label: { en: "World Options...", ja: "ワールドのオプション..." }, status: 対象外, verify: 後発, reason: "26.1 で追加された（1.21.11 には無い）" }
+      - { id: open_to_lan, label: { en: "Open to LAN", ja: "LAN に公開" }, status: 対象外, reason: "サーバーを持たない（1.21.11 にあり、26.3 で World Options に置き換えられた）", verify: 確認済み }
+      - { id: world_options, label: { en: "World Options...", ja: "ワールドのオプション..." }, status: 対象外, verify: 後発, reason: "26.1 と 26.3 で追加・移設された（1.21.11 には無い）" }
       - { id: save_quit, label: { en: "Save and Quit to Title", ja: "保存してタイトルへ" }, status: 保留, reason: "保存の実装後" }
-    verify: 未確認
-    source: "minecraft.wiki/w/Game_Menu"
+    notes:
+      - "サーバーのリンクは 1.21.6（25w20a）でデータパックのダイアログに置き換えられた（1.21.11 にボタンは無い）"
+      - "フレンドのボタンは 26.2 で追加された（1.21.11 に無い）"
+      - "難易度のボタンの位置は未確認（26.1 の変更では『ポーズ画面の難易度ボタン』とだけ書かれている）"
+    verify: 確認済み
+    source: "minecraft.wiki/w/Game_Menu（History と 1.21.6・26.1・26.2・26.3 の記述）、Tutorial:Menu_screen (Java Edition)、ポーズ画面の画像"
 
   - id: options
     name: { en: "Options", ja: "オプション" }
@@ -1087,7 +1118,7 @@ screens:
     layout:
       title: "Options"
       buttons: "2 列。下中央に Done"
-      slider: "最上部に FOV（1.21.11 の実機で位置を確認する）"
+      slider: "最上部に FOV（wiki の現行版と 24w09a 時点の版の両方が Options 直下と書いている。映像設定側の写真が無いため、映像設定に移っていないことまでは言い切れない）"
     rows: [graphics.fov]
     buttons:
       - { id: online, label: { en: "Online...", ja: "オンライン..." }, opens: options_online, status: 対象外, reason: "アカウントを持たない" }
@@ -1103,7 +1134,8 @@ screens:
       - { id: credits, label: { en: "Credits & Attribution...", ja: "クレジット..." }, opens: options_credits, status: 対象外 }
       - { id: done, label: { en: "Done", ja: "完了" }, status: 実装 }
     verify: 未確認
-    source: "minecraft.wiki/w/Options"
+    reason: "FOV だけ位置が確定していない。ほかの 11 個のボタンと並びは 2 版の記述で一致した"
+    source: "minecraft.wiki/w/Options（現行と 2024-02 の版）、Tutorial:Menu_screen (Java Edition)"
 
   - id: options_video
     name: { en: "Video Settings", ja: "映像設定" }
@@ -1118,7 +1150,7 @@ screens:
         rows: [graphics.fullscreenResolution, graphics.guiScale, graphics.fullscreen, graphics.brightness, graphics.chunkFade]
       - id: quality
         name: { en: "Quality & Performance", ja: "画質と性能" }
-        rows: [graphics.preset, graphics.biomeBlend, graphics.renderDistance, graphics.chunkBuilder, graphics.simulationDistance, graphics.smoothLighting, graphics.maxFramerate, graphics.reduceFpsWhen, graphics.vsync, graphics.clouds, graphics.particles, graphics.mipmapLevels, graphics.entityShadows, graphics.entityDistance, graphics.menuBackgroundBlur, graphics.seeThroughLeaves, graphics.weatherEffectRadius, graphics.textureFiltering, graphics.improvedTransparency]
+        rows: [graphics.preset, graphics.biomeBlend, graphics.renderDistance, graphics.chunkBuilder, graphics.simulationDistance, graphics.smoothLighting, graphics.maxFramerate, graphics.reduceFpsWhen, graphics.vsync, graphics.clouds, graphics.cloudDistance, graphics.particles, graphics.mipmapLevels, graphics.entityShadows, graphics.entityDistance, graphics.menuBackgroundBlur, graphics.seeThroughLeaves, graphics.weatherEffectRadius, graphics.textureFiltering, graphics.anisotropicFiltering, graphics.improvedTransparency]
       - id: preferences
         name: { en: "Preferences", ja: "表示の好み" }
         rows: [graphics.autosaveIndicator, graphics.showVignette, graphics.attackIndicator]
@@ -1138,7 +1170,10 @@ screens:
     layout:
       title: "Controls"
       buttons: "上に Mouse Settings... と Key Binds...。その下に設定の行"
-    rows: [controls.sneak, controls.sprint, controls.attackDestroy, controls.useItemPlaceBlock, controls.autoJump, controls.sprintWindow, controls.quitShortcuts, controls.operatorItemsTab]
+    rows: [controls.sneak, controls.sprint, controls.attackDestroy, controls.useItemPlaceBlock, controls.autoJump, controls.sprintWindow, controls.operatorItemsTab]
+    notes:
+      - "1.21.11 には Quit Shortcuts が無い（26.3 で追加）"
+      - "1.21.9（25w31a）で Invert Mouse が Invert Mouse X / Y に分かれ、Sprint Window が追加された"
     buttons:
       - { id: mouse, label: { en: "Mouse Settings...", ja: "マウス設定..." }, opens: options_controls_mouse, status: 実装 }
       - { id: keys, label: { en: "Key Binds...", ja: "キーバインド..." }, opens: options_controls_keys, status: 実装 }
@@ -1212,9 +1247,11 @@ screens:
   - id: options_online
     name: { en: "Online", ja: "オンライン" }
     when: "Options > Online..."
-    rows: [online.friendsList, online.allowRequests, online.inGameNotification, online.visibility, online.allowServerListings, online.realmsNewsInvites]
-    verify: 未確認
-    source: "minecraft.wiki/w/Options（Online）"
+    rows: [online.allowServerListings, online.realmsNewsInvites]
+    notes:
+      - "1.21.11 の Online は Allow Server Listings と News & Invites だけ（フレンド関係の 3 項目は 26.2 で追加）"
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Online と §History。Allow Server Listings と News & Invites は 1.21 で追加）"
 
   - id: options_telemetry
     name: { en: "Telemetry Data", ja: "テレメトリ" }
@@ -1241,8 +1278,10 @@ screens:
 # ---------------------------------------------------------------------------
 essential:
   meta:
-    version_note: "1.21.11 に対応する Essential の版は未確認。画面構成は公式 Wiki と変更履歴の記述にもとづく"
-    verify: 未確認
+    version_note: "1.21.11 に対応する Essential の版は 1.5.2（Fabric / Forge / NeoForge の直リンクで確認）"
+    verify: 確認済み
+    license_note: "Essential はソース公開だが、ライセンスが『他のプロジェクトの参考にすることを禁止』している。コードは読まず、公式 Wiki の記述と画像だけで構成を判断した"
+    source: "https://essential.gg/downloads（版）、https://essential.gg/wiki/essential-mod-source（ライセンス）"
 
   title:
     name: { en: "Essential buttons on title screen", ja: "タイトル画面の Essential" }
@@ -1259,7 +1298,7 @@ essential:
   pause:
     name: { en: "Essential buttons on game menu", ja: "ポーズ画面の Essential" }
     layout:
-      position: "ポーズ画面の左側に Essentials の列（Social / Wardrobe / Pictures など）。Minecraft のボタン列とは別の列にする"
+      position: "ポーズ画面の左側に Essential の列（Social / Wardrobe / Pictures など）。Minecraft のボタン列とは別の列にする。左右の位置は公開画像では決められず未確認（左で進める）"
     buttons:
       - { id: essential_menu, label: { en: "Essential", ja: "Essential" }, status: 保留, reason: "開いた先の機能（友だち・ワールドの公開）が未実装" }
       - { id: host_world, label: { en: "Host World", ja: "ワールドを公開" }, opens: essential_host, status: 保留 }

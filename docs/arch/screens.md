@@ -72,16 +72,36 @@ Minecraft 1.21.11（2025-12-09 リリース）で、設定画面は次のよう�
 
 ## 7. 未確認事項
 
-実機（Minecraft 1.21.11 と、対応する Essential の版）で確かめるまで断定しません。
+2026-11-28 に `minecraft.wiki` のバージョン履歴（1.21.11 → 26.4）を 1 項目ずつ読み直し、下の表の**7 件のうち 5 件を確定**させました（詳細は [`../research/minecraft-1.21.11-menus_RESEARCH.md`](../research/minecraft-1.21.11-menus_RESEARCH.md) §7）。`screens.yml` の `verify` は、確定したものを `確認済み`、26.x の後発と分かったものを `後発`（＝画面から外す）に更新しています。
 
-| 未確認 | 確かめること |
-| :--- | :--- |
-| FOV の位置 | Options 直下のスライダーか、映像設定の Display の中か |
-| ポーズ画面のフレンド・ソーシャル・サーバーリンク | 1.21.11 にこの 3 つがあるか（26.x の画面と混ざっている可能性） |
-| タイトル画面のフレンドアイコン | 1.21.11 にあるか |
-| 映像設定の後発項目 | See-Through Leaves・Weather Effect Radius・Texture Filtering・Improved Transparency が 1.21.11 にあるか |
-| Essential の対応版 | 1.21.11 で動く Essential の版と、その画面構成 |
-| Essential の列の位置 | ポーズ画面の左か右か、ボタンの並び順 |
+### 7.1 確定したこと
+
+| 論点 | 結論 | 根拠 |
+| :--- | :--- | :--- |
+| ポーズ画面の Server Links | **1.21.11 に無い**（1.21 で追加 → 1.21.6 でダイアログに置換） | `Game_Menu` §History |
+| ポーズ画面の Friends | **1.21.11 に無い**（26.2 で追加） | 同上 |
+| ポーズ画面の World Options／Online | **1.21.11 に無い**（26.1／26.3） | `Game_Menu`・`Options` |
+| ポーズ画面の Open to LAN・難易度 | **1.21.11 にある**（26.1・26.3 で World Options に置換） | 同上 |
+| ポーズ画面の見出し | **「Game Menu」がある**（16w39a） | 同上 |
+| ポーズ画面の並び | **2 列**（全幅 2 つ＋2 列 3 組） | 画面写真 |
+| タイトル画面のフレンドアイコン | **26.2 の後発**（`対象外`） | `Friends_List`・`Game_Menu` |
+| 映像設定の Texture Filtering | **1.21.11-pre1 で追加＝ある** | `Options` §History |
+| Cloud Distance・Anisotropic Filtering・Chunk Fade | **1.21.11 にある**（1.21.6／25w44a） | 同上 |
+| Improved Transparency・Improve Fog・Graphics API | **26.x の後発** | 同上 |
+| Essential の対応版 | **1.5.2**（Fabric / Forge / NeoForge） | `essential.gg/downloads` |
+| Essential のソース | **ライセンス上、参考にできない**（監査のみ可） | `essential.gg/wiki/essential-mod-source` |
+
+### 7.2 残っている未確認
+
+| 未確認 | いま分かっていること | 確かめ方 |
+| :--- | :--- | :--- |
+| FOV の位置 | 現行版と 2024-02 版の**両方**が「Options 直下」と書いている。映像設定側の写真が無い | 1.21.11 の実機で Options を開く |
+| See-Through Leaves・Weather Effect Radius | 25w41a の「独立させた」記述から存在は読めるが、項目名との対応が取れていない | 同上（映像設定の並びを見る） |
+| ポーズ画面の難易度ボタンの位置 | 存在は確定。並びの中の位置だけ不明 | 同上 |
+| Essential の列の位置 | 左か右か。公開画像では判断できなかった | 1.21.11 + Essential 1.5.2 で起動 |
+| 既定値の細部 | GUI Scale・描画距離の上限は環境依存 | 同上 |
+
+推測で埋めない方針（ADR-0006 ⑥）は変えていません。**分かったものは `確認済み`、26.x の後発は `後発`、分からないものは `未確認` のまま**にしています。
 
 ## 8. Minecraft との違い（意図して変えるところ）
 
