@@ -188,3 +188,40 @@
 4. リソースパック画面を追加（画面 15 → 16、対象外として記録）。
 5. キーバインドの語彙を 18 個に拡張し、カテゴリ・Reset・Not Bound の見え方を明記。
 6. メニュー背景のぼかしの表示（0 = OFF）を明記。
+
+## 10. MojoLauncher をクローンして調べた結果（2026-11-30）
+
+「Android で実際の Minecraft を動かせるアプリなら、中に Minecraft のソースがあるのでは」という見立てで、
+`MojoLauncher/MojoLauncher` を `/tmp/mojolauncher` にクローンして中身を確認しました（63MB、main）。
+
+### 10.1 結論: Minecraft のソースも jar も入っていない
+
+- `.java` / `.kt` はランチャー自身のコードだけで、`net.minecraft` を含むのは **文字列 3 箇所のみ**
+  （`BTADownloadTask.java` のバージョン JSON にある `mainClass`）。
+- jar は `libs/` の 3 つと `assets/components/` の 3 つ（authlib-injector・Cacio・ProGuard）だけ。
+  **Minecraft 本体は実行時に Mojang からダウンロードする**方式なので、同梱されていません。
+- マッピング（`.tsrg` / `.tiny` / `.mapping`）も無し → クラス名・フィールド名の手がかりも取れません。
+
+→ **MojoLauncher は画面仕様の一次資料にならない**（同じ目的で再調査しない）。
+
+### 10.2 それでも得られたもの
+
+- `app_mojo/src/main/assets/options.txt`（ランチャーが配る既定の `options.txt`）に **`touchscreen:false`** があり、
+  1.21.11 の「Touchscreen Mode」が `options.txt` の `touchscreen` キーであることを裏づけました。
+- 同じファイルの `chatOpacity` / `chatHeightFocused` / `chatHeightUnfocused` / `chatScale` は、
+  チャット設定の保存キー名の参考になります。
+
+## 11. 映像設定の 3 区切りの中身（2026-11-30、wiki の表で確定）
+
+`Options` の Video Settings は、節ごとに表になっていて**どの項目がどの区切りに入るか**が書かれています。
+1.21.11 でこの 3 区切りができた（25w41a・25w44a）ので、この並びをそのまま採ります。
+
+| 区切り | 項目（この順） |
+| :--- | :--- |
+| Display | （1.21.11 は先頭に Fullscreen Resolution）Max Framerate / VSync / Reduce FPS when / GUI Scale / Fullscreen / Brightness |
+| Quality & Performance | Preset / Biome Blend / Render Distance / Chunk Builder / Simulation Distance / Smooth Lighting / Clouds / Particles / Mipmap Levels / Entity Shadows / Entity Distance / Menu Background Blur / **Cloud Distance / See-Through Leaves / Weather Effect Radius** / Texture Filtering / Anisotropic Filtering /（26.4 で Improved Fog）/ Improved Transparency |
+| Preferences | Autosave Indicator / Show Vignette / Attack Indicator / **Chunk Fade** |
+
+この確認で、当初「Quality & Performance に置いておく」としていた **See-Through Leaves・Weather Effect Radius の区切りが確定**しました。
+あわせて **Chunk Fade は Display ではなく Preferences**、**Max Framerate・VSync・Reduce FPS when は Quality ではなく Display** だったことも分かり、
+`screens.yml` の 3 区切りを修正しています（Preset の推奨値も表から写しました）。

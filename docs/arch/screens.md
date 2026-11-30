@@ -97,7 +97,8 @@ Minecraft 1.21.11（2025-12-09 リリース）で、設定画面は次のよう�
 | **Online... の入口** | **タイトル画面の Options の右上**。ワールド内では同じ場所が Difficulty になる | **利用者の画面**（12 画面の突き合わせ） |
 | **マウス設定の行** | Sensitivity / Touchscreen Mode / Scroll Sensitivity / Discrete Scrolling / Invert X / Invert Y / Allow Cursor Changes / Raw Input | **利用者の画面** |
 | **アクセシビリティの行** | Narrator の右に Controls...、その下に Closed Captions / High Contrast 以下 23 行 | **利用者の画面** |
-| **See-Through Leaves・Weather Effect Radius** | **1.21.11 の映像設定に実在する** | **利用者の画面** |
+| **See-Through Leaves・Weather Effect Radius** | **1.21.11 の映像設定に実在する**。区切りは **Quality & Performance**（Cloud Distance の後） | **利用者の画面**／wiki の表 |
+| **映像設定の 3 区切りの中身** | Display = 解像度・最大 fps・VSync・Reduce FPS when・GUI Scale・全画面・明るさ／Preferences = 自動保存・周辺減光・攻撃インジケーター・**Chunk Fade** | wiki の表 |
 | タイトル画面のフレンドアイコン | **26.2 の後発**（`対象外`） | `Friends_List`・`Game_Menu` |
 | 映像設定の Texture Filtering | **1.21.11-pre1 で追加＝ある** | `Options` §History |
 | Cloud Distance・Anisotropic Filtering・Chunk Fade | **1.21.11 にある**（1.21.6／25w44a） | 同上 |
@@ -109,16 +110,14 @@ Minecraft 1.21.11（2025-12-09 リリース）で、設定画面は次のよう�
 
 ### 7.2 残っている未確認
 
-| 未確認 | いま分かっていること | 確かめ方 |
+**未確認は 0 件**になりました。ただし次の 2 つは「間接証拠で固めた」状態です。
+
+| 状態 | 内容 | 補い方 |
 | :--- | :--- | :--- |
-| See-Through Leaves・Weather Effect Radius の**区切り** | 存在は確定。`Display` か `Quality & Performance` かだけ不明（いまは後者に置いている） | 1.21.11 の映像設定を上から撮る |
-| See-Through Leaves の**並び順** | 区切りは未確認のうえ、区切りの中の位置も未確認 | 1.21.11 の映像設定を上から撮る |
+| 間接証拠 | **1.21.11 の実画面そのものは未取得**。1.21.10 の画面＋wiki のバージョン履歴＋Essential のソースで固めている | 1.21.11 で起動できたら、映像設定とタイトル画面だけ撮って差し替える |
+| 優先度低 | 並び順の細部 | 将来 Mod で並びを変えられるようにするため、厳密一致は追わない（ADR-0006 決定 8） |
 
 既定値の細部（GUI Scale・描画距離の上限）は画面サイズで変わるため、未確認ではなく**環境依存**として扱い、実装時に画面から決めます。
-
-**並び順の厳密な一致は優先度を下げています**（ADR-0006 決定 8）。将来 Mod 機能でレイアウトと設定の並びを利用者が変えられるようにするため、要素が揃っていることを優先します。
-
-推測で埋めない方針（ADR-0006 ⑥）は変えていません。**分かったものは `確認済み`、26.x の後発は `後発`、分からないものは `未確認` のまま**にしています。
 
 ## 8. Minecraft との違い（意図して変えるところ）
 

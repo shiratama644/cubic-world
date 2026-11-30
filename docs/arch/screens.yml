@@ -52,7 +52,7 @@ settings:
   graphics.preset:
     label: { en: "Preset", ja: "プリセット" }
     type: enum
-    values: [Fast, Fancy, Fabulous, Custom]
+    values: [Fast, Fancy, "Fabulous!", Custom]
     default: Fancy
     note: "1.21.11 で Graphics の 3 択がプリセットに変わり、Quality & Performance の項目をまとめて動かす"
     status: 実装
@@ -1177,13 +1177,13 @@ screens:
     sections:
       - id: display
         name: { en: "Display", ja: "表示" }
-        rows: [graphics.fullscreenResolution, graphics.guiScale, graphics.fullscreen, graphics.brightness, graphics.chunkFade]
+        rows: [graphics.fullscreenResolution, graphics.maxFramerate, graphics.vsync, graphics.reduceFpsWhen, graphics.guiScale, graphics.fullscreen, graphics.brightness]
       - id: quality
         name: { en: "Quality & Performance", ja: "画質と性能" }
-        rows: [graphics.preset, graphics.biomeBlend, graphics.renderDistance, graphics.chunkBuilder, graphics.simulationDistance, graphics.smoothLighting, graphics.maxFramerate, graphics.reduceFpsWhen, graphics.vsync, graphics.clouds, graphics.cloudDistance, graphics.particles, graphics.mipmapLevels, graphics.entityShadows, graphics.entityDistance, graphics.menuBackgroundBlur, graphics.seeThroughLeaves, graphics.weatherEffectRadius, graphics.textureFiltering, graphics.anisotropicFiltering, graphics.improvedTransparency]
+        rows: [graphics.preset, graphics.biomeBlend, graphics.renderDistance, graphics.chunkBuilder, graphics.simulationDistance, graphics.smoothLighting, graphics.clouds, graphics.particles, graphics.mipmapLevels, graphics.entityShadows, graphics.entityDistance, graphics.menuBackgroundBlur, graphics.cloudDistance, graphics.seeThroughLeaves, graphics.weatherEffectRadius, graphics.textureFiltering, graphics.anisotropicFiltering, graphics.improvedTransparency]
       - id: preferences
         name: { en: "Preferences", ja: "表示の好み" }
-        rows: [graphics.autosaveIndicator, graphics.showVignette, graphics.attackIndicator]
+        rows: [graphics.autosaveIndicator, graphics.showVignette, graphics.attackIndicator, graphics.chunkFade]
     notes:
       - "1.21.11 で Graphics の 3 択は Preset スライダーになった（Fast / Fancy / Fabulous! / Custom、既定は Fancy）"
       - "Preset を動かすと Quality & Performance の多くの項目がまとめて変わる。1 つでも手で変えると Custom になる"
@@ -1191,6 +1191,8 @@ screens:
       - "スライダーは離したときに最寄りの値へ吸着する（1.21.11）。キーボードの左右は 1px ではなく次の値へ動く"
       - "Ctrl + ホイールで GUI Scale を変えられる（1.21.11）"
       - "「Interface」は 1.21.11 で「Preferences」に改名された"
+      - "区切りの中身（wiki の表で確認）: Display = 全画面の解像度・最大フレームレート・VSync・Reduce FPS when・GUI Scale・全画面・明るさ／Quality & Performance = Preset・Biome Blend・描画距離・Chunk Builder・処理距離・Smooth Lighting・雲・パーティクル・Mipmap・Entity Shadows・Entity Distance・メニュー背景のぼかし・雲の距離・See-Through Leaves・Weather Effect Radius・Texture Filtering・Anisotropic Filtering・Improved Transparency／Preferences = 自動保存の表示・周辺減光・攻撃インジケーター・Chunk Fade"
+      - "プリセットごとの推奨値（wiki）: Fast = 描画距離 8・Biome Blend 3×3、Fancy = 16・5×5、Fabulous! = 32。プリセットを動かすとこの値になる（初回起動の描画距離 12 とは別）"
       - "See-Through Leaves と Weather Effect Radius は 1.21.11 の映像設定に実在する（利用者の画面で確認）。どの区切りに入るかだけ未確認で、いまは Quality & Performance に置いている"
     verify: 確認済み
     source: "minecraft.wiki/w/Options（Video Settings / Display / Quality & Performance / Preferences）と Java Edition 1.21.11 の変更点"
