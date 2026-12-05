@@ -1,0 +1,273 @@
+# 内蔵パック — 設定 / graphics
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+settings:
+  graphics.preset:
+    label: { en: "Preset", ja: "プリセット" }
+    type: enum
+    values: [Fast, Fancy, "Fabulous!", Custom]
+    default: Fancy
+    note: "1.21.11 で Graphics の 3 択がプリセットに変わり、Quality & Performance の項目をまとめて動かす"
+    status: 実装
+    verify: 確認済み
+
+  graphics.fov:
+    label: { en: "FOV", ja: "視野" }
+    type: int
+    min: 30
+    max: 110
+    default: 70
+    unit: deg
+    apply: "camera.fov = fov * PI / 180"
+    status: 実装
+    verify: 確認済み
+
+  graphics.fullscreenResolution:
+    label: { en: "Fullscreen Resolution", ja: "全画面の解像度" }
+    type: enum
+    values: [Current]
+    default: Current
+    status: 対象外
+    reason: "ブラウザが解像度を選ばせない（Fullscreen API は画面の解像度に従う）"
+    verify: 確認済み
+
+  graphics.biomeBlend:
+    label: { en: "Biome Blend", ja: "バイオームの混ざり方" }
+    type: enum
+    values: ["OFF", "3x3", "5x5", "7x7", "9x9", "11x11", "13x13", "15x15"]
+    default: "5x5"
+    status: 保留
+    reason: "バイオームをまだ持っていない"
+    verify: 確認済み
+
+  graphics.renderDistance:
+    label: { en: "Render Distance", ja: "描画距離" }
+    type: int
+    min: 2
+    max: 32
+    default: 12
+    unit: chunk
+    apply: "チャンクの読み込み半径と霧の距離"
+    status: 実装
+    verify: 確認済み
+
+  graphics.chunkBuilder:
+    label: { en: "Chunk Builder", ja: "チャンクの構築" }
+    type: enum
+    values: [Threaded, SemiBlocking, FullyBlocking]
+    default: Threaded
+    status: 保留
+    reason: "チャンクの構築を別スレッドにしていない"
+    verify: 確認済み
+
+  graphics.simulationDistance:
+    label: { en: "Simulation Distance", ja: "処理距離" }
+    type: int
+    min: 5
+    max: 32
+    default: 12
+    unit: chunk
+    status: 保留
+    reason: "ブロックの更新を回す対象をまだ分けていない"
+    verify: 確認済み
+
+  graphics.smoothLighting:
+    label: { en: "Smooth Lighting", ja: "なめらかな照明" }
+    type: bool
+    default: true
+    status: 保留
+    reason: "ライティングを実装してから効かせる"
+    verify: 確認済み
+
+  graphics.maxFramerate:
+    label: { en: "Max Framerate", ja: "最大フレームレート" }
+    type: enum
+    values: ["60", "120", "144", "240", Unlimited]
+    default: "120"
+    status: 保留
+    reason: "requestAnimationFrame を上限で間引く実装をしてから効かせる"
+    verify: 確認済み
+
+  graphics.reduceFpsWhen:
+    label: { en: "Reduce FPS when", ja: "フレームレートを下げる条件" }
+    type: enum
+    values: [AFK, Minimized]
+    default: AFK
+    status: 保留
+    verify: 確認済み
+
+  graphics.vsync:
+    label: { en: "VSync", ja: "垂直同期" }
+    type: bool
+    default: true
+    status: 対象外
+    reason: "ブラウザの描画タイミングを制御できない"
+    verify: 確認済み
+
+  graphics.guiScale:
+    label: { en: "GUI Scale", ja: "GUI の大きさ" }
+    type: enum
+    values: [Auto, "1", "2", "3", "4"]
+    default: Auto
+    apply: "画面の CSS 倍率（HUD とメニューの文字と余白）"
+    status: 実装
+    verify: 確認済み
+
+  graphics.fullscreen:
+    label: { en: "Fullscreen", ja: "全画面" }
+    type: bool
+    default: false
+    apply: "Fullscreen API の要求と解除（F11 と同じ）"
+    status: 実装
+    verify: 確認済み
+
+  graphics.brightness:
+    label: { en: "Brightness", ja: "明るさ" }
+    type: int
+    min: 0
+    max: 100
+    default: 50
+    status: 保留
+    reason: "ライティングと組み合わせてから効かせる"
+    verify: 確認済み
+
+  graphics.clouds:
+    label: { en: "Clouds", ja: "雲" }
+    type: enum
+    values: [OFF, Fast, Fancy]
+    default: Fancy
+    status: 保留
+    verify: 確認済み
+
+  graphics.particles:
+    label: { en: "Particles", ja: "パーティクル" }
+    type: enum
+    values: [All, Decreased, Minimal]
+    default: All
+    status: 保留
+    verify: 確認済み
+
+  graphics.mipmapLevels:
+    label: { en: "Mipmap Levels", ja: "ミップマップ" }
+    type: int
+    min: 0
+    max: 4
+    default: 4
+    status: 保留
+    verify: 確認済み
+
+  graphics.entityShadows:
+    label: { en: "Entity Shadows", ja: "エンティティの影" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  graphics.entityDistance:
+    label: { en: "Entity Distance", ja: "エンティティの描画距離" }
+    type: int
+    min: 50
+    max: 500
+    step: 25
+    default: 100
+    unit: percent
+    status: 保留
+    verify: 確認済み
+
+  graphics.menuBackgroundBlur:
+    label: { en: "Menu Background Blur", ja: "メニュー背景のぼかし" }
+    type: int
+    min: 0
+    max: 10
+    default: 5
+    apply: "メニューの背景に CSS の backdrop-filter を当てる強さ"
+    display: "0 のときは OFF、1〜10 は数値で出す（画面では両方の表記を確認）"
+    status: 実装
+    verify: 確認済み
+
+  graphics.cloudDistance:
+    label: { en: "Cloud Distance", ja: "雲の距離" }
+    type: enum
+    values: ["32 chunks", "64 chunks", "128 chunks"]
+    default: "64 chunks"
+    status: 保留
+    verify: 確認済み
+    note: "1.21.6（25w17a）で追加され、1.21.11 にもある"
+
+  graphics.anisotropicFiltering:
+    label: { en: "Anisotropic Filtering", ja: "異方性フィルタリング" }
+    type: enum
+    values: [Disabled, "2x", "4x", "8x", "16x"]
+    default: "4x"
+    status: 保留
+    verify: 確認済み
+    note: "1.21.11（25w44a）で追加。テクスチャの補間が Anisotropic のときだけ効く"
+
+  graphics.seeThroughLeaves:
+    label: { en: "See-Through Leaves", ja: "葉を透かす" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+    note: "1.21.11 の映像設定に実在する（利用者の画面で確認）。どの区切りに入るかは未確認で、いまは Quality & Performance に置いている"
+
+  graphics.weatherEffectRadius:
+    label: { en: "Weather Effect Radius", ja: "天候の効果範囲" }
+    type: int
+    min: 2
+    max: 10
+    default: 10
+    status: 保留
+    verify: 確認済み
+    note: "1.21.11 の映像設定に実在する（利用者の画面で確認）。区切りは See-Through Leaves と同じく未確認"
+
+  graphics.chunkFade:
+    label: { en: "Chunk Fade", ja: "チャンクのフェード" }
+    type: float
+    min: 0
+    max: 3
+    step: 0.25
+    default: 0.75
+    unit: second
+    status: 保留
+    reason: "1.21.11 で追加（警告画面とチャンクのフェードイン時間）"
+    verify: 確認済み
+
+  graphics.attackIndicator:
+    label: { en: "Attack Indicator", ja: "攻撃インジケーター" }
+    type: enum
+    values: [OFF, Crosshair, Hotbar]
+    default: Crosshair
+    status: 保留
+    verify: 確認済み
+
+  graphics.autosaveIndicator:
+    label: { en: "Autosave Indicator", ja: "自動保存の表示" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  graphics.showVignette:
+    label: { en: "Show Vignette", ja: "周辺減光を表示" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  graphics.textureFiltering:
+    label: { en: "Texture Filtering", ja: "テクスチャの補間" }
+    type: enum
+    values: [None, RGSS, Anisotropic]
+    default: RGSS
+    status: 保留
+    verify: 確認済み
+    note: "1.21.11-pre1 で追加（1.21.11 に存在する）"
+
+  graphics.improvedTransparency:
+    label: { en: "Improved Transparency", ja: "透過の改善" }
+    type: bool
+    default: false
+    status: 保留
+    verify: 後発
+    reason: "1.21.11 の変更履歴に無い。26.x の透過処理の改善で追加された可能性が高い（1.21.11 には無い前提で扱う）"

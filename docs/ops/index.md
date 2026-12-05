@@ -10,15 +10,15 @@
 
 ## 現在の内容
 
-品質ゲートと読み取り専用レポートの実行方法、GitHub 側の手動設定（`main` の ruleset 雛形 [`main-ruleset.json`](./main-ruleset.json) を含む）を以下に記載します。
+品質ゲートと読み取り専用レポートの実行方法、**自前のミニ PC（Docker）での配信手順**（[`SELF_HOSTED.md`](./SELF_HOSTED.md)）、GitHub 側の手動設定（`main` の ruleset 雛形 [`main-ruleset.json`](./main-ruleset.json) を含む）を以下に記載します。Cloudflare Pages の手順（[`CLOUDFLARE_PAGES.md`](./CLOUDFLARE_PAGES.md)）は**使いません**（[ADR-0016](../adr/0016-self-hosted-deployment.md)。履歴として残しています）。
 
 ## 品質ゲートと読み取り専用レポート
 
-- `bun run check` は 9 ゲート（内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査）、`bun run knip` は未使用コード/依存の独立ゲートです。このリポジトリ固有の観点は次のとおりです。
+- `bun run check` は 10 ゲート（内部リンク・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査）、`bun run knip` は未使用コード/依存の独立ゲートです。このリポジトリ固有の観点は次のとおりです。
   - **POSIX sh**（`bun run shell`）: `.agent/hooks/*.sh` と `.githooks/*` の shebang・`dash -n`・bashism（`[[ ]]`・`${var/pat/rep}`・`&>`・`source`・`set -o` 等）を検査します。コメントは対象外で、`[[:space:]]` は POSIX の文字クラスとして許可します。Windows では skip を表示します。
   - **関数長**（`bun run length`）: `scripts/**/*.ts` の関数・メソッド・アロー関数を TypeScript の AST で数え、100 行超えたら失敗します（現状の最長は `install-hooks.ts` の `installHooks` 62 行）。
-- **テストとカバレッジのゲートはありません**。このリポジトリにはアプリのコードもテストも同梱しないためです。テストを追加するときは `package.json` に `test`（`bun test`）を定義し、`scripts/check.ts` の `gates` に加えてから `AGENTS.md §6.1` と本ファイルに記録してください。行カバレッジの下限を課すなら `bun test --coverage` を使うゲートを同じ手順で追加します。
-- **初期化の CLI はありません**。`README.md`・`AGENTS.md §6`・`docs/`・`project-overview` の書き換えは [`.agent/skills/project-init/SKILL.md`](../../.agent/skills/project-init/SKILL.md) の手順で Agent が直接行い、作者の痕跡（`TEMPLATE_REPO`・著作権者名・実測日付・出典リンク・`（例）` のプレースホルダ）も同じ手順で除きます。書き換えたあとは `bun run check` と `bun run knip` を実行してください。
+- **テストとカバレッジのゲートはありません**。アプリ本体（Vite + React + Babylon.js）のコードがまだ無いためです（試作の [`sandbox/controlmap.html`](../../sandbox/controlmap.html) はブラウザで直接動かして確認します）。テストを追加するときは `package.json` に `test`（`bun test`）を定義し、`scripts/check.ts` の `gates` に加えてから `AGENTS.md §6.1` と本ファイルに記録してください。行カバレッジの下限を課すなら `bun test --coverage` を使うゲートを同じ手順で追加します。
+- **初期化の CLI はありません**。`README.md`・`AGENTS.md §6`・`docs/`・`project-overview` の書き換えは [`.agent/skills/project-init/SKILL.md`](../../.agent/skills/project-init/SKILL.md) の手順で Agent が直接行います。このリポジトリの初期設定は 2026-11-28 に完了しており、決定内容は [`../planning/INIT_PLAN.md`](../planning/INIT_PLAN.md) にあります。テンプレート由来の作者の痕跡（テンプレート名・プレースホルダ）は残っていません。文書を書き換えたあとは `bun run check` と `bun run knip` を実行してください。
 - `bun run knip` は未使用のコードと依存を独立に検査します。Knip 6.43.0 は Node 環境の raw transfer で仮想メモリ確保に失敗するため `KNIP_DISABLE_RAW_TRANSFER=1` を固定しています。設定の例外は `knip.jsonc` に理由を記載します。`--fix` は使いません。
 - `bun run git:report -- --json`（または `bun scripts/git-report.ts --json`）は現在の Git 状態のみ。`bun scripts/git-report.ts --branch <期待ブランチ> --repo owner/name --pr <番号> --json` は `GITHUB_TOKEN` があるときだけ PR を GET で参照する。`pass` / `fail` / `unknown` を分け、未確認時は exit 1。出力を共有するときはコミット件名に秘密がないか確認すること。トークンをコマンド引数に渡さない。
 - CI（`ci.yml`）は main への push・PR・merge queue（`merge_group`）・手動で実行します。PR の連続 push は前の実行を打ち切り、main への push は打ち切りません。`check` ジョブは `bun run check` と `bun run knip` を実行します（ローカルと同じ入口・同じ Bun の版）。

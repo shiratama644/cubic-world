@@ -1,29 +1,45 @@
 # docs/arch — 仕様書
 
-ここはテンプレートの **目的と構成** の説明です。派生先では利用者の仕様に書き換えてください。進捗は `../task-list.md`、個別の計画は `../planning/`。
+`cubic-world` の**何を作るか**（[product.md](./product.md)）と**どう作るか**（[architecture.md](./architecture.md)）を置きます。進捗は [`../task-list.md`](../task-list.md)、個別の計画は [`../planning/`](../planning/README.md)。
 
-TEMPLATE_REPO は、AI Agent に作業を任せる際の**規約・知識・進捗管理・ドキュメントの土台**を提供する、Bun と TypeScript 用の空テンプレートです。ソフトウェア開発に限らず、文書作成・調査・データ整理・設定作業など、分野を問わず使えることを目指しています。アプリのコード・テスト・サンプルは同梱しません（派生先で追加します）。
+cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリです。Vite + React + Babylon.js を予定し、静的成果物を Cloudflare Pages で公開します。
+現在は**入力層（コントロールマップ）の仕様と試作**まで進んでいます。アプリ本体（Vite + React + Babylon.js）のコードはまだ無く、
+動くものは単一 HTML の試作 [`../../sandbox/controlmap.html`](../../sandbox/controlmap.html) だけです。
 
 ## 実装・変更時に守ること
 
-1. **仕様と実物を一致させる**。構成を変えたら、本ディレクトリと `../README.md`・`../../AGENTS.md` を同じ変更で更新する。
-2. **ADR に反する変更をしない**。覆す場合は `../adr/` に新しい ADR を追加してから変える。
-3. **分野固有の内容を共通部分に混ぜない**。特定の言語・ツール・分野の手順は、`AGENTS.md §6` またはプロジェクト側の文書に書く。
+1. **仕様と実物を一致させる**。構成を変えたら、本ディレクトリと [`../../README.md`](../../README.md)・[`../../AGENTS.md §6`](../../AGENTS.md) を同じ変更で更新する。
+2. **存在しないパスや予定を断定で書かない**。未導入の構成は「未導入」「予定」と明示する。
+3. **ADR に反する変更をしない**。覆す場合は [`../adr/`](../adr/README.md) に新しい ADR を追加してから変える。
 4. **ファイル名は短く正確に**。単語の区切りはハイフン 1 つ（`--` のような連続は使わない）。
 
 ## 読み方
 
 | 状況 | 最初に読むもの |
-|---|---|
-| テンプレートの目的を知りたい | [product.md](./product.md) |
-| 構成を知りたい | [architecture.md](./architecture.md)（初期設定で埋める。今は最小限） |
-| 新規プロジェクトを実プロジェクトへ合わせたい | [`../../.agent/skills/project-init/SKILL.md`](../../.agent/skills/project-init/SKILL.md) |
-| なぜそうなっているか知りたい | [`../adr/`](../adr/README.md) |
-| 派生プロジェクトの進捗を知りたい | [`../task-list.md`](../task-list.md) |
+| :--- | :--- |
+| 何を作るのかを知りたい | [product.md](./product.md) |
+| 操作系（キーボード・マウスと画面コントロール）を知りたい | [input.md](./input.md) |
+| 編集画面・デモの使い方を知りたい | [controlmap.md](./controlmap.md) |
+| 設定と Esc メニューを作りたい | [settings.md](./settings.md) |
+| 画面（タイトル・ポーズ・設定）の構成を知りたい | [screens.md](./screens.md) |
+| 文言・翻訳の持ち方を知りたい | [i18n.md](./i18n.md) |
+| その仕様の根拠（MojoLauncher・Minecraft の実装）を知りたい | [`../research/`](../research/README.md) |
+| Mod で拡張できる作りを知りたい | [mods.md](./mods.md) |
+| 構成と責務を知りたい | [architecture.md](./architecture.md) |
+| 次にやることを知りたい | [`../task-list.md`](../task-list.md) |
+| なぜそう決めたかを知りたい | [`../adr/`](../adr/README.md) |
 
 ## 仕様書一覧
 
 | ファイル | 内容 |
-|---|---|
-| [product.md](./product.md) | テンプレートの目的・対象・用語 |
-| [architecture.md](./architecture.md) | ディレクトリ構成と責務の分担（初期設定で埋める） |
+| :--- | :--- |
+| [product.md](./product.md) | 目的・対象・最初のマイルストーン・非目標・用語 |
+| [input.md](./input.md) | 入力モデル。ゲーム本体はキーボード・マウスだけを受け取り、画面コントロールは変換層になる。特殊ボタン、grab 状態と「カーソルを表示する」による判定、既定値、実装上の注意 |
+| [controlmap.md](./controlmap.md) | コントロールマップ編集画面とデモ（試作 `sandbox/controlmap.html`）の機能・操作・アクセシビリティ・T12 で変わる点 |
+| [screens.md](./screens.md) | 画面の仕様。Minecraft 1.21.11 のタイトル画面・ポーズ画面・設定画面と Essential のメニュー。読み方・1.21.11 の要点・未確認・実装順 |
+| [screens.yml](./screens.yml) | 内蔵パックの**索引**。中身は [`content/`](./content/pack.json) に分割してある（設定 8 ファイル・画面 9 ファイルほか全 22 ファイル、119 項目・16 画面） |
+| [content/](./content/pack.json) | 内蔵パック本体。`pack.json` の順に読み、`settings` はマージ・`screens` は ID でまとめる。整合は `bun run check` の「内容（YAML）」ゲートが見る |
+| [settings.md](./settings.md) | ゲーム全体の設定の正本。保存形式・型・項目（描画・操作・カスタマイズ）と既定値・効かせ方・テスト方針 |
+| [i18n.md](./i18n.md) | 文言の持ち方。ドメイン固有ラベル（インライン）と共通文言（i18n レジストリ）のハイブリッド、キーの規則、解決の順序、言語の切り替え |
+| [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |
+| [mods.md](./mods.md) | Mod API v1 の正本。ID・Manifest・5 段階のライフサイクルと 4 フック・5 つのレジストリ・イベント・画面（データ画面・独自画面・差し替え・入口）・設定・保存（IndexedDB）・権限（既定拒否）・失敗と隔離・**公式の配布カタログ**・受領仕様との関係・チェックリスト |

@@ -1,0 +1,24 @@
+# 内蔵パック — メタ情報
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+meta:
+  spec_version: 1
+  target: "Minecraft Java Edition 1.21.11"
+  target_release: "2025-12-09"
+  added_ui: "Essential Mod（バージョンは画面ごとに書く。未確認の箇所は verify: 未確認）"
+  namespace: "cubicworld"
+  id_rule: "設定と画面の ID は namespace:path。名前空間を省いた ID は cubicworld: とみなす（mods.md §2）"
+  content_model: "このファイルは内蔵パックとして読む。コアも Mod と同じ 5 つのレジストリ（settings / screens / widgets / keybinds / i18n）へ登録し、画面ごとの専用コードを書かない（ADR-0007）"
+  layout_overrides: "並び順は利用者が変えられる。変更は cubicworld:layout に保存し、内蔵パックの既定より優先する（mods.md §7）"
+  updated: "2026-11-28"
+  deep_research: "2026-11-28 に追加調査。バージョン履歴（25w41a〜26.4）で各項目の追加版を裏取りし、verify を更新した"
+  order_priority: "並び順の厳密な一致は優先度を下げる。将来 Mod でレイアウトと設定の並びを変えられるようにするため、要素が揃っていることを優先する（ADR-0006 決定 8）"
+  language: ja
+  source_docs:
+    - "docs/research/minecraft-1.21.11-menus_RESEARCH.md"
+    - "docs/research/essential-menus_RESEARCH.md"
+  principles:
+    - "押せるのに何も起きないスイッチを作らない（status: 保留 は disabled にする）"
+    - "項目名は Minecraft の英語名をそのまま持ち、日本語名を併記する"
+    - "値の型・範囲・既定値は Minecraft に合わせ、エンジンへの変換は 1 か所だけで行う"
+    - "画面の並び順は Minecraft と同じにする（利用者が迷わないため）"

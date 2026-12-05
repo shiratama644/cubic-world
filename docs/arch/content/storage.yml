@@ -1,0 +1,31 @@
+# 内蔵パック — 保存形式
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+storage:
+  backend: IndexedDB
+  database: cubicworld
+  stores: [kv, mods, files, catalog]
+  namespace: "cubicworld"
+  keys:
+    settings: "cubicworld:settings"
+    layout: "cubicworld:layout"
+  format: json
+  version_field: version
+  version: 1
+  shape:
+    settings: '{ "version": 1, "values": { "cubicworld:graphics.fov": 70 } }'
+    layout: '{ "version": 1, "overrides": { "cubicworld:options": { … } } }'
+  rules:
+    - "保存先は IndexedDB（DB cubicworld）。localStorage は移行のときだけ読む（ADR-0015）"
+    - "ストアは kv（設定・並び・Mod のデータ）・mods（導入した Mod の索引）・files（パッケージの中身）・catalog（配布一覧の写し）"
+    - "キーは namespace:store。版はキー名に入れず、JSON の version で持つ（ADR-0009）"
+    - "設定と並びは別のキーにする（書き込みの契機が違い、片方が壊れても他方が動く）"
+    - "values は名前空間付き ID をフラットに並べる（入れ子にしない）"
+    - "欠けた項目は既定値で埋める"
+    - "範囲外の値は範囲へ丸める"
+    - "未知の version は読み込まず、上書きもしない"
+    - "壊れた JSON は既定値を使い、破棄したことをコンソールへ 1 行だけ出す"
+    - "知らない ID も保存時に残す（Mod を外して入れ直しても値が戻る）"
+    - "保存を開く前にレジストリを確定しない（開く前に確定すると既定値に戻る）"
+    - "書き込みは非同期にまとめる。watch の通知は同期のまま"
+    - "保存の契機は値の確定（スライダーは離したとき）"

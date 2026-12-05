@@ -1,5 +1,5 @@
 {
-  "name": "template-repo",
+  "name": "cubic-world",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,6 +7,7 @@
   "scripts": {
     "check": "bun scripts/check.ts",
     "links": "bun scripts/check-doc-links.ts",
+    "content": "bun scripts/check-content.ts",
     "mermaid": "bun scripts/check-mermaid.ts",
     "lang": "bun scripts/check-language.ts",
     "agents": "bun scripts/check-agents.ts",
@@ -39,5 +40,6 @@
   },
   "patchedDependencies": {
     "agents-md-lint@1.0.1": "patches/agents-md-lint@1.0.1.patch"
-  }
+  },
+  "description": "ブラウザで動く 3D・ボクセル系の Web アプリ（Vite + React + Babylon.js）"
 }

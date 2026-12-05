@@ -1,0 +1,58 @@
+# 内蔵パック — このゲーム固有の追加
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+additions:
+  - id: options_customize
+    name: { en: "Customize", ja: "カスタマイズ" }
+    parent: options
+    when: "Options > Customize...（Minecraft の設定に足す唯一の入口）"
+    layout:
+      tabs: "カーソル / コントロールマップ"
+      note: "マップ編集画面の歯車は廃止し、ここへ移す"
+    rows: [cubicWorld.showCursor, cubicWorld.controlMap]
+    status: 保留
+    reason: "コントロールマップの統合（T13）と同時に作る"
+    source: "利用者の指示（2026-11-28）"
+
+  - id: options_button_on_root
+    name: { en: "Customize button", ja: "カスタマイズのボタン" }
+    parent: options
+    label: { en: "Customize...", ja: "カスタマイズ..." }
+    opens: options_customize
+    status: 保留
+
+  - id: options_mods_button
+    name: { en: "Mods button", ja: "Mod のボタン" }
+    parent: options
+    label: { en: "Mods...", ja: "Mod..." }
+    opens: options_mods
+    status: 保留
+    reason: "Mod 画面（T19）と同時に出す"
+
+  - id: options_mods
+    name: { en: "Mods", ja: "Mod" }
+    parent: options
+    when: "Options > Mods...（このゲームの追加。Minecraft の Mod 一覧に相当）"
+    layout:
+      title: "Mods"
+      tabs: ["インストール済み", "配布されている Mod"]
+      list: "読み込んだパックと Mod の一覧。名前・版・API・作者・状態（有効／無効／エラー／開発中）を 1 行に出す"
+      catalog: "配布されている Mod の一覧（公式のみ）。名前・作者・版・対応 API・サイズ・状態（未導入／導入済み／更新あり）を 1 行に出す"
+      catalog_detail: "説明・足される画面・設定の数・要求する権限・スクリーンショット・更新日。権限に同意しないとインストールできない（mods.md §18）"
+      detail: "選ぶと右に詳細。権限（storage / settings.override / network）と、エラーがあればその理由"
+      actions: "有効化・無効化・並び替え・ログを見る。配布一覧からはインストール・更新（自動更新はしない）"
+      order: "並び順の変更はその場で反映し、cubicworld:layout に保存する"
+    buttons:
+      - { id: enable, label: { en: "Enable", ja: "有効にする" }, status: 保留 }
+      - { id: disable, label: { en: "Disable", ja: "無効にする" }, status: 保留 }
+      - { id: add_from_folder, label: { en: "Load from folder (developer)...", ja: "開発者向け: フォルダから読み込む" }, status: 保留 }
+      - { id: open_log, label: { en: "Log", ja: "ログ" }, status: 保留 }
+      - { id: done, label: "cubicworld:common.done", status: 保留 }
+    notes:
+      - "Mod が 0 件でも画面は出す（追加の入口になる）。1 件も無いときは説明文を出す"
+      - "失敗した Mod は落とさず、この画面に理由を出す（mods.md §11）"
+      - "配布は公式のみ。カタログは静的 JSON を 24 時間キャッシュし、取れないときは写しを使う（ADR-0014）"
+      - "フォルダから読み込んだ Mod は「開発中」の印を出し、配布された Mod と区別する"
+    status: 保留
+    reason: "レジストリとローダー（T18）の後。ゲーム本体が動いてから作る"
+    source: "ADR-0007、mods.md §10・§11"

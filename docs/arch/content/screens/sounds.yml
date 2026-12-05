@@ -1,0 +1,10 @@
+# 内蔵パック — 画面 / sounds
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+screens:
+  - id: options_sounds
+    name: { en: "Music & Sounds", ja: "音楽とサウンド" }
+    when: "Options > Music & Sounds..."
+    rows: [sound.master, sound.music, sound.jukeboxNoteBlocks, sound.weather, sound.blocks, sound.hostileMobs, sound.friendlyMobs, sound.players, sound.ambient, sound.voice, sound.ui, sound.device, sound.closedCaptions, sound.directionalAudio, sound.musicFrequency, sound.musicToast]
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Music & Sounds）"

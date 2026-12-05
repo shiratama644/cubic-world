@@ -1,0 +1,131 @@
+# 内蔵パック — Essential のメニュー
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+essential:
+  meta:
+    version_note: "1.21.11 に対応する Essential の版は 1.5.2（Fabric / Forge / NeoForge の直リンクで確認）"
+    verify: 確認済み
+    license_note: "Essential はソース公開だが、ライセンスが『他のプロジェクトの参考にすることを禁止』している。コードは読まず、公式 Wiki の記述と画像だけで構成を判断した"
+    source: "https://essential.gg/downloads（版）、https://essential.gg/wiki/essential-mod-source（ライセンス）"
+
+  title:
+    name: { en: "Essential buttons on title screen", ja: "タイトル画面の Essential" }
+    layout:
+      position: "右側に幅 104px の縦列。右端から 5px 以上あけ、Minecraft の上端ボタンと下端ボタンの中間に置く"
+      spacing: "ボタンは 80×20px、縦の間隔は 4px。文字は左寄せ、アイコンは右寄せ"
+      compact: "幅が足りないとき、または設定で MINIMAL を選んだときは、20px のアイコンだけに畳む（説明はホバーで左に出る）"
+      extra: "未読メッセージ数・BETA・更新ありの印がボタンの左に付く"
+    buttons:
+      - { id: host, label: { en: "Host / Invite", ja: "ホスト／招待" }, opens: essential_host, status: 保留, reason: "つなぐ先が無い（サーバーを持たない）。招待できる相手がいれば Invite、いなければ Host" }
+      - { id: social, label: { en: "Social", ja: "ソーシャル" }, opens: essential_social, status: 保留, flag: "未読メッセージ数" }
+      - { id: wardrobe, label: { en: "Wardrobe", ja: "ワードローブ" }, opens: essential_wardrobe, status: 保留 }
+      - { id: pictures, label: { en: "Pictures", ja: "ピクチャ" }, opens: essential_pictures, status: 保留 }
+      - { id: settings, label: { en: "Settings", ja: "設定" }, opens: essential_settings, status: 実装, flag: "BETA / 更新あり" }
+      - { id: account, label: { en: "Account", ja: "アカウント" }, status: 対象外, reason: "アカウントを持たない（タイトル画面にだけ出る）" }
+    left_panel:
+      player: "左半分の中央に、スキンを着たプレイヤーの 3D モデル（高さ 120px）。ゆっくり回る"
+      button: "その 9px 下に Wardrobe ボタン（80×20、左寄せの文字と右寄せのアイコン）"
+      flags: "Wardrobe の右上に NEW、下にセールの案内（あれば）"
+    source: "Essential のソース（SparkUniverse/Essential-Mod、RightSideBarNew.kt・LeftSideBar.kt・PauseMenuDisplay.kt。参照許可は ADR-0006 決定 7）"
+
+  pause:
+    name: { en: "Essential buttons on game menu", ja: "ポーズ画面の Essential" }
+    layout:
+      position: "右側に幅 104px の縦列（Minecraft のボタン列とは別）。上端ボタンと下端ボタンの中間に置く"
+      spacing: "ボタンは 80×20px、縦の間隔は 4px。文字は左寄せ、アイコンは右寄せ"
+      compact: "幅が足りないときは 20px のアイコンだけに畳む"
+      left_panel: "左半分の中央にプレイヤーの 3D モデル（高さ 120px）。その 9px 下に Wardrobe ボタン（80×20）"
+      differs: "タイトル画面との違いは Account ボタンが無いことだけ。並びは Host / Social / Wardrobe / Pictures / Settings"
+    buttons:
+      - { id: host, label: { en: "Host / Invite", ja: "ホスト／招待" }, opens: essential_host, status: 保留, reason: "サーバーを持たない。招待できる相手がいれば Invite、いなければ Host" }
+      - { id: social, label: { en: "Social", ja: "ソーシャル" }, opens: essential_social, status: 保留, flag: "未読メッセージ数" }
+      - { id: wardrobe, label: { en: "Wardrobe", ja: "ワードローブ" }, opens: essential_wardrobe, status: 保留 }
+      - { id: pictures, label: { en: "Pictures", ja: "ピクチャ" }, opens: essential_pictures, status: 保留 }
+      - { id: settings, label: { en: "Settings", ja: "設定" }, opens: essential_settings, status: 実装, flag: "BETA / 更新あり" }
+      - { id: wardrobe_below_player, label: { en: "Wardrobe (under the player)", ja: "プレイヤーの下のワードローブ" }, opens: essential_wardrobe, status: 保留, reason: "左の 3D プレイヤーの下にあるボタン（ソースで確認）" }
+    source: "Essential のソース（RightSideBarNew.kt・LeftSideBar.kt・PauseMenuDisplay.kt。参照許可は ADR-0006 決定 7）、利用者の画面（2026-11-30）"
+
+  social:
+    name: { en: "Social Menu", ja: "ソーシャルメニュー" }
+    layout:
+      tabs: "フレンド・グループ・チャット（相手を選ぶと DM が開く）"
+      rows: "アバター・名前・オンライン状態・いま何をしているか。ミュートは印で示す"
+      footer: "Add Friend（名前を入力するモーダル）。グループの招待とワールドの招待もここから"
+    controls:
+      - { id: add_friend, label: { en: "Add Friend", ja: "フレンドを追加" }, status: 保留 }
+      - { id: friends_list, label: { en: "Friends", ja: "フレンド" }, status: 保留 }
+      - { id: groups, label: { en: "Groups", ja: "グループ" }, status: 保留 }
+      - { id: chat, label: { en: "Chat", ja: "チャット" }, status: 保留 }
+      - { id: privacy, label: { en: "Privacy", ja: "プライバシー" }, status: 保留 }
+    source: "Essential の UI 改善の記述（Social menu）と essential.gg/wiki（Essential Friends）"
+
+  wardrobe:
+    name: { en: "Wardrobe", ja: "ワードローブ" }
+    layout:
+      tabs: "Outfits / Minecraft Skins / Cosmetics / Emotes"
+      preview: "右側にプレイヤーの姿を出す（回転できる）"
+      purchase: "持っていない装飾は購入の確認を出す"
+    controls:
+      - { id: outfits, label: { en: "Outfits", ja: "コーデ" }, status: 保留 }
+      - { id: skins, label: { en: "Minecraft Skins", ja: "スキン" }, status: 保留 }
+      - { id: cosmetics, label: { en: "Cosmetics", ja: "装飾" }, status: 保留 }
+      - { id: emotes, label: { en: "Emotes", ja: "エモート" }, status: 保留 }
+    source: "essential.gg/wiki（Outfits・Minecraft Skins・Cosmetics・Emotes）"
+
+  pictures:
+    name: { en: "Pictures", ja: "ピクチャ" }
+    layout:
+      grid: "撮ったスクリーンショットを新しい順に並べる"
+      actions: "開く・共有・削除"
+    controls:
+      - { id: grid, label: { en: "Screenshots", ja: "スクリーンショット" }, status: 保留, reason: "まず F2 で保存できるようにし、一覧は後" }
+      - { id: share, label: { en: "Share", ja: "共有" }, status: 保留, reason: "共有先が無い（Web Share API は使えるが宛先を決めていない）" }
+    source: "Essential の UI 改善の記述（Screenshot Manager）、essential.gg/wiki/key-binds（Pictures browser）"
+
+  host:
+    name: { en: "Host Panel", ja: "ホストの画面" }
+    layout:
+      steps: "ワールドを選ぶ → Start Hosting → 招く友だちを選ぶ → Add Members"
+      panel: "ホスト中は設定（Host Settings）と参加者の一覧を出す"
+    notes:
+      - "同時に 8 人まで。ホストが落ちると終わる"
+      - "このゲームはサーバーを持たないため、画面は作るがボタンは無効にする"
+    controls:
+      - { id: start_hosting, label: { en: "Start Hosting", ja: "公開を始める" }, status: 保留 }
+      - { id: add_members, label: { en: "Add Members", ja: "メンバーを追加" }, status: 保留 }
+      - { id: host_settings, label: { en: "Host Settings", ja: "公開の設定" }, status: 保留 }
+    source: "essential.gg/wiki/start-hosting"
+
+  emotes:
+    name: { en: "Emote Wheel", ja: "エモートホイール" }
+    layout: "画面中央に円形の選択。押している間だけ開き、離した位置で決める"
+    key: R（既定）
+    status: 保留
+    source: "essential.gg/wiki/key-binds（Emote wheel）"
+
+  settings:
+    name: { en: "Essential Settings", ja: "Essential の設定" }
+    layout: "Minecraft の設定とは別の画面。左にカテゴリ、右に項目"
+    controls:
+      - { id: disable, label: { en: "Disable Essential", ja: "Essential を無効にする" }, status: 保留 }
+      - { id: cosmetics_toggle, label: { en: "Cosmetics", ja: "装飾の表示" }, status: 保留 }
+      - { id: screenshots, label: { en: "Screenshots", ja: "スクリーンショット" }, status: 保留 }
+      - { id: privacy, label: { en: "Privacy", ja: "プライバシー" }, status: 保留 }
+      - { id: keybinds, label: { en: "Key Binds", ja: "キーバインド" }, status: 実装 }
+    source: "Essential の UI 改善の記述（Settings menu）"
+
+  keybinds:
+    defaults:
+      - { id: zoom, label: { en: "Zoom", ja: "ズーム" }, key: KeyC, status: 保留 }
+      - { id: chat_peek, label: { en: "Chat peek", ja: "チャットを覗く" }, key: KeyZ, status: 保留 }
+      - { id: emote_wheel, label: { en: "Emote wheel", ja: "エモートホイール" }, key: KeyR, status: 保留 }
+      - { id: emote_slot, label: { en: "Play emote from specific slot", ja: "スロットのエモート" }, key: null, status: 保留 }
+      - { id: toggle_cosmetics, label: { en: "Toggle cosmetics visibility", ja: "装飾の表示を切り替え" }, key: KeyO, status: 保留 }
+      - { id: invite_friends, label: { en: "Invite friends", ja: "フレンドを招く" }, key: null, status: 保留 }
+      - { id: wardrobe, label: { en: "Wardrobe", ja: "ワードローブ" }, key: KeyB, status: 保留 }
+      - { id: social_menu, label: { en: "Social menu", ja: "ソーシャル" }, key: KeyH, status: 保留 }
+      - { id: pictures, label: { en: "Pictures browser", ja: "ピクチャ" }, key: KeyI, status: 保留 }
+    notes:
+      - "Minecraft の Controls > Key Binds に Essential の項目が並ぶ（Essential 自身の画面ではない）"
+      - "O は Minecraft 1.21.9 以降の Friends と、C はクリエイティブのホットバー保存と衝突する。このゲームでは既定を未割り当てにし、設定画面で決めてもらう"
+    source: "essential.gg/wiki/key-binds"
