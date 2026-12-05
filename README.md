@@ -1,6 +1,6 @@
 # cubic-world
 
-ブラウザで動く 3D・ボクセル系の Web アプリ。Vite + React + Babylon.js で構成し、静的な成果物を Cloudflare Pages で公開する。
+ブラウザで動く 3D・ボクセル系の Web アプリ。Vite + React + Babylon.js で構成し、静的な成果物を**自前のミニ PC（Docker）**で配信する（[ADR-0016](docs/adr/0016-self-hosted-deployment.md)）。
 
 > 現在は**入力層（コントロールマップ）の仕様と試作**まで進んだ状態です。動くものは単一 HTML の [sandbox/controlmap.html](sandbox/controlmap.html)（編集画面とデモ）だけで、アプリ本体のコードと依存はまだ入っていません。最初の実装タスクは [docs/task-list.md](docs/task-list.md) の T1 にあります。
 
@@ -14,7 +14,7 @@
 | 言語 | TypeScript 6.0.3 | 導入済み（検証スクリプト用） |
 | パッケージ管理 | Bun 1.4.4（`packageManager` で固定） | 導入済み |
 | 検証 | `bun run check`（10 ゲート）と `bun run knip` | 導入済み |
-| 公開 | Cloudflare Pages | 手順のみ |
+| 公開 | 自前のミニ PC（Docker） | 手順のみ（構成の連絡待ち） |
 
 バージョンは 2026-11-28 時点の npm レジストリの `latest` です。追加するときに最新を確認し、`bun.lock` を同じ変更に含めてください。
 
@@ -68,12 +68,12 @@ bun run knip                    # 未使用コード・依存
 | 設計判断の一覧 | [docs/adr/README.md](docs/adr/README.md) |
 | 調査（MojoLauncher・Minecraft） | [docs/research/README.md](docs/research/README.md) |
 | 初期設定の記録 | [docs/planning/INIT_PLAN.md](docs/planning/INIT_PLAN.md) |
-| デプロイ手順（Cloudflare Pages） | [docs/ops/CLOUDFLARE_PAGES.md](docs/ops/CLOUDFLARE_PAGES.md) |
+| デプロイ手順（自前のミニ PC・Docker） | [docs/ops/SELF_HOSTED.md](docs/ops/SELF_HOSTED.md) |
 | 一覧の入口 | [docs/README.md](docs/README.md) |
 
 ## デプロイ
 
-Cloudflare Pages のビルドコマンドは `bun run build`、出力ディレクトリは `dist` です。ダッシュボードの Git 連携と GitHub Actions + wrangler の 2 経路を [docs/ops/CLOUDFLARE_PAGES.md](docs/ops/CLOUDFLARE_PAGES.md) にまとめています。
+ビルドコマンドは `bun run build`、出力ディレクトリは `dist` です。その `dist` と配布物（`/mods/`）を、自前のミニ PC の Docker（Compose）で配信します。手順と未確定の項目は [docs/ops/SELF_HOSTED.md](docs/ops/SELF_HOSTED.md)、判断は [ADR-0016](docs/adr/0016-self-hosted-deployment.md) にあります。Cloudflare Pages の手順は残していますが**使いません**（[docs/ops/CLOUDFLARE_PAGES.md](docs/ops/CLOUDFLARE_PAGES.md)）。
 
 ## どのツールで読まれるか
 

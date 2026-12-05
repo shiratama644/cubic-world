@@ -20,7 +20,7 @@
 | T3 | 未着手 | **操作・マウス設定・キーバインド**を作り、キーを変えられるようにする |
 | T16 | 未着手 | **タイトル画面・言語・アクセシビリティ**を作る |
 | T17 | 未着手 | **Essential の列**（タイトル画面とポーズ画面）と Essential の設定画面を作る |
-| T4 | 未着手 | Cloudflare Pages へ初回デプロイ（スタブシーンとメニューが出る状態） |
+| T4 | 未着手 | **自前のミニ PC（Docker）**へ初回デプロイ（スタブシーンとメニューが出る状態）。構成の連絡待ち |
 | T14 | 未着手 | WASD で地面に沿って移動できるようにする（キーバインドは設定ストアから読む） |
 | T12 | 保留 | デモの入力を MojoLauncher 準拠へ移行する（ゲーム本体への統合時に T13 で行う） |
 | T13 | 未着手 | ゲーム本体の上に画面コントロールを重ね、Esc メニューの「カスタマイズ」タブから設定できるようにする |
@@ -36,7 +36,7 @@
 | T1 | Vite 8 + React 19 + TypeScript + Tailwind 4 + Babylon 9 の土台と**設定ストア** | 未着手 | 0% | T0（T18 のレジストリに載せる形で作る） | 依存と設定が入り、開発サーバーで空のキャンバスが表示される。設定ストアは型・既定値・保存・読込・マイグレーションを持ち、既定値／保存と読込／欠けた項目の補完／範囲の丸め／壊れた JSON／未知の `version` をテストで確かめる。**保存のキーは `cubicworld:settings` と `cubicworld:layout` の 2 つで、版は JSON の中（`version`）に持つ**（[ADR-0009](./adr/0009-storage-keys-and-versioning.md)）。項目と型は [`arch/settings.md`](./arch/settings.md)。`bun run check` / `knip` が PASS | — |
 | T2 | **ポーズ画面・Options・映像設定**（Minecraft 1.21.11 の 3 区切り）とスタブシーン（地面グリッド・立方体） | 未着手 | 0% | T1 | ポーズ画面と Options が開閉し、映像設定が「表示 / 画質と性能 / 表示の好み」の 3 区切りで並ぶ（開く経路は Pointer Lock の解除を主にし、実機で確認する）／Preset を動かすと画質の項目がまとめて変わり、1 つ手で変えると Custom になる／視野・描画距離・GUI Scale を変えるとスタブシーンの見え方が変わる／`status: 保留` の項目は無効で理由が出る／happy-dom のテストと Chromium のスクリーンショットで確認。仕様は [`arch/screens.yml`](./arch/screens.yml) の `options`・`options_video`・`pause` | — |
 | T3 | **操作・マウス設定・キーバインド**（Minecraft 1.21.11 と同じ並び） | 未着手 | 0% | T2 | 操作画面にマウス設定とキーバインドへの入口があり、Hold/Toggle の項目が並ぶ／マウス設定で感度と左右・上下の反転が効く／キーバインドで 11 のアクションの割り当てを変えて保存でき、既定に戻せる／`Esc`（メニュー）は変更不可／同じキーの重複は拒否される／キーは `KeyboardEvent.code` で保持し、`input.md` §4 の語彙と一致する。仕様は [`arch/screens.yml`](./arch/screens.yml) の `options_controls`・`options_controls_mouse`・`options_controls_keys` | — |
-| T4 | Cloudflare Pages への初回デプロイ | 未着手 | 0% | T2 | 公開 URL でスタブシーンと Esc メニューが動く。手順は [`ops/CLOUDFLARE_PAGES.md`](./ops/CLOUDFLARE_PAGES.md) | — |
+| T4 | 自前のミニ PC（Docker）への初回デプロイ | 未着手 | 0% | T2、**ミニ PC の構成の連絡**（[ADR-0016](./adr/0016-self-hosted-deployment.md)） | `docker compose up -d` で起動し、公開 URL（TLS）でスタブシーンと Esc メニューが動く／`/mods/catalog.json` が同じオリジンで取れる／戻し方（1 世代前の `dist`）が文書にある。手順は [`ops/SELF_HOSTED.md`](./ops/SELF_HOSTED.md) | — |
 | T5 | コントロールマップ編集デモ（`sandbox/controlmap.html`）の機能修正 | 完了 | 100% | — | デフォルト設定が現在のマップを切り替えない／マップ切り替えは「読み込み」で行う／削除ラベルが折り返さない／Export が OS の共有画面を開く／キーボードが欠けずに表示される／ボタン名が改行できる | `node --check` と happy-dom のスモーク（デフォルト設定・読み込み・削除・キー割り当て・共有）で確認。**実機での見た目は未確認** |
 | T6 | キーバインドのコンボ化と「デモを実行」タブ（`sandbox/controlmap.html`） | 完了 | 100% | — | 1 ボタン = 1 コンボ（4 つ以上可）／押下は優先順位の昇順・解放は逆順／登録時の選択順を無視／Modifier は固定順ソート／Main Key を最後／同じキーの重複不可／ホイールは独立イベント／メニューの "Run demo" で押せるボタン＋入力ログ | `node --check` と happy-dom のスモーク（コンボ登録・正規化・押下/解放順・ホイール・マウスボタン・旧 4 スロット JSON の移行）で確認。**実機での見た目は未確認** |
 | T7 | デモ画面の全コンポーネント対応とログウィンドウの操作性（`sandbox/controlmap.html`） | 完了 | 100% | — | ボタン／ドロワー（開閉・サブボタン）／ジョイスティック（ドラッグ・`absoluteTracking`・`forwardLock`）を実機同様に操作可能／`toggleable`・`swipeable`・`mousePassthrough`・`inGame`/`inMenus` の切り替えを反映／ログはドラッグ移動・折りたたみ・リサイズできるフローティング窓 | happy-dom のスモーク（コンポーネント操作・ログ窓の移動/折りたたみ/リサイズ・モード切替・キーコンボ）で確認。**実機での見た目は未確認** |

@@ -1,4 +1,7 @@
-# Cloudflare Pages へのデプロイ
+# Cloudflare Pages へのデプロイ（**現在は使わない**）
+
+> **2026-11-30 以降、公開は自前のミニ PC（Docker）に変わりました**（[ADR-0016](../adr/0016-self-hosted-deployment.md)）。
+> 手順は履歴として残します。いまの手順は [`SELF_HOSTED.md`](./SELF_HOSTED.md) です。
 
 > 対象: `shiratama644/cubic-world`。ビルドコマンドは `bun run build`、出力ディレクトリは `dist`。
 > 事実の出典: [Cloudflare Pages のビルドイメージ](https://developers.cloudflare.com/pages/configuration/build-image/)（v3 の Bun 既定は **1.4.4**）と [Redirects](https://developers.cloudflare.com/pages/configuration/redirects/)（2026-11-28 取得）。

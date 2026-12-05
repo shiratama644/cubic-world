@@ -128,7 +128,7 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 - **Git フック**: `bun install` の postinstall が `.githooks` を有効化する。既存の commit-msg / pre-commit は上書きせず連鎖実行し、再実行は `bun run hooks:install`。実行可能なフックの無い `core.hooksPath` は旧値を表示して切り替え、実行中のフックがある場合は変えずに止まる（置き換えは `bun run hooks:install --force`）。postinstall は失敗させない。
 - **CI**: `.github/workflows/ci.yml` が Bun 1.4.4 と `bun install --frozen-lockfile` の後に `bun run check` と `bun run knip` を実行する。CI 専用ゲート（actionlint / zizmor・OSV-Scanner・gitleaks）と Dependabot・GitHub 設定の運用は [docs/ops/index.md](docs/ops/index.md) を参照。
 - **運用 CLI**: `bun run github:settings`（GitHub 側の設定。既定は dry-run で、`--apply` で適用と検証）、`bun run git:report -- --json`（読み取り専用の Git/PR レポート）、OS とパッケージマネージャの判定は `scripts/setup-env.ts`。
-- **デプロイ**: Cloudflare Pages（ビルド `bun run build`、出力 `dist`）。手順は [docs/ops/CLOUDFLARE_PAGES.md](docs/ops/CLOUDFLARE_PAGES.md)。Pages の v3 ビルドイメージは Bun 1.4.4 を既定で含む。
+- **デプロイ**: 自前のミニ PC（Docker）で配信する（ビルド `bun run build`、出力 `dist`）。手順は [docs/ops/SELF_HOSTED.md](docs/ops/SELF_HOSTED.md)、判断は [ADR-0016](docs/adr/0016-self-hosted-deployment.md)。サーバーの構成は利用者から連絡を受けて埋める。Cloudflare Pages は使わない（履歴）。
 
 ### 6.2 サンドボックス制約（乗り越えず、迂回する）
 
@@ -136,7 +136,7 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 | :--- | :--- |
 | サンドボックスに Bun が最初から入っていない | `npm install -g bun@1.4.4` で導入してから `bun install`。導入は環境設定だけで、リポジトリは変更しない |
 | ブラウザ・GPU・WebGL が無い | 描画と操作の実機確認は人間が行う。Agent はビルド成功・型検査・単体テストまでを証拠にする |
-| Cloudflare のアカウントと API トークンが無い | デプロイは人間が実行する。Agent は手順と設定の文書化まで |
+| 自前サーバー（ミニ PC）に触れない | デプロイは人間が実行する。Agent は手順と設定の文書化まで。構成は利用者からの連絡を待つ |
 | 到達できる外部ホストが限られる（github.com / npm / PyPI など） | 依存は npm レジストリ経由で取得する。Web 検索と公式ドキュメントの取得は読み取りだけに使う |
 
 ### 6.3 リポジトリ固有の Git 制約

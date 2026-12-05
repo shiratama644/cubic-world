@@ -55,7 +55,8 @@
 | [`audit/`](./audit/index.md) | 発見した問題・差分・品質の記録 |
 | [`uploads/`](./uploads/README.md) | 利用者・外部から受け取った原本。**改変しない**（採否は `research/` と `adr/`） |
 | [`ops/`](./ops/index.md) | 品質ゲート・CI・Dependabot・Git フックの運用手順 |
-| [`ops/CLOUDFLARE_PAGES.md`](./ops/CLOUDFLARE_PAGES.md) | Cloudflare Pages へのデプロイ手順（2 経路） |
+| [`ops/SELF_HOSTED.md`](./ops/SELF_HOSTED.md) | **自前のミニ PC（Docker）での配信手順**（構成の連絡待ちの項目あり。[ADR-0016](./adr/0016-self-hosted-deployment.md)） |
+| [`ops/CLOUDFLARE_PAGES.md`](./ops/CLOUDFLARE_PAGES.md) | Cloudflare Pages へのデプロイ手順（**現在は使わない**。履歴） |
 | [`ops/GITHUB_SETTINGS.md`](./ops/GITHUB_SETTINGS.md) | GitHub 側の設定を画面から行う手順と、`main` の ruleset 雛形 [`ops/main-ruleset.json`](./ops/main-ruleset.json) |
 
 ## 5. 用語

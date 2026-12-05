@@ -14,7 +14,7 @@ ADR-0009 は保存の**キーの形**（`cubicworld:settings` / `cubicworld:layo
 
 「すべて」なので、設定・レイアウト・Mod のデータに加えて、**Mod のパッケージ本体と配布カタログの写し**も
 同じ場所に置くことになります。Postgres はサーバーが要りますが、このアプリは**オフラインで起動できる**
-必要があります（Cloudflare Pages の静的配信。[`../ops/CLOUDFLARE_PAGES.md`](../ops/CLOUDFLARE_PAGES.md)）。
+必要があります（自前サーバーの静的配信。[ADR-0016](./0016-self-hosted-deployment.md)）。
 
 ## Decision
 

@@ -43,7 +43,7 @@ cubic-world/
 | :--- | :--- |
 | ランタイム | Bun 1.4.4（`packageManager`。Node.js は npm bin の実行経路のみ） |
 | 検証 | `bun run check`（10 ゲート）と `bun run knip` |
-| 公開 | Cloudflare Pages（ビルド `bun run build`、出力 `dist`）。手順は [`docs/ops/CLOUDFLARE_PAGES.md`](../ops/CLOUDFLARE_PAGES.md) |
+| 公開 | **自前のミニ PC（Docker）**。`bun run build` の `dist` を nginx 系コンテナで配信し、TLS はリバースプロキシで終端する（[ADR-0016](../adr/0016-self-hosted-deployment.md)）。手順は [`docs/ops/SELF_HOSTED.md`](../ops/SELF_HOSTED.md) |
 
 ## 4. アプリの構成（未導入）
 
