@@ -1,7 +1,7 @@
 # ADR-0009: 保存は `cubicworld:settings` と `cubicworld:layout` に分け、版はキー名ではなく中身で持つ
 
 **Date**: 2026-11-30
-**Status**: accepted
+**Status**: superseded by [ADR-0015](./0015-storage-in-indexeddb.md)（保存先のみ。**キー名と版の持ち方は有効**）
 **Deciders**: 利用者・Agent
 **Related**: [ADR-0007](./0007-mod-ready-core.md)（決定 8: 保存は名前空間ごとに分ける）、[ADR-0008](./0008-pack-format-compiles-to-screen-spec.md)（並びの上書きはパック形式に対して行う）
 

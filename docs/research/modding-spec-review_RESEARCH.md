@@ -86,11 +86,11 @@ Sodium は「Video Settings の遷移先を自前の画面に差し替え、独�
 
 | 保留するもの | 扱い |
 | :--- | :--- |
-| QuickJS WASM + Dedicated Worker のサンドボックス | **第 2 層（未信頼パック）**として T20。v1 では作らない。仕様書の §7・§9 がそのまま設計の出発点になる |
-| `.gmod` 形式と SDK / CLI（`@game/mod-sdk`・`@game/mod-cli`） | 第 2 層と同じ時期。v1 はフォルダ（`pack.json` / `mod.json`）で足りる |
-| 保存先を IndexedDB にする（§15） | v1 は `localStorage`（[ADR-0009](../adr/0009-storage-keys-and-versioning.md)）。Mod のデータが増えたら移す |
-| 署名・配布レジストリ（§5.5 の末尾） | 配布を始めるときに別 ADR |
-| Entity / World / Item API（§10.5〜10.7） | ゲーム本体のワールド仕様が決まってから（§21 と同じ結論） |
+| QuickJS WASM + Dedicated Worker のサンドボックス | **第 2 層（未信頼パック）**として T20。**配布は公式のみ**と決めたので v1 では不要（[ADR-0014](../adr/0014-official-mod-catalog.md)）。利用者投稿の配布を受けるときに再開し、仕様書の §7・§9 が出発点になる |
+| `.gmod` 形式と SDK / CLI（`@game/mod-sdk`・`@game/mod-cli`） | 保留のまま。配布を広げるとき。v1 はフォルダ（`pack.json` / `mod.json`）で足りる |
+| 保存先を IndexedDB にする（§15） | **採用**（[ADR-0015](../adr/0015-storage-in-indexeddb.md)）。キーと版の持ち方は [ADR-0009](../adr/0009-storage-keys-and-versioning.md) のまま |
+| 署名・配布レジストリ（§5.5 の末尾） | 保留のまま。v1 の配布は公式カタログ 1 経路で、SHA-256 は破損検出だけに使う（[ADR-0014](../adr/0014-official-mod-catalog.md)）。署名・審査は投稿を受けるときに別 ADR |
+| Entity / World / Item API（§10.5〜10.7） | **ワールド仕様を先に書くと決定**（T22 → T23）。§21 と同じ結論 |
 
 ## 8. 仕様書の注意点（事実として記録）
 

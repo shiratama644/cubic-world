@@ -1,7 +1,7 @@
 # ADR-0012: Mod を 2 層（信頼済み Mod / サンドボックスパック）に分け、受領仕様は第 2 層の設計図にする
 
 **Date**: 2026-11-30
-**Status**: accepted
+**Status**: superseded by [ADR-0014](./0014-official-mod-catalog.md)（決定 1・6。配布が公式だけになったため層は 1 つ。**決定 2〜5 は有効**）
 **Deciders**: 利用者・Agent
 **Related**: [ADR-0007](./0007-mod-ready-core.md)（決定 9・10: 信頼モデルと範囲外）、[ADR-0011](./0011-mods-provide-own-ui.md)（独自 UI）、受領仕様 [GAME-MOD-SPEC-001](../uploads/threejs_modding_spec.md)（評価: [`../research/modding-spec-review_RESEARCH.md`](../research/modding-spec-review_RESEARCH.md)）
 

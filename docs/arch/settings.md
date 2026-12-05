@@ -24,9 +24,9 @@ Esc メニュー ──書く──▶ 設定ストア ──読む──▶ ゲ
 
 | 項目 | 内容 |
 | :--- | :--- |
-| 保存先 | ブラウザの `localStorage`。コアは 2 つのキーを持つ（[ADR-0009](../adr/0009-storage-keys-and-versioning.md)） |
+| 保存先 | **IndexedDB**（DB `cubicworld` の `kv` ストア）。コアは 2 つのキーを持つ（[ADR-0009](../adr/0009-storage-keys-and-versioning.md)・[ADR-0015](../adr/0015-storage-in-indexeddb.md)） |
 | キー（設定） | `cubicworld:settings` — 利用者が明示的に変えた値 |
-| キー（並び） | `cubicworld:layout` — 画面の並べ替え・非表示（`LayoutOverride`。中身は未決） |
+| キー（並び） | `cubicworld:layout` — 画面の並べ替え・非表示（`LayoutOverride`。[`mods.md`](./mods.md) §7.4） |
 | 版 | **キー名に入れない**。JSON の `version`（整数）で持つ。上げるときは `storage:migrate` で移す |
 | 形式（設定） | `{ "version": 1, "values": { "cubicworld:graphics.fov": 70 } }`。ID は**フラット**に並べる |
 | 形式（並び） | `{ "version": 1, "overrides": { "cubicworld:options": { … } } }` |
