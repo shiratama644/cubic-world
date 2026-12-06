@@ -27,6 +27,11 @@
 | T20 | 保留 | 未信頼パックのサンドボックス層（Worker + QuickJS）。**利用者投稿の配布を受けると決めたとき**に着手（[ADR-0014](./adr/0014-official-mod-catalog.md)） |
 | T21 | 未着手 | **公式の配布カタログ**（Mod 画面の「配布されている Mod」タブ・権限の同意・手動更新）。配布は公式のみ |
 | T22 | 未着手 | **ワールド仕様**（チャンク・ブロック ID・Entity モデル）。Mod の Entity / World API（T23）はこの後 |
+| T24 | 未着手 | **1.21.11 のメニューの一次資料を集める**（本文・画像・アセット）。画像は `research-assets/` に置き、Git には入れない |
+| T25 | 未着手 | **画面のアノテーション**（画像 → 数値）。まず title / pause / options / options_video の 4 画面 |
+| T26 | 未着手 | **見た目のテーマトークン**（既定テーマがバニラ、Mod が差し替えられる形にする） |
+| T27 | 未着手 | **一致度チェック**（`bun run fidelity`。構造 L1・配置 L2・ピクセル L3） |
+| T28 | 未着手 | **差分を潰して合格にする**（4 画面 → 全 12 画面。実測値をレポートに残す） |
 
 ## タスク一覧
 
@@ -55,4 +60,9 @@
 | T21 | 公式の配布カタログ（Mod 画面の「配布されている Mod」タブ） | 未着手 | 0% | T18・T19 | カタログ JSON（§18.4）を読み、名前・作者・版・対応 API・サイズ・足される画面と設定・要求する権限を出す／権限に同意しないとインストールできない／カタログの `permissions` と manifest が違えば中止する／ZIP を §3.2 の検査にかけ、`files` と `mods` に 1 トランザクションで書く／自動更新はせず「更新あり」を出す／取れないときは写しを使い、最終取得日時を出す。**配布は公式のみ**（[ADR-0014](./adr/0014-official-mod-catalog.md)） | [`arch/mods.md`](./arch/mods.md) §18、[`arch/content/additions.yml`](./arch/content/additions.yml) の `options_mods` |
 | T22 | ワールド仕様（チャンク・ブロック ID・Entity モデル） | 未着手 | 0% | T1 | チャンクの大きさと座標系・ブロック ID の持ち方（`namespace:path`）・Entity の状態と同期の単位が決まり、仕様書に書かれている／Mod から見える形（読み取り・書き換えのどちらを API にするか）も同じ文書で決める | [`arch/mods.md`](./arch/mods.md) §15（Entity / World API は保留） |
 | T23 | Entity / World / Item API（Mod 向け） | 未着手 | 0% | T22・T18 | T22 のワールド仕様に沿って、Mod が Entity・World・Item を読み書きできる API があり、権限（既定拒否）で守られ、API の版（`api_compatibility`）に載っている | [`arch/mods.md`](./arch/mods.md) §15 |
+| T24 | 1.21.11 のメニューの一次資料を集める（本文・画像・アセット） | 未着手 | 0% | — | 対象ページ（Options・Game Menu・Title Screen・Video Settings など）の本文を `research/menu-1.21.11-sources_RESEARCH.md` に出典（版・取得日・URL）つきで整理する／GUI の画像を 4 画面ぶん以上 `research-assets/1.21.11/` に集め、各画像のメタデータ（版・GUI Scale・画面サイズ・取得元）を JSON に残す／**画像は Git に入れない** | [`planning/MENU_FIDELITY_PLAN.md`](./planning/MENU_FIDELITY_PLAN.md) §10.1・§10.2 |
+| T25 | 画面のアノテーション（画像 → 数値） | 未着手 | 0% | T24 | title / pause / options / options_video の 4 画面について、要素 id・矩形（vp）・色・文字・状態を `docs/arch/annotations/1.21.11/<screen>.json` に書き、スキーマ検証が通る／値の根拠（画像のファイル名と座標）が JSON に残る | 同上 §10.3 |
+| T26 | 見た目のテーマトークンと既定ウィジェット | 未着手 | 0% | T1・T25 | 色・余白・枠・行高・フォント・9-slice の境界がトークン（`--cw-*`）に集約され、既定テーマの値がアノテーションと一致する／Mod が「トークンの上書き」「ウィジェットの差し替え」「画面まるごと（`kind: "custom"`）」の 3 段階で変えられる | [`arch/mods.md`](./arch/mods.md) §7.5・[ADR-0011](./adr/0011-mods-provide-own-ui.md) |
+| T27 | 一致度チェック（`bun run fidelity`） | 未着手 | 0% | T25・T26 | L1（構造: 要素の集合・順序・slot）が CI で回る／L2（配置: 矩形の ±2vp）と L3（ピクセル差分 5% 以下、文字マスク後）が手元で回る／画像やブラウザが無い環境では「スキップした理由」を出して失敗にしない／レポートを `research/menu-fidelity_REPORT.md` に出す | 同上 §10.4 |
+| T28 | 差分を潰して合格にする（4 画面 → 全 12 画面） | 未着手 | 0% | T27 | 4 画面が L1 100%・L2 ±2vp・L3 5% 以下になり、実測値がレポートに残る／残りの画面へ広げる手順が文書になっている | 同上 §5 |
 | T19 | Mod の管理画面・導入経路・並び替え | 未着手 | 0% | T18 | Mod 画面で一覧・有効化・無効化・権限・ログ・並び替えができる／フォルダから追加できる／**独自画面を持つ Mod を有効化・無効化すると、差し替えた画面が元に戻る**／一覧に**層（信頼済み / サンドボックス）**と権限の状態が出る／削除時に「Mod だけ削除 / データも削除」を選べる／並びの変更が `cubicworld:layout` に**結果の並び**として保存され（§7.4）、内蔵パックの既定より優先される／既存画面への入口の追加（`screen.extend`）と差し替え（`screen.replace`）が承認制で動く | [`arch/screens.yml`](./arch/screens.yml) の `additions.options_mods`、[`arch/mods.md`](./arch/mods.md) §7・§10・§13 |

@@ -32,6 +32,9 @@ Thumbs.db
 .agent/agent-memory/
 .claude/projects/
 
+# 調査用の画像（Minecraft の画面・アセット）。権利のため Git に入れない（MENU_FIDELITY_PLAN §10.2）
+research-assets/
+
 # Bun
 node_modules/
 .bun/
