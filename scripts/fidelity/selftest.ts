@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { root } from "../walk.ts"
+import { detectWidgets } from "./annotate.ts"
 import { colorDistance, parseColor } from "./color.ts"
 import { compareGeometry, compareStructure, textMasks } from "./compare.ts"
 import { decodePng, diffImages, encodePng, type RgbaImage, sampleColor } from "./png.ts"
@@ -358,6 +359,53 @@ function checkShotNames(outcome: Outcome): void {
   }
 }
 
+/** 撮った画像から部品の矩形を探す（撮影後にアノテーションを書くための下書き）。 */
+function checkDetect(outcome: Outcome): void {
+  const image = solid(440, 240, [24, 34, 26, 255])
+  const paint = (
+    x0: number,
+    y0: number,
+    width: number,
+    height: number,
+    border: [number, number, number],
+    fill: [number, number, number],
+  ): void => {
+    for (let y = y0; y < y0 + height; y += 1) {
+      for (let x = x0; x < x0 + width; x += 1) {
+        const edge = x === x0 || y === y0 || x === x0 + width - 1 || y === y0 + height - 1
+        image.data.set([...(edge ? border : fill), 255], (y * image.width + x) * 4)
+      }
+    }
+    // ボタンの中の文字（白と影）。検出の邪魔にならないこと。
+    for (let x = x0 + 60; x < x0 + 120; x += 3) {
+      image.data.set([255, 255, 255, 255], ((y0 + 9) * image.width + x) * 4)
+      image.data.set([63, 63, 63, 255], ((y0 + 10) * image.width + x) * 4)
+    }
+  }
+  paint(100, 40, 200, 20, [0, 0, 0], [111, 111, 111])
+  paint(100, 80, 200, 20, [255, 255, 255], [117, 117, 117])
+  paint(350, 40, 20, 20, [0, 0, 0], [44, 44, 44])
+  const found = detectWidgets(image)
+  const rects = found.map((candidate) => candidate.rect.join(","))
+  // 並びは上から下・左から右。
+  const expected = ["100,40,200,20", "350,40,20,20", "100,80,200,20"]
+  if (rects.join(" / ") !== expected.join(" / "))
+    outcome.failures.push(`部品の検出が違う（${rects.join(" / ")}）`)
+  else outcome.passed += 1
+  const at = (x: number, y: number) =>
+    found.find((candidate) => candidate.rect[0] === x && candidate.rect[1] === y)
+  const checks: Array<[string, boolean]> = [
+    ["ボタンの塗り", at(100, 40)?.fill === "#6f6f6f"],
+    ["ホバーの枠", at(100, 80)?.border === "#ffffff"],
+    ["チェックボックスの役割", at(350, 40)?.role === "checkbox"],
+    ["ワールドだけなら 0 件", detectWidgets(solid(200, 200, [24, 34, 26, 255])).length === 0],
+  ]
+  for (const [name, ok] of checks) {
+    if (!ok) outcome.failures.push(`部品の検出: ${name} が違う`)
+    else outcome.passed += 1
+  }
+}
+
 export function runSelftest(): Outcome {
   const outcome: Outcome = { passed: 0, failures: [], skipped: [] }
   checkStructure(outcome)
@@ -367,6 +415,7 @@ export function runSelftest(): Outcome {
   checkPipeline(outcome)
   checkVerdicts(outcome)
   checkShotNames(outcome)
+  checkDetect(outcome)
   checkRealSprite(outcome)
   return outcome
 }

@@ -128,11 +128,13 @@ bun run fidelity:shots
 
 ## 6. 撮ったあと（この先の流れ）
 
-1. **アノテーション**（Agent が画像を読んで作る）: [`../arch/annotations/README.md`](../arch/annotations/README.md) の形式で `docs/arch/annotations/1.21.11/<画面ID>.json` を書く。矩形は画像から読み、`source_ref` に撮ったファイル名を入れる。
-2. **L1 から回す**: `bun run fidelity:check`（形式と構造。画像なしで CI でも回る）。
-3. **L2・L3**: こちらの画面を同じ 1280×720・GUI Scale 1 で開いて `research-assets/actuals/<画面ID>.json` と `.png` を置き、`bun run fidelity` でレポート。
+1. **矩形の候補を出す**: `bun run fidelity:annotate -- research-assets/1.21.11/pause@gu1-1280x720.png --screen pause --draft docs/arch/annotations/1.21.11/pause.json`
+   （200×20・150×20・120×20・20×20 の部品を、黒か白の枠で探します。書き方と限界は [`../arch/annotations/README.md`](../arch/annotations/README.md) §3.3）。
+2. **アノテーションを仕上げる**（Agent が画像を見て直す）: `id` を [`../arch/screens.yml`](../arch/screens.yml) の id に、`text` を `lang/en_us.json` の値に、`role` を意味に合わせる。見出し・区切り・暗幕・スクロールバーは目で見て足す。`source_ref` は撮ったファイル名のまま。
+3. **L1 から回す**: `bun run fidelity:check`（形式と構造。画像なしで CI でも回る）。
+4. **L2・L3**: こちらの画面を同じ 1280×720・GUI Scale 1 で開いて `research-assets/actuals/<画面ID>.json` と `.png` を置き、`bun run fidelity` でレポート。
    - L3（ピクセル）は**アノテーションの矩形の内側だけ**を比べます。ワールドやパノラマの背景は再現できないためで、背景の違いを「見た目の誤り」に混ぜません。文字はマスクします。
-4. **足りない画面を足す**: 上の 6 枚のあとは `options_sounds`・`options_controls`・`options_mouse`・`options_language`・`options_chat`・`options_accessibility`・`world_select` など。`bun run fidelity:shots` の `注意: 未登録の画面` は、その画面を `scripts/fidelity/shots.ts` の `LATER` に足してから撮ります。
+5. **足りない画面を足す**: 上の 6 枚のあとは `options_sounds`・`options_controls`・`options_mouse`・`options_language`・`options_chat`・`options_accessibility`・`world_select` など。`bun run fidelity:shots` の `注意: 未登録の画面` は、その画面を `scripts/fidelity/shots.ts` の `LATER` に足してから撮ります。
 
 ## 7. 版とライセンス
 

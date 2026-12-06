@@ -109,6 +109,21 @@ docs/arch/annotations/
 色差（CIEDE2000）が 3 以下なら合格です。**文字の上は避けます**（フォントで変わるため）。
 色は [`theme.default.json`](../theme.default.json) の値と揃えてください。
 
+### 3.3 画像から候補を出す（下書き用の道具）
+
+撮った画像があれば、部品の矩形の候補を機械で出せます。
+
+```sh
+bun run fidelity:annotate -- research-assets/1.21.11/pause@gu1-1280x720.png --screen pause --draft docs/arch/annotations/1.21.11/pause.json
+```
+
+- 探すもの: バニラの寸法（**200×20**・**150×20**・**120×20**・**20×20**）で、**枠が黒か白**（PNG なのでにじまない）・中身が単色のもの。ホバーの白枠・無効（暗い塗り）・スライダーの溝も見つけます。
+- 出すもの: 矩形・役割の推測・枠と塗りの色（`probes` の下書きつき）。`--json` で機械向け、`--gu 2` で GUI Scale 2 の画像にも使えます。
+- **下書きはそのまま使わない。** `id` を [`screens.yml`](../screens.yml) の id に、`text` を `lang/en_us.json` の値に、`role` を意味に合わせて直します。寸法だけでは `button` / `slider` / `toggle` / `text_field` を区別できません（どれも 200×20）。
+- **見つからないもの**（目で見て足す）: 上の寸法に無い部品（タブ・小さいボタン）、枠が灰色のテキスト入力（`#a0a0a0`）、文字だけの見出し・ラベル、半透明の暗幕、スライダーのつまみ（8×20）、スクロールバー。
+- 検出はバニラの実スプライト 7 枚（`button`・`button_highlighted`・`button_disabled`・`slider`・`slider_highlighted`・`checkbox`・`checkbox_selected`）で確認済み。`tab`（角が斜め）は四角でないので見つかりません（自己検査にも合成画像での検出を入れてあります）。
+- 撮影が GUI Scale 2 なら矩形も 2 倍です。アノテーションは **GUI Scale 1 の画像**で作ってください。
+
 ## 4. 実測側（`research-assets/actuals/`）
 
 アプリ側の画面を同じ形式で書き出したものです。`elements` の形は同じで、`probes` は不要です。
@@ -141,6 +156,7 @@ L3 が矩形の内側だけを見るのは、**背景（ワールド・パノラ
 bun run fidelity:check   # 自己検査＋形式＋L1（画像が無くても通る。CI で回す）
 bun run fidelity         # 上に加えて L2・L3 を測り、レポートを書き出す
 bun run fidelity:shots   # 撮影が規約どおりか（名前・大きさ・_meta.json・足りない枚数）
+bun run fidelity:annotate -- <png> --screen <id> [--draft <path>]  # 画像から矩形の候補
 ```
 
 | 引数 | 既定 | 意味 |

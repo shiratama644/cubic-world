@@ -16,6 +16,7 @@
     "length": "bun scripts/check-function-length.ts",
     "fidelity": "bun scripts/fidelity/check.ts --report",
     "fidelity:check": "bun scripts/fidelity/check.ts",
+    "fidelity:annotate": "bun scripts/fidelity/annotate.ts",
     "fidelity:shots": "bun scripts/fidelity/shots.ts",
     "typecheck": "tsc --noEmit",
     "format": "biome check --write .",

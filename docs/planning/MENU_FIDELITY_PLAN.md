@@ -205,7 +205,7 @@ research-assets/                 # Git 管理外（.gitignore）
 - `role` は見た目の部品の種類（`button` / `slider` / `toggle` / `label` / `heading` / `section` / `icon` / `scrollbar` / `panel`）。
   **Mod による差し替えの単位**でもある（§10.5）。
 - 値は**測った範囲**だけ書く。分からない色は書かない（`null`）。
-- 作る手順: ①画像を解析して「色が変わる行・列」を出す（`annotate.ts` の候補出し） ②候補を画像と見比べて確定 ③`palette` をスポイトで取る。
+- 作る手順: ①画像を解析して部品の矩形の候補を出す（実装済み: `bun run fidelity:annotate`。200×20・20×20 などの寸法と、黒か白の枠で探す） ②候補を画像と見比べて確定 ③色は `probes` として抜く（`fidelity:annotate` が塗りの色を下書きに入れる）。
 
 ### 10.4 一致度チェック（3 層）
 
@@ -287,5 +287,5 @@ L3 見た目 スクショのピクセル差分＋色差（CIEDE2000）          
 | T24 | — | — | — |
 | T25 | — | — | — |
 | T26 | — | — | — |
-| T27 | 次のコミット | `bun run fidelity:check`（自己検査 41 件・アノテーション 0 件・比較 0 画面）、`bun run knip`、`bun run typecheck` | L1/L2/L3 の比較器・PNG 入出力（グレースケール/RGB/RGBA）・CIEDE2000・レポート骨格を実装。**実スプライト（`widget/button.png`、グレースケール 8bit）を復号して Pillow の実測値 `#707070` と一致**することを自己検査に含めた。スクリーンショットが無いため L2/L3 の実画面比較とアノテーション 4 件は未実施（撮影待ち）。判定は**合格・不合格・保留・未比較の 4 種**にして、測っていない段や `indirect` を合格に混ぜない。`research-assets/` の実画像が無い画面は理由つきで保留に落ちることを自己検査と一時 fixture で確認。撮影キット（`docs/ops/MENU_CAPTURE_KIT.md` と `bun run fidelity:shots`）を追加し、名前・画像の大きさ・`_meta.json` の食い違い・重複・足りない枚数を検出できるようにした（一時 fixture で 4 種の誤りを検出） |
+| T27 | 次のコミット | `bun run fidelity:check`（自己検査 41 件・アノテーション 0 件・比較 0 画面）、`bun run knip`、`bun run typecheck` | L1/L2/L3 の比較器・PNG 入出力（グレースケール/RGB/RGBA）・CIEDE2000・レポート骨格を実装。**実スプライト（`widget/button.png`、グレースケール 8bit）を復号して Pillow の実測値 `#707070` と一致**することを自己検査に含めた。スクリーンショットが無いため L2/L3 の実画面比較とアノテーション 4 件は未実施（撮影待ち）。判定は**合格・不合格・保留・未比較の 4 種**にして、測っていない段や `indirect` を合格に混ぜない。`research-assets/` の実画像が無い画面は理由つきで保留に落ちることを自己検査と一時 fixture で確認。撮影キット（`docs/ops/MENU_CAPTURE_KIT.md` と `bun run fidelity:shots`）を追加し、名前・画像の大きさ・`_meta.json` の食い違い・重複・足りない枚数を検出できるようにした（一時 fixture で 4 種の誤りを検出）。画像から矩形の候補を出す `bun run fidelity:annotate` も追加（合成画像で矩形・役割・枠と塗りの色の一致を自己検査） |
 | T28 | — | — | — |
