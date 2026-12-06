@@ -40,6 +40,7 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | [screens.yml](./screens.yml) | 内蔵パックの**索引**。中身は [`content/`](./content/pack.json) に分割してある（設定 8 ファイル・画面 9 ファイルほか全 22 ファイル、119 項目・16 画面） |
 | [content/](./content/pack.json) | 内蔵パック本体。`pack.json` の順に読み、`settings` はマージ・`screens` は ID でまとめる。整合は `bun run check` の「内容（YAML）」ゲートが見る |
 | [settings.md](./settings.md) | ゲーム全体の設定の正本。保存形式・型・項目（描画・操作・カスタマイズ）と既定値・効かせ方・テスト方針 |
+| [theme.md](./theme.md) | 見た目の数値の正本（`--cw-*`）。1.21.11 のスプライトを実測した既定値 [`theme.default.json`](./theme.default.json) と、Mod による 3 段階の差し替え |
 | [i18n.md](./i18n.md) | 文言の持ち方。ドメイン固有ラベル（インライン）と共通文言（i18n レジストリ）のハイブリッド、キーの規則、解決の順序、言語の切り替え |
 | [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |
 | [mods.md](./mods.md) | Mod API v1 の正本。ID・Manifest・5 段階のライフサイクルと 4 フック・5 つのレジストリ・イベント・画面（データ画面・独自画面・差し替え・入口）・設定・保存（IndexedDB）・権限（既定拒否）・失敗と隔離・**公式の配布カタログ**・受領仕様との関係・チェックリスト |
