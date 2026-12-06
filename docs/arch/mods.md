@@ -701,8 +701,8 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
 
 | 場所 | 出すもの |
 | :--- | :--- |
-| 一覧の 1 行 | 名前・作者・版・対応 API・サイズ・状態（未導入 / 導入済み / **更新あり**） |
-| 詳細 | 説明・**足される画面**・足される設定の数と主なもの・**要求する権限**・スクリーンショット・更新日・SHA-256 |
+| 一覧の 1 行 | 名前・作者（[`authors`](./mods-dependency.md) の先頭 1 人と、ほかが居れば「ほか N 人」）・版・対応 API・サイズ・状態（未導入 / 導入済み / **更新あり**） |
+| 詳細 | 説明・**提供する別名**（`provides`）・**要求する依存**（`requires`）・足される画面・足される設定の数と主なもの・**要求する権限**・スクリーンショット・更新日・SHA-256 |
 | 「インストール」 | 権限の一覧を出して同意を取る（同意しないと押せない） |
 
 - **入れる前に中身が分かること**を、この画面の第一の役割にします。サンドボックスが無いので、
@@ -717,11 +717,12 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
 3. **§3.2 の検査**（パス・シンボリックリンク・上限・圧縮率）。
 4. manifest を **§3.1 の規則**で検証（知らないフィールドは拒否）。
 5. `api_compatibility` と `game_compatibility` を判定する。
-6. 依存（`depends`）が足りなければ「一緒に入れる」確認を出す。`optional` は入れなくても動く。
+6. 依存が足りなければ「一緒に入れる」確認を出す（足りない相手はカタログの `requires` から先に出し、
+   最終的な判定は ZIP の `depends` で行う。カタログは**写し**）。`optional` は入れなくても動く。
 7. `files` と `mods` に書く（**1 つのトランザクション**。途中で失敗したら何も残さない）。
 8. `onLoad` → `onEnable`（§4）。失敗したら 7 を取り消して理由を出す。
-9. **カタログの `permissions` と manifest の `permissions` が違えば中止**し、
-   「表示と中身が違う」と警告する（表示は写し、正は ZIP の中）。
+9. **カタログの写しと manifest が違えば中止**し、「表示と中身が違う」と警告する。
+   比べるのは `id`・`version`・`api_compatibility`・`permissions`・`requires`（表示は写し、正は ZIP の中）。
 
 - **自動更新はしない。** 版が上がっていたら「更新あり」を出し、押したときだけ入れ替える。
   更新でも Mod のデータ（`<modid>:*`）は残す。
@@ -739,16 +740,18 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
 
 ```jsonc
 {
-  "schema_version": 1,
+  "schema_version": 2,                     // 2 で `authors`・`provides`・`requires` を足した
   "updated_at": "2026-11-30T00:00:00Z",
   "mods": [
     {
       "id": "example_mod",
       "name": "Example Mod",
-      "author": "Example Developer",
+      "authors": ["Example Developer"],        // 1〜8 人。単数の `author` は受けない
       "version": "1.2.0",
       "api_compatibility": "^1.0.0",
       "game_compatibility": { "min": "0.1.0", "max_exclusive": "1.0.0" },
+      "provides": ["example_api"],             // 名乗る別名（§3.4）。表示専用
+      "requires": { "example_lib": "^1.4.0" },  // `depends` の写し。表示専用
       "description": { "en": "Adds gamma control.", "ja": "ガンマを調整できるようにします。" },
       "adds": { "screens": ["example_mod:settings"], "settings": 3 },
       "permissions": ["settings.define", "ui.custom", "storage"],
@@ -761,6 +764,21 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
   ]
 }
 ```
+
+| 区分 | キー |
+| :--- | :--- |
+| 必須 | `id` `name` `authors` `version` `api_compatibility` `description.en` `permissions` `size` `download` `sha256` `updated_at` |
+| 任意 | `game_compatibility` `provides` `requires` `description.ja` `adds` `icon` |
+
+- `authors` は**配列だけ**（manifest の `author` は別名で受けますが、カタログは 1 つの形に揃える）。
+- **版の移行**: `schema_version` は **2**。クライアントは 1 と 2 を読み、1 のときは `author`（単数）を
+  `authors` 1 件として読む（古い写しを捨てない）。2 で `author` が来たら**その 1 件だけ捨てる**（`authors` が正）。
+- アプリとカタログは同じオリジンに一緒に置くので（§18.5）、ずれるのは「カタログだけ先に更新した」ときだけです。
+- **載せないもの**: `breaks`（組み合わせの判定は導入時。一覧で脅す形にしない）、`contact`・`custom`（画面に出さない）、
+  `network` / `files` の権限（要求する Mod は掲載できない。§18.1）。
+- `requires` と `provides` は**表示専用の写し**。判定は必ず ZIP の manifest で行う（§18.2 の 6・9）。
+- 上限: `mods` は 500 件、カタログ全体は 1 MiB、`requires` は 64 件、`provides` は 8 件、`description` の各言語 200 文字。
+- `sha256` は 64 桁の小文字 16 進。`download` は相対パスか `https`（`http` は拒否）。
 
 - **知らないキーは無視**します（§3.1 の manifest とは逆）。カタログは運営が先に更新するので、
   古いクライアントが読めなくなる方が困ります。ただし**必須キーが欠けた項目は、その 1 件だけ捨てて**
