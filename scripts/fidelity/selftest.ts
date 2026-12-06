@@ -8,6 +8,7 @@ import { compareGeometry, compareStructure, textMasks } from "./compare.ts"
 import { decodePng, diffImages, encodePng, type RgbaImage, sampleColor } from "./png.ts"
 import { renderReport, type ScreenResult } from "./report.ts"
 import { type ElementSpec, parseActual, parseAnnotation } from "./schema.ts"
+import { expectedNames, parseShotName } from "./shots.ts"
 
 type Outcome = { passed: number; failures: string[]; skipped: string[] }
 
@@ -126,12 +127,17 @@ function checkPng(outcome: Outcome): void {
 
   const changed = { ...black2, data: Uint8Array.from(black2.data) }
   changed.data.set([255, 255, 255, 255], 0)
-  const diff = diffImages(black, changed, [], 8)
+  const diff = diffImages(black, changed)
   if (diff.different !== 1) outcome.failures.push("1 画素の違いを数えられない")
   else outcome.passed += 1
 
-  const masked = diffImages(black, changed, [[0, 0, 1, 1]], 8)
+  const masked = diffImages(black, changed, { masks: [[0, 0, 1, 1]] })
   if (masked.masked !== 1 || masked.different !== 0) outcome.failures.push("マスクを効かせられない")
+  else outcome.passed += 1
+
+  const scoped = diffImages(black, changed, { regions: [[2, 2, 1, 1]] })
+  if (scoped.compared !== 1 || scoped.different !== 0)
+    outcome.failures.push("範囲の外の違いを数えてしまう（要素の内側だけを見る）")
   else outcome.passed += 1
 
   const smaller = solid(2, 2, [0, 0, 0, 255])
@@ -229,7 +235,7 @@ const structureOk = {
 const geometryOk = { tolerance: 2, checked: 1, within: 1, maxDelta: 0.5, worst: [] }
 
 const pixelsOk = {
-  diff: { compared: 100, masked: 0, different: 0, ratio: 0 },
+  diff: { compared: 100, masked: 0, different: 0, ratio: 0, regions: 1 },
   probes: [{ at: [1, 1] as [number, number], expect: "#707070", actual: "#707070", delta: 0 }],
 }
 
@@ -314,6 +320,44 @@ function checkVerdicts(outcome: Outcome): void {
   }
 }
 
+/** 撮影ファイル名の読み取り（撮影キットの検査がここに乗っている）。 */
+function checkShotNames(outcome: Outcome): void {
+  const good = [
+    "title@gu1-1280x720.png",
+    "pause@gu1-1280x720-hover.png",
+    "options_video@gu1-1920x1080-scroll-2.png",
+    "options@gu1-1280x720-normal.png",
+  ]
+  for (const name of good) {
+    if (!parseShotName(name)) outcome.failures.push(`撮影名: ${name} を読めない`)
+    else outcome.passed += 1
+  }
+  const bad = [
+    "title.png",
+    "title@gu-1280x720.png",
+    "title@gu1-1280x720-normal-x.png",
+    "Title@gu1-1280x720.png",
+    "title@gu11280x720.png",
+  ]
+  for (const name of bad) {
+    if (parseShotName(name)) outcome.failures.push(`撮影名: ${name} を通してはいけない`)
+    else outcome.passed += 1
+  }
+  const shot = parseShotName("pause@gu2-1920x1080-hover.png")
+  const checks: Array<[string, boolean]> = [
+    ["画面", shot?.screen === "pause"],
+    ["状態", shot?.state === "hover"],
+    ["GUI Scale", shot?.guiScale === 2],
+    ["大きさ", shot?.size.join("×") === "1920×1080"],
+    ["第 1 段は 6 枚", expectedNames().length === 6],
+    ["状態なしは normal", parseShotName("title@gu1-1280x720.png")?.state === "normal"],
+  ]
+  for (const [name, ok] of checks) {
+    if (!ok) outcome.failures.push(`撮影名: ${name} が違う`)
+    else outcome.passed += 1
+  }
+}
+
 export function runSelftest(): Outcome {
   const outcome: Outcome = { passed: 0, failures: [], skipped: [] }
   checkStructure(outcome)
@@ -322,6 +366,7 @@ export function runSelftest(): Outcome {
   checkPng(outcome)
   checkPipeline(outcome)
   checkVerdicts(outcome)
+  checkShotNames(outcome)
   checkRealSprite(outcome)
   return outcome
 }

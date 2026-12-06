@@ -97,7 +97,11 @@ function comparePixels(
   if (skipped.length > 0) return { skipped }
   const expected = decodePng(readFileSync(expectedPath))
   const captured = decodePng(readFileSync(actualPath))
-  const diff = diffImages(expected, captured, textMasks(annotation.elements))
+  // 画面の背景（ワールドやパノラマ）は再現できないので、アノテーションの矩形の内側だけを見る。
+  const diff = diffImages(expected, captured, {
+    masks: textMasks(annotation.elements),
+    regions: annotation.elements.map((element) => element.rect),
+  })
   const probes: ProbeResult[] = []
   for (const probe of annotation.probes) {
     const [x, y] = probe.at

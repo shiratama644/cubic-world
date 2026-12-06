@@ -174,12 +174,12 @@ research-assets/                 # Git 管理外（.gitignore）
 
 #### 10.2.3 撮影手順書（利用者に渡す）
 
-1. ウィンドウを **1280×720**（または 1920×1080）にし、**GUI Scale: 1**（自動なら 2 になるので手動）。
-2. **F11（全画面）は使わない**（スケールが変わる）。ウィンドウのスクショを撮る。
-3. 撮る画面: タイトル / ポーズ / Options / 映像設定（Display・Quality & Performance・Preferences の 3 区切り）/ 操作 / マウス設定 / キーバインド / 言語 / チャット / アクセシビリティ / スキン。
-4. 状態: 素の状態 → ボタンに **ホバー** → スライダーに **フォーカス** → 言語の**スクロール途中**。
-5. OS のスケーリング（Windows の 125% など）を切る。`devicePixelRatio` が 1 になるようにする。
-6. 撮った画像と、`options.txt` の `guiScale` の値を一緒に渡す。
+**[`../ops/MENU_CAPTURE_KIT.md`](../ops/MENU_CAPTURE_KIT.md)** が正本（準備・6 枚の撮り方・置き方・確認・つまずき）。要点だけ:
+
+1. **1280×720** のウィンドウ・**GUI Scale 1**・**F11 は使わない**・OS の表示スケーリングは 100%・言語は English (US)。
+2. 第 1 段の 6 枚: `title`（素・ホバー）/ `pause`（素・ホバー）/ `options` / `options_video`。
+3. `research-assets/1.21.11/` に置き、`_meta.json` に版・GUI Scale・viewport・DPR・撮影日を書く。
+4. `bun run fidelity:shots` で確かめる（名前・画像の大きさ・メタデータの食い違いを検出。足りない枚数は「これから撮る」として一覧）。
 
 ### 10.3 アノテーション（画像 → 数値）
 
@@ -287,5 +287,5 @@ L3 見た目 スクショのピクセル差分＋色差（CIEDE2000）          
 | T24 | — | — | — |
 | T25 | — | — | — |
 | T26 | — | — | — |
-| T27 | 次のコミット | `bun run fidelity:check`（自己検査 41 件・アノテーション 0 件・比較 0 画面）、`bun run knip`、`bun run typecheck` | L1/L2/L3 の比較器・PNG 入出力（グレースケール/RGB/RGBA）・CIEDE2000・レポート骨格を実装。**実スプライト（`widget/button.png`、グレースケール 8bit）を復号して Pillow の実測値 `#707070` と一致**することを自己検査に含めた。スクリーンショットが無いため L2/L3 の実画面比較とアノテーション 4 件は未実施（撮影待ち）。判定は**合格・不合格・保留・未比較の 4 種**にして、測っていない段や `indirect` を合格に混ぜない。`research-assets/` の実画像が無い画面は理由つきで保留に落ちることを自己検査と一時 fixture で確認 |
+| T27 | 次のコミット | `bun run fidelity:check`（自己検査 41 件・アノテーション 0 件・比較 0 画面）、`bun run knip`、`bun run typecheck` | L1/L2/L3 の比較器・PNG 入出力（グレースケール/RGB/RGBA）・CIEDE2000・レポート骨格を実装。**実スプライト（`widget/button.png`、グレースケール 8bit）を復号して Pillow の実測値 `#707070` と一致**することを自己検査に含めた。スクリーンショットが無いため L2/L3 の実画面比較とアノテーション 4 件は未実施（撮影待ち）。判定は**合格・不合格・保留・未比較の 4 種**にして、測っていない段や `indirect` を合格に混ぜない。`research-assets/` の実画像が無い画面は理由つきで保留に落ちることを自己検査と一時 fixture で確認。撮影キット（`docs/ops/MENU_CAPTURE_KIT.md` と `bun run fidelity:shots`）を追加し、名前・画像の大きさ・`_meta.json` の食い違い・重複・足りない枚数を検出できるようにした（一時 fixture で 4 種の誤りを検出） |
 | T28 | — | — | — |

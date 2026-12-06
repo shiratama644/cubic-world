@@ -40,7 +40,8 @@ function pixelCell(result: ScreenResult): string {
   const { diff } = result.pixels
   if (diff.sizeMismatch)
     return `サイズ違い（${diff.sizeMismatch.expected.join("x")} と ${diff.sizeMismatch.actual.join("x")}）`
-  return `${percent(diff.ratio)}（比べた ${diff.compared} px、除外 ${diff.masked} px）`
+  const scope = diff.regions > 0 ? "、要素の内側だけ" : ""
+  return `${percent(diff.ratio)}（比べた ${diff.compared} px、除外 ${diff.masked} px${scope}）`
 }
 
 /**

@@ -181,15 +181,31 @@ export type DiffResult = {
   masked: number
   different: number
   ratio: number
+  /** 数えた範囲の数（0 なら全面）。 */
+  regions: number
 }
 
-/** 2 枚を比べる。masks の矩形（文字の領域）は数えない。 */
+export type DiffOptions = {
+  /** 数えない矩形（文字の領域）。 */
+  masks?: Rect[]
+  /** 数える範囲。省略すると全面。画面の背景（ワールド）を比べないために使う。 */
+  regions?: Rect[]
+  /** この差までは同じとみなす（0〜255）。 */
+  threshold?: number
+}
+
+const inAny = (rects: Rect[] | undefined, x: number, y: number): boolean =>
+  (rects ?? []).some(
+    ([left, top, width, height]) => x >= left && y >= top && x < left + width && y < top + height,
+  )
+
+/** 2 枚を比べる。masks の矩形（文字の領域）は数えず、regions があればその内側だけを数える。 */
 export function diffImages(
   expected: RgbaImage,
   actual: RgbaImage,
-  masks: Rect[] = [],
-  threshold = 8,
+  options: DiffOptions = {},
 ): DiffResult {
+  const { masks = [], regions = [], threshold = 8 } = options
   if (expected.width !== actual.width || expected.height !== actual.height) {
     return {
       sizeMismatch: {
@@ -200,18 +216,16 @@ export function diffImages(
       masked: 0,
       different: 0,
       ratio: 0,
+      regions: 0,
     }
   }
-  const inside = (x: number, y: number) =>
-    masks.some(
-      ([left, top, width, height]) => x >= left && y >= top && x < left + width && y < top + height,
-    )
   let compared = 0
   let masked = 0
   let different = 0
   for (let y = 0; y < expected.height; y += 1) {
     for (let x = 0; x < expected.width; x += 1) {
-      if (inside(x, y)) {
+      if (regions.length > 0 && !inAny(regions, x, y)) continue
+      if (inAny(masks, x, y)) {
         masked += 1
         continue
       }
@@ -225,5 +239,11 @@ export function diffImages(
       if (delta > threshold) different += 1
     }
   }
-  return { compared, masked, different, ratio: compared === 0 ? 0 : different / compared }
+  return {
+    compared,
+    masked,
+    different,
+    ratio: compared === 0 ? 0 : different / compared,
+    regions: regions.length,
+  }
 }

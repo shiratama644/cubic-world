@@ -10,7 +10,7 @@
 
 ## 現在の内容
 
-品質ゲートと読み取り専用レポートの実行方法、**自前のミニ PC（Docker）での配信手順**（[`SELF_HOSTED.md`](./SELF_HOSTED.md)）、GitHub 側の手動設定（`main` の ruleset 雛形 [`main-ruleset.json`](./main-ruleset.json) を含む）を以下に記載します。Cloudflare Pages の手順（[`CLOUDFLARE_PAGES.md`](./CLOUDFLARE_PAGES.md)）は**使いません**（[ADR-0016](../adr/0016-self-hosted-deployment.md)。履歴として残しています）。
+品質ゲートと読み取り専用レポートの実行方法、**1.21.11 のメニューの撮影手順**（[`MENU_CAPTURE_KIT.md`](./MENU_CAPTURE_KIT.md)）、**自前のミニ PC（Docker）での配信手順**（[`SELF_HOSTED.md`](./SELF_HOSTED.md)）、GitHub 側の手動設定（`main` の ruleset 雛形 [`main-ruleset.json`](./main-ruleset.json) を含む）を以下に記載します。Cloudflare Pages の手順（[`CLOUDFLARE_PAGES.md`](./CLOUDFLARE_PAGES.md)）は**使いません**（[ADR-0016](../adr/0016-self-hosted-deployment.md)。履歴として残しています）。
 
 ## 品質ゲートと読み取り専用レポート
 

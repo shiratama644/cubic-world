@@ -123,7 +123,7 @@ Git は履歴管理ではなく**「実行環境消失・セッション切断�
 - **セットアップ**: `bun install --frozen-lockfile`。postinstall が `.githooks` を有効化し、既存の commit-msg / pre-commit は連鎖実行する（再実行は `bun run hooks:install`）。
 - **アプリ構成（予定・未導入）**: Vite 8.4.0 / React 19.3.1 / @vitejs/plugin-react 6.3.0 / @babylonjs/core 9.38.0 / Tailwind CSS 4.3.5 / TypeScript 6.0.3（npm のスコープ付きパッケージ名はそのまま書く）。導入は `docs/task-list.md` の T1 で行い、`package.json`・本節・[docs/arch/architecture.md](docs/arch/architecture.md) を同じ変更で更新する。**導入前の依存を「使える」前提で書かない。**
 - **検証の正本**: `bun run check`（内部リンク・内容（YAML）・Mermaid・日本語/英語・AGENTS.md・入口整合・POSIX sh・関数長・Biome・型検査の 10 ゲート）と `bun run knip`。`make check` は同じ入口。個別は `bun run links` / `content` / `mermaid` / `lang` / `agents` / `index` / `shell` / `length`。
-  画面の一致度は `bun run fidelity:check`（自己検査・形式・L1。画像不要）と `bun run fidelity`（L2・L3 とレポート。画像は `research-assets/`＝Git 管理外）で見る。基準データは [docs/arch/annotations/](docs/arch/annotations/README.md)。
+  画面の一致度は `bun run fidelity:check`（自己検査・形式・L1。画像不要）と `bun run fidelity`（L2・L3 とレポート。画像は `research-assets/`＝Git 管理外）で見る。基準データは [docs/arch/annotations/](docs/arch/annotations/README.md)。撮影は [docs/ops/MENU_CAPTURE_KIT.md](docs/ops/MENU_CAPTURE_KIT.md) の手順で行い、`bun run fidelity:shots` で名前・大きさ・メタデータを確かめる。
 - **内容（画面・設定）の正本**: 分割した内蔵パック `docs/arch/content/`（索引は `docs/arch/screens.yml`）。整合は「内容（YAML）」ゲートが見る。**画面や設定を足すときは `content/` の該当ファイルと [pack.json](docs/arch/content/pack.json) を同じ変更で更新する。**
 - **テストはまだ無い**: T1 以降でアプリコードと一緒に追加し、`package.json` の `test` と `scripts/check.ts` のゲートに載せてから本節に書く。
 - **Git フック**: `bun install` の postinstall が `.githooks` を有効化する。既存の commit-msg / pre-commit は上書きせず連鎖実行し、再実行は `bun run hooks:install`。実行可能なフックの無い `core.hooksPath` は旧値を表示して切り替え、実行中のフックがある場合は変えずに止まる（置き換えは `bun run hooks:install --force`）。postinstall は失敗させない。
