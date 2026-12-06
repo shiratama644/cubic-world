@@ -84,6 +84,8 @@ export function expectedNames(): string[] {
 
 type MetaEntry = {
   file?: string
+  instance?: string
+  mods?: unknown
   screen?: string
   game_version?: string | null
   evidence?: string
@@ -151,6 +153,14 @@ function checkMeta(shot: Shot, entry: MetaEntry | undefined, report: Report): vo
   if (entry.gui_scale !== undefined && entry.gui_scale !== shot.guiScale)
     report.problems.push(
       `${shot.file}: \`_meta.json\` の gui_scale ${entry.gui_scale} と名前の gu${shot.guiScale} が違う`,
+    )
+  if (Array.isArray(entry.mods) && entry.mods.length > 0)
+    report.warnings.push(
+      `${shot.file}: mods が ${entry.mods.length} 件入った状態（${entry.mods.join(", ")}）。基準に使えないのでバニラで撮り直す`,
+    )
+  else if (entry.instance !== undefined && entry.instance !== "vanilla")
+    report.warnings.push(
+      `${shot.file}: instance が ${entry.instance}。mods が空か確かめる（Mod Menu・Sodium は画面を変える）`,
     )
   if (entry.game_version !== undefined && entry.game_version !== "1.21.11")
     report.warnings.push(

@@ -29,6 +29,34 @@
 - **表示スケーリングを 100%** にする（Windows の「125%」などは、スクショが 1600×900 などになる）。
 - 撮影後に `research-assets/1.21.11/_meta.json` へ `device_pixel_ratio: 1` と書く。`bun run fidelity:shots` が 1 以外を見つけたら知らせる。
 
+### 1.3 vanilla で撮るか、Fabric で撮るか
+
+**基準（アノテーション）に使うのは vanilla の絵だけ**です。Fabric を使ってよいですが、**`mods/` を空**にしてください。
+
+| 用途 | インスタンス | 置き場所 | 扱い |
+| :--- | :--- | :--- | :--- |
+| **基準**（6 枚） | **vanilla 1.21.11**（または Fabric で `mods/` が空） | `research-assets/1.21.11/` | `evidence: direct`。アノテーションに使う |
+| **Mod の参考**（任意） | **Fabric + Mod Menu + Sodium など**（別プロファイル） | `research-assets/fabric-reference/` | `evidence: reference`。**アノテーションには使わない** |
+
+- **Fabric の loader 自体はメニューの絵を変えません**（バージョン表記に出るだけ）。変えるのは **Mod** です。とくに次の 2 つは画面を変えます。
+  - **Mod Menu**: タイトル画面とポーズ画面に **`Mods` ボタン**が増える。
+  - **Sodium**: `Video Settings` を自前の画面に置き換える（`Display`・`Quality` などの区切りが消える）。
+- 空の `mods/` でも、**入れた覚えのある Mod が残っていないか**を撮る前に確かめてください。判定は `bun run fidelity:shots` が `_meta.json` の `mods` を見て知らせます。
+- **混ぜない**: 基準の 6 枚と同じフォルダに参考の画像を置かないでください（`bun run fidelity:shots` が「未登録の画面」として拾います）。
+
+#### Mod の参考ショット（任意・あとで ADR-0011 の判断材料にする）
+
+Fabric の**別プロファイル**で、次の画面を撮ると「Mod が UI をどう変えるか」の実例になります。**アノテーションには使わず**、Mod API の設計（`ui.custom` で画面ごと差し替える・`widget.register` で部品を変える）の裏取りにします。
+
+| 撮るもの | 何が分かるか |
+| :--- | :--- |
+| タイトル画面（Mod Menu 入り） | `Mods` ボタンが**どこに、どの順で**増えるか |
+| ポーズ画面（Mod Menu 入り） | 既存のボタンとの位置関係（列が増えるか、下に伸びるか） |
+| `Mods` の一覧画面 | データ画面（一覧＋詳細）の作り。ADR-0011 の `kind: "list"` の参考 |
+| `Video Settings`（Sodium 入り） | 画面まるごとの差し替え（タブ・検索・スクロール）の実例 |
+
+`research-assets/fabric-reference/_meta.json` には `"instance": "fabric"` と `"mods": ["modmenu-…", "sodium-…"]` を書きます（`evidence` は `reference`）。
+
 ## 2. 撮る（10 分）
 
 Minecraft の **F2** で撮ります（画面全体ではなく、ゲームの描画結果がそのまま保存されます）。
@@ -80,6 +108,8 @@ research-assets/
     "file": "pause@gu1-1280x720.png",
     "screen": "pause",
     "game_version": "1.21.11",
+    "instance": "vanilla",
+    "mods": [],
     "evidence": "direct",
     "gui_scale": 1,
     "viewport": [1280, 720],
@@ -91,6 +121,7 @@ research-assets/
 ```
 
 - `research-assets/` は丸ごと Git 管理外なので、`_meta.json` もコミットされません。版と撮影日は、アノテーションの `source_ref` と `docs/arch/annotations/README.md` の表に転記して残します。
+- `instance` は `vanilla`（または Fabric で `mods` が空）。`mods` に 1 つでも入っていたら、その画像は**基準に使えません**（`bun run fidelity:shots` が知らせます）。
 - `evidence` は **`direct`**（1.21.11 の実画面）。版が違う画像を使うなら `indirect` にして、`notes` に理由を書きます（`indirect` は合格に数えません）。
 - 撮り足したら同じ配列に追記します（1 枚だけの JSON を分けて置かない）。
 
