@@ -6,6 +6,7 @@
 > [ADR-0013](../adr/0013-mod-api-v1.md)（v1 の確定）・[ADR-0014](../adr/0014-official-mod-catalog.md)（配布）・
 > [ADR-0015](../adr/0015-storage-in-indexeddb.md)（保存先）・[ADR-0017](../adr/0017-library-mods-and-dependency-resolution.md)（v1.1: ライブラリ Mod・`provides`・`breaks`・版の文法）。
 > v1.1 の根拠は [`../research/mod-spec-parity_RESEARCH.md`](../research/mod-spec-parity_RESEARCH.md)（本家 Fabric との突き合わせ）。
+> 依存解決と公開 API の**詳細（文法・評価・決定手順・受入テストベクタ）**は [`mods-dependency.md`](./mods-dependency.md)（この文書の概要を実装できる粒度に落としたもの）。
 > アプリ本体はまだ無い（[architecture.md](./architecture.md) §4）ため、ここに書いた型と名前が実装の正本になります。
 
 ## 1. 何を目指すか
@@ -86,6 +87,7 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
 
 - **必須**: `schema_version` `id` `name` `version` `mod_type` `api_compatibility`。`script` と `hybrid` は `entry` も必須。
 - `depends`・`optional`・`breaks` は**同じ形**（id → 版の述語）。述語の文法は §12.1（Fabric と同じ範囲）。
+- 各フィールドの型・制約・違反時のコードは [`mods-dependency.md`](./mods-dependency.md) §3 の表が正本（この節は概要）。
 - `provides` は**自分が名乗る別名の id**。名乗った id は依存解決で「そこに居る」ものとして扱う（§3.4）。
 - `custom` は**名前空間つきの拡張**（例: `"custom": { "cubicworld:catalog": { ... } }`）。知らない名前空間は無視する。
 - **ゲームの版と API の版は別々に判定**します。片方だけ合っていても読み込みません。
@@ -165,6 +167,8 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
 - ライブラリ Mod は**権限を要求しない**のが普通です（`settings.define` も `ui.custom` も使わない）。
   使う場合は普通の Mod と同じく `permissions` に書きます。
 - カタログ（§18）は「この Mod が提供する id」と「要求する依存」を一覧に出します。
+- `api` / `deps` の名前の文法・所有・ライフサイクル・失敗時のコードは
+  [`mods-dependency.md`](./mods-dependency.md) §5・§6 が正本。
 
 ## 4. 読み込みの順序とライフサイクル
 
@@ -188,11 +192,13 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
 - 各フックは **1 Mod につき 1 回だけ**登録できます。二重登録はエラーです。
 - 依存は `depends` と `load_after` を合わせた有向グラフでトポロジカルソートし、同着は ID の辞書順で決めます
   （**同じ入力なら毎回同じ順序**）。
-- 依存の解決は**次の順**で行います（Fabric の SAT 方式ではなく、こちらの決めた順序）。
+- 依存の解決は**次の順**で行います（Fabric の SAT 方式ではなく、こちらの決めた順序。詳細は
+  [`mods-dependency.md`](./mods-dependency.md) §4）。
   1. 全部の manifest を検証する（`schema_version`・必須・未知フィールド・権限）。
   2. `provides` を展開し、**id → 提供元**の表を作る（同じ id を 2 つが名乗ったら**衝突**）。
   3. `depends` を満たす（版の範囲は §12.1）。満たせない Mod は**候補から外す**。
-  4. `breaks` を見て、当たった組み合わせの Mod を**無効化**する（どちらを残すかは「利用者が後から入れた方」を優先し、理由を出す）。
+  4. `breaks` を見て、**宣言した側**（`breaks` を書いた Mod）を**無効化**する（Fabric と同じ向き。相互なら両方）。
+     無効化で依存が崩れたら 2〜4 をやり直す。
   5. `depends` + `load_after` でトポロジカルソートする（同着は ID の辞書順。同じ入力なら毎回同じ順序）。
   6. `optional` が無いのは**警告だけ**で続行する（使う側は `deps.peek` で存在を確かめる）。
 - 循環・必須依存の不足・版の不一致はその Mod だけ無効にし、理由を出します。
@@ -553,6 +559,8 @@ interface SettingDefinition {
 - OR は書きません（範囲を 2 つに分けたいときは依存を分ける）。
 - 版は semver（`major.minor.patch`、`-pre` と `+build` を許す）。**比較は数値**で行い、文字列比較にしない。
 - 範囲が壊れている manifest は**その Mod を無効化**し、理由に「どの述語が読めなかったか」を出します。
+- `^` は**いつもメジャー境界**（`^0.3.1` は `>=0.3.1 <1.0.0`。npm の 0 の特例は入れない）。`*` は単独でのみ、OR は書かない。
+- 文法・比較の順序・受入テストベクタは [`mods-dependency.md`](./mods-dependency.md) §1・§2・§7 が正本。
 
 ## 13. 開発の流れ
 

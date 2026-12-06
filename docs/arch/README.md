@@ -24,7 +24,7 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | 画面（タイトル・ポーズ・設定）の構成を知りたい | [screens.md](./screens.md) |
 | 文言・翻訳の持ち方を知りたい | [i18n.md](./i18n.md) |
 | その仕様の根拠（MojoLauncher・Minecraft の実装）を知りたい | [`../research/`](../research/README.md) |
-| Mod で拡張できる作りを知りたい | [mods.md](./mods.md) |
+| Mod で拡張できる作りを知りたい | [mods.md](./mods.md)（依存解決の細部は [mods-dependency.md](./mods-dependency.md)） |
 | 構成と責務を知りたい | [architecture.md](./architecture.md) |
 | 次にやることを知りたい | [`../task-list.md`](../task-list.md) |
 | なぜそう決めたかを知りたい | [`../adr/`](../adr/README.md) |
@@ -44,4 +44,5 @@ cubic-world は、ブラウザで動く 3D・ボクセル系の Web アプリで
 | [annotations/README.md](./annotations/README.md) | 一致度チェックの基準データ（画面の部品を矩形と役割で数値にしたもの）。形式 `schema_version: 1`、1.21.11 の撮影待ちで**まだ 0 件**、書き方と判定 |
 | [i18n.md](./i18n.md) | 文言の持ち方。ドメイン固有ラベル（インライン）と共通文言（i18n レジストリ）のハイブリッド、キーの規則、解決の順序、言語の切り替え |
 | [architecture.md](./architecture.md) | 実在するディレクトリ構成と責務、実行環境 |
+| [mods-dependency.md](./mods-dependency.md) | Mod の**依存解決と公開 API の詳細仕様**（版の文法と比較・範囲の展開・Manifest の全フィールド表・解決の決定手順・`api`/`deps` の契約・エラーコード・受入テストベクタ）。実装はまだ無い（仕様のみ） |
 | [mods.md](./mods.md) | Mod API **v1.1** の正本（v1.1 でライブラリ Mod・`provides`・`breaks`・版の文法を追加）。ID・Manifest・5 段階のライフサイクルと 4 フック・5 つのレジストリ・イベント・画面（データ画面・独自画面・差し替え・入口）・設定・保存（IndexedDB）・権限（既定拒否）・失敗と隔離・**公式の配布カタログ**・受領仕様との関係・チェックリスト |

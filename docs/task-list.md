@@ -34,7 +34,8 @@
 | T28 | 未着手 | **差分を潰して合格にする**（4 画面 → 全 12 画面。実測値をレポートに残す） |
 | T29 | 完了 | **Mod 仕様の本家（Fabric）との突き合わせ**。差分 14 件を整理し、ライブラリ Mod の成立条件を 4 点にまとめた |
 | T30 | 完了 | **Mod v1.1 の仕様**。`provides`・`breaks`・`api` レジストリ・版の範囲の文法を `mods.md` と ADR-0017 に反映 |
-| T31 | 未着手 | **依存解決と公開 API の実装**（`provides` の展開・`breaks` の否定・版の述語パーサ・`api`/`deps`） |
+| T31 | 完了 | **依存解決と公開 API の仕様決定**。版の文法・解決の手順・`api`/`deps` の契約・エラーコード・受入テストベクタを文書で確定（コードは書かない） |
+| T32 | 保留 | **依存解決と公開 API の実装**（利用者の指示待ち。仕様は T31 で確定済み） |
 
 ## タスク一覧
 
@@ -70,5 +71,6 @@
 | T28 | 差分を潰して合格にする（4 画面 → 全 12 画面） | 未着手 | 0% | T27 | 4 画面が L1 100%・L2 ±2vp・L3 5% 以下になり、実測値がレポートに残る／残りの画面へ広げる手順が文書になっている | 同上 §5 |
 | T29 | Mod 仕様の本家（Fabric）との突き合わせ | 完了 | 100% | — | `fabric.mod.json` の全フィールドと解決規則を一次資料で確認し、差分表（重大度つき）とライブラリ Mod の成立条件を書く | [`research/mod-spec-parity_RESEARCH.md`](./research/mod-spec-parity_RESEARCH.md)（fabric-loader `cb9523bc` を読んだ）/ 計画 [`planning/MOD_PARITY_PLAN.md`](./planning/MOD_PARITY_PLAN.md) |
 | T30 | Mod v1.1（ライブラリ Mod・`provides`・`breaks`・版の文法） | 完了 | 100% | T29 | 差分のうち A・B の 6 件を仕様へ反映。意図的な差異（権限・公式配布・未知フィールドの拒否・JS）が理由つきで残る | [`arch/mods.md`](./arch/mods.md)（§3.1・§3.4・§4・§5・§12.1・§15）、[ADR-0017](./adr/0017-library-mods-and-dependency-resolution.md) |
-| T31 | 依存解決と公開 API の実装 | 未着手 | 0% | T30 | `provides` の展開・`breaks` の否定・版の述語パーサ・`api`/`deps` の 4 つが動き、自己検査で「ライブラリ Mod を 1 つ入れて利用側から使える」ことを示す | [`arch/mods.md`](./arch/mods.md) §3.4・§4・§12.1 |
+| T31 | 依存解決と公開 API の仕様決定 | 完了 | 100% | T30 | `provides` の展開・`breaks` の向き・版の述語の文法と評価・`api`/`deps` の契約・失敗時のコードが、**実装を見ずに 1 つに決まる**。受入テストベクタ（範囲 27・解決 12・API 9）がある | [`arch/mods-dependency.md`](./arch/mods-dependency.md)（§2・§3・§4・§5・§6・§7） |
+| T32 | 依存解決と公開 API の実装 | 保留 | 0% | T31 | `provides` の展開・`breaks` の否定・版の述語パーサ・`api`/`deps` の 4 つが動き、自己検査で「ライブラリ Mod を 1 つ入れて利用側から使える」ことを示す | [`arch/mods-dependency.md`](./arch/mods-dependency.md) §7 の表がそのまま試験になる |
 | T19 | Mod の管理画面・導入経路・並び替え | 未着手 | 0% | T18 | Mod 画面で一覧・有効化・無効化・権限・ログ・並び替えができる／フォルダから追加できる／**独自画面を持つ Mod を有効化・無効化すると、差し替えた画面が元に戻る**／一覧に**層（信頼済み / サンドボックス）**と権限の状態が出る／削除時に「Mod だけ削除 / データも削除」を選べる／並びの変更が `cubicworld:layout` に**結果の並び**として保存され（§7.4）、内蔵パックの既定より優先される／既存画面への入口の追加（`screen.extend`）と差し替え（`screen.replace`）が承認制で動く | [`arch/screens.yml`](./arch/screens.yml) の `additions.options_mods`、[`arch/mods.md`](./arch/mods.md) §7・§10・§13 |
