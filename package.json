@@ -14,6 +14,8 @@
     "index": "bun scripts/check-index.ts",
     "shell": "bun scripts/check-shell.ts",
     "length": "bun scripts/check-function-length.ts",
+    "fidelity": "bun scripts/fidelity/check.ts --report",
+    "fidelity:check": "bun scripts/fidelity/check.ts",
     "typecheck": "tsc --noEmit",
     "format": "biome check --write .",
     "build": "bun run typecheck",

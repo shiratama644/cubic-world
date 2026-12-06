@@ -42,7 +42,8 @@
     "scrollbar.thumb": "#c0c0c0",
     "scrollbar.thumb.shadow": "#808080",
     "separator.line": "#ffffff33",
-    "separator.shadow": "#000000bf"
+    "separator.shadow": "#000000bf",
+    "button.fill.center": "#707070"
   },
   "metrics": {
     "widget.border.width": 1,
