@@ -11,6 +11,7 @@
 | 何を作るか（目的・非目標・用語） | [`arch/product.md`](./arch/product.md) | [ADR-0001](./adr/0001-touch-controls-as-input-mapping.md) |
 | Mod の仕様（Manifest・ライフサイクル・権限・配布） | [`arch/mods.md`](./arch/mods.md) | [ADR-0013](./adr/0013-mod-api-v1.md)・[ADR-0014](./adr/0014-official-mod-catalog.md)・[ADR-0017](./adr/0017-library-mods-and-dependency-resolution.md) |
 | Mod の依存解決と公開 API（版の文法・解決の手順・受入テストベクタ） | [`arch/mods-dependency.md`](./arch/mods-dependency.md) | [`research/mod-spec-parity_RESEARCH.md`](./research/mod-spec-parity_RESEARCH.md)・[ADR-0017](./adr/0017-library-mods-and-dependency-resolution.md) |
+| Mod の配布カタログと導入・更新（検証・同意・戻し方） | [`arch/mods-catalog.md`](./arch/mods-catalog.md) | [ADR-0014](./adr/0014-official-mod-catalog.md)・[ADR-0012](./adr/0012-two-tier-mod-trust.md) |
 | 操作系（入力モデル） | [`arch/input.md`](./arch/input.md) | [`research/mojolauncher-input_RESEARCH.md`](./research/mojolauncher-input_RESEARCH.md)、[`research/minecraft-controls_RESEARCH.md`](./research/minecraft-controls_RESEARCH.md)、ADR-0003・ADR-0004 |
 | コントロールマップ編集画面・デモ（試作） | [`arch/controlmap.md`](./arch/controlmap.md) | [`../sandbox/controlmap.html`](../sandbox/controlmap.html) |
 | 画面の構成（タイトル・ポーズ・設定・Essential） | [`arch/screens.yml`](./arch/screens.yml)（索引）・[`arch/content/`](./arch/content/pack.json)（パック本体・機械可読）と [`arch/screens.md`](./arch/screens.md) | [ADR-0006](./adr/0006-minecraft-12111-screens-and-essential-menus.md)、[`research/`](./research/README.md) |

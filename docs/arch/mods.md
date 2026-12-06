@@ -689,7 +689,11 @@ export default {
 
 ## 18. 配布とカタログ（公式のみ）
 
-配布は**公式の 1 経路だけ**です（[ADR-0014](../adr/0014-official-mod-catalog.md)）。第三者が配る経路
+配布は**公式の 1 経路だけ**です（[ADR-0014](../adr/0014-official-mod-catalog.md)）。
+**取得と検証・同意・導入と更新の詳細（手順・失敗時の戻し方・受入テストベクタ）**は
+[`mods-catalog.md`](./mods-catalog.md) が正本です（この節は概要）。
+
+第三者が配る経路
 （ストアへの投稿・URL からのインストール・受け取ったフォルダの取り込み）は作りません。
 **配る Mod は運営が作ります**（第三者の投稿は受けない。[ADR-0016](../adr/0016-self-hosted-deployment.md) 決定 1）。
 コアも Mod と同じ仕組みで作るので（[ADR-0007](../adr/0007-mod-ready-core.md)）、Mod API は
