@@ -32,6 +32,9 @@
 | T26 | 実装中 | **テーマトークン**。`theme.md` と `theme.default.json`（スプライト実測値）まで完了。実装は T1 で |
 | T27 | 実装中 | **一致度チェック**（`bun run fidelity`。構造 L1・配置 L2・ピクセル L3） |
 | T28 | 未着手 | **差分を潰して合格にする**（4 画面 → 全 12 画面。実測値をレポートに残す） |
+| T29 | 完了 | **Mod 仕様の本家（Fabric）との突き合わせ**。差分 14 件を整理し、ライブラリ Mod の成立条件を 4 点にまとめた |
+| T30 | 完了 | **Mod v1.1 の仕様**。`provides`・`breaks`・`api` レジストリ・版の範囲の文法を `mods.md` と ADR-0017 に反映 |
+| T31 | 未着手 | **依存解決と公開 API の実装**（`provides` の展開・`breaks` の否定・版の述語パーサ・`api`/`deps`） |
 
 ## タスク一覧
 
@@ -65,4 +68,7 @@
 | T26 | 見た目のテーマトークンと既定ウィジェット | 実装中 | 30% | T1・T25 | 色・余白・枠・行高・フォント・9-slice の境界がトークン（`--cw-*`）に集約され、既定テーマの値がアノテーションと一致する／Mod が「トークンの上書き」「ウィジェットの差し替え」「画面まるごと（`kind: "custom"`）」の 3 段階で変えられる | [`arch/mods.md`](./arch/mods.md) §7.5・[ADR-0011](./adr/0011-mods-provide-own-ui.md)  トークン一覧と既定値は [`arch/theme.md`](./arch/theme.md)・[`arch/theme.default.json`](./arch/theme.default.json)（1.21.11 のスプライト実測） |
 | T27 | 一致度チェック（`bun run fidelity`） | 実装中 | 90% | T25・T26 | L1（構造: 要素の集合・順序・slot）が CI で回る／L2（配置: 矩形の ±2vp）と L3（ピクセル差分 5% 以下、文字マスク後）が手元で回る／画像やブラウザが無い環境では「スキップした理由」を出して失敗にしない／レポートを `docs/research/menu-fidelity_REPORT.md` に出す | 同上 §10.4 |
 | T28 | 差分を潰して合格にする（4 画面 → 全 12 画面） | 未着手 | 0% | T27 | 4 画面が L1 100%・L2 ±2vp・L3 5% 以下になり、実測値がレポートに残る／残りの画面へ広げる手順が文書になっている | 同上 §5 |
+| T29 | Mod 仕様の本家（Fabric）との突き合わせ | 完了 | 100% | — | `fabric.mod.json` の全フィールドと解決規則を一次資料で確認し、差分表（重大度つき）とライブラリ Mod の成立条件を書く | [`research/mod-spec-parity_RESEARCH.md`](./research/mod-spec-parity_RESEARCH.md)（fabric-loader `cb9523bc` を読んだ）/ 計画 [`planning/MOD_PARITY_PLAN.md`](./planning/MOD_PARITY_PLAN.md) |
+| T30 | Mod v1.1（ライブラリ Mod・`provides`・`breaks`・版の文法） | 完了 | 100% | T29 | 差分のうち A・B の 6 件を仕様へ反映。意図的な差異（権限・公式配布・未知フィールドの拒否・JS）が理由つきで残る | [`arch/mods.md`](./arch/mods.md)（§3.1・§3.4・§4・§5・§12.1・§15）、[ADR-0017](./adr/0017-library-mods-and-dependency-resolution.md) |
+| T31 | 依存解決と公開 API の実装 | 未着手 | 0% | T30 | `provides` の展開・`breaks` の否定・版の述語パーサ・`api`/`deps` の 4 つが動き、自己検査で「ライブラリ Mod を 1 つ入れて利用側から使える」ことを示す | [`arch/mods.md`](./arch/mods.md) §3.4・§4・§12.1 |
 | T19 | Mod の管理画面・導入経路・並び替え | 未着手 | 0% | T18 | Mod 画面で一覧・有効化・無効化・権限・ログ・並び替えができる／フォルダから追加できる／**独自画面を持つ Mod を有効化・無効化すると、差し替えた画面が元に戻る**／一覧に**層（信頼済み / サンドボックス）**と権限の状態が出る／削除時に「Mod だけ削除 / データも削除」を選べる／並びの変更が `cubicworld:layout` に**結果の並び**として保存され（§7.4）、内蔵パックの既定より優先される／既存画面への入口の追加（`screen.extend`）と差し替え（`screen.replace`）が承認制で動く | [`arch/screens.yml`](./arch/screens.yml) の `additions.options_mods`、[`arch/mods.md`](./arch/mods.md) §7・§10・§13 |

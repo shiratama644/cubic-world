@@ -1,10 +1,11 @@
 # Mod の仕様（コアも Mod と同じ仕組みで動く）
 
-> **正本**: このファイル（v1 の Mod API と規約）。判断の理由は
+> **正本**: このファイル（**v1.1** の Mod API と規約）。判断の理由は
 > [ADR-0007](../adr/0007-mod-ready-core.md)・[ADR-0008](../adr/0008-pack-format-compiles-to-screen-spec.md)・
 > [ADR-0011](../adr/0011-mods-provide-own-ui.md)・[ADR-0012](../adr/0012-two-tier-mod-trust.md)・
 > [ADR-0013](../adr/0013-mod-api-v1.md)（v1 の確定）・[ADR-0014](../adr/0014-official-mod-catalog.md)（配布）・
-> [ADR-0015](../adr/0015-storage-in-indexeddb.md)（保存先）。
+> [ADR-0015](../adr/0015-storage-in-indexeddb.md)（保存先）・[ADR-0017](../adr/0017-library-mods-and-dependency-resolution.md)（v1.1: ライブラリ Mod・`provides`・`breaks`・版の文法）。
+> v1.1 の根拠は [`../research/mod-spec-parity_RESEARCH.md`](../research/mod-spec-parity_RESEARCH.md)（本家 Fabric との突き合わせ）。
 > アプリ本体はまだ無い（[architecture.md](./architecture.md) §4）ため、ここに書いた型と名前が実装の正本になります。
 
 ## 1. 何を目指すか
@@ -64,15 +65,18 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
   "id": "example_mod",               // 名前空間と同じ（§2）
   "name": "Example Mod",
   "version": "1.2.0",                // semver
-  "author": "Example Developer",     // 任意
+  "authors": ["Example Developer"],  // 任意（文字列でも可。旧 `author` も受ける）
   "description": "Adds gamma control.",  // 任意
   "license": "MIT",                  // 任意
+  "contact": { "homepage": "https://example.invalid" },  // 任意（カタログのリンク）
   "mod_type": "hybrid",              // data / script / hybrid
   "entry": "index.js",               // script と hybrid で必須。data では書かない
   "game_compatibility": { "min": "0.1.0", "max_exclusive": "1.0.0" },  // ゲーム本体の版
   "api_compatibility": "^1.0.0",     // Mod API の版（§12）
+  "provides": ["example_api"],        // 自分が名乗る別名の id（§3.4）
   "depends": { "other_mod": "^2.0.0" },   // 必須の依存（版の範囲つき）
-  "optional": { "other_mod": "^2.0.0" },  // 任意の依存
+  "optional": { "other_mod": "^2.0.0" },  // 任意の依存（無くても動く）
+  "breaks": { "other_impl": "*" },    // 同時に入れると壊れる組み合わせ（§4）
   "load_after": ["other_mod"],       // 版に依存しない順序の制約
   "intercepts": ["screen:layout"],   // 変換器を使うイベント（§6。宣言が無いイベントは拒否）
   "permissions": ["settings.define", "storage", "events.subscribe"],
@@ -81,6 +85,9 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
 ```
 
 - **必須**: `schema_version` `id` `name` `version` `mod_type` `api_compatibility`。`script` と `hybrid` は `entry` も必須。
+- `depends`・`optional`・`breaks` は**同じ形**（id → 版の述語）。述語の文法は §12.1（Fabric と同じ範囲）。
+- `provides` は**自分が名乗る別名の id**。名乗った id は依存解決で「そこに居る」ものとして扱う（§3.4）。
+- `custom` は**名前空間つきの拡張**（例: `"custom": { "cubicworld:catalog": { ... } }`）。知らない名前空間は無視する。
 - **ゲームの版と API の版は別々に判定**します。片方だけ合っていても読み込みません。
 - **知らないフィールドは拒否**します（書いたつもりの設定が黙って無視されない）。
 - `permissions` は**要求**であり、付与ではありません。**既定は拒否**（§10）。
@@ -126,6 +133,39 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
 `files` は**読む順**（[ADR-0008](../adr/0008-pack-format-compiles-to-screen-spec.md)）。`pending_screens` は
 `opens` から参照されているが本文がまだ無い画面（ゲートの例外。詳しくは [`screens.yml`](./screens.yml)）。
 
+### 3.4 ライブラリ Mod（他の Mod が依存する Mod）
+
+**ライブラリ Mod** は、画面や設定を持たず、**API だけを配る Mod** です（Fabric の Fabric API・Cloth Config に相当）。
+この仕様では、次の 4 点で成立します（[ADR-0017](../adr/0017-library-mods-and-dependency-resolution.md)）。
+
+1. **名乗る**: `provides` に別名の id を書く。利用側は `depends` にその id と版の範囲を書く。
+   ```jsonc
+   // ライブラリ側
+   { "id": "example_lib", "version": "1.4.0", "mod_type": "script", "entry": "index.js",
+     "provides": ["example_api"] }
+   ```
+   ```jsonc
+   // 利用側
+   { "id": "example_mod", "depends": { "example_api": ">=1.4.0 <2.0.0" } }
+   ```
+2. **配る**: `onLoad` で `api` レジストリに**名前と版**をつけて公開し、利用側は `onEnable` で取り出す。
+   ```ts
+   // ライブラリ側（onLoad）
+   ctx.api.register("example_api.render", "1.4.0", { drawPanel, drawButton })
+   // 利用側（onEnable）
+   const render = ctx.deps.require("example_api.render", "^1.4.0")
+   ```
+   - 公開できるのは**自分の名前空間だけ**（他人の API を横取りできない）。
+   - `deps.require` は、**宣言していない依存**なら例外にする（`depends` / `optional` に無い名前は掴めない）。
+   - `optional` の依存は `ctx.deps.peek(name)` で「あれば使う」ができる。
+3. **壊さない**: 版は semver。破壊的変更は**メジャー**を上げ、旧メジャーは**別名 id**（`example_api_v2` を足す形）で併存させ、
+   メジャー 1 つ分は残す。公開済みの名前は消さず、非推奨の印を付ける（`api.register(name, version, value, { deprecated: true })`）。
+4. **順序を言える**: 依存ではないが先に読み込みたいときは `load_after` を使う（§4）。
+
+- ライブラリ Mod は**権限を要求しない**のが普通です（`settings.define` も `ui.custom` も使わない）。
+  使う場合は普通の Mod と同じく `permissions` に書きます。
+- カタログ（§18）は「この Mod が提供する id」と「要求する依存」を一覧に出します。
+
 ## 4. 読み込みの順序とライフサイクル
 
 ```
@@ -148,7 +188,15 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
 - 各フックは **1 Mod につき 1 回だけ**登録できます。二重登録はエラーです。
 - 依存は `depends` と `load_after` を合わせた有向グラフでトポロジカルソートし、同着は ID の辞書順で決めます
   （**同じ入力なら毎回同じ順序**）。
+- 依存の解決は**次の順**で行います（Fabric の SAT 方式ではなく、こちらの決めた順序）。
+  1. 全部の manifest を検証する（`schema_version`・必須・未知フィールド・権限）。
+  2. `provides` を展開し、**id → 提供元**の表を作る（同じ id を 2 つが名乗ったら**衝突**）。
+  3. `depends` を満たす（版の範囲は §12.1）。満たせない Mod は**候補から外す**。
+  4. `breaks` を見て、当たった組み合わせの Mod を**無効化**する（どちらを残すかは「利用者が後から入れた方」を優先し、理由を出す）。
+  5. `depends` + `load_after` でトポロジカルソートする（同着は ID の辞書順。同じ入力なら毎回同じ順序）。
+  6. `optional` が無いのは**警告だけ**で続行する（使う側は `deps.peek` で存在を確かめる）。
 - 循環・必須依存の不足・版の不一致はその Mod だけ無効にし、理由を出します。
+- **`breaks` も同じ扱い**です（全体を止めない）。止めるのは「コアの版が合わない」など、Mod 1 つで解決できない場合だけです。
 - 停止は `onDisable(ctx)`（購読解除・タスク停止）→ 登録の解除 → `onUnload(ctx)`（アンインストール時のみ）。
 - `onDisable` が 1 秒以内に終わらない場合は打ち切り、ホスト側のリソースを片付けます。
 
@@ -184,6 +232,7 @@ interface Registry<T> {
 | `widgets` | `WidgetFactory` | 行の部品（`role: "row"`）と画面まるごとの部品（`role: "screen"`） |
 | `keybinds` | `KeybindDefinition` | キーの割り当てと競合の検出 |
 | `i18n` | `TranslationTable` | 言語ごとの文言（[`i18n.md`](./i18n.md)） |
+| `api` | `{ version: string; value: unknown; deprecated?: boolean }` | ライブラリ Mod が配る公開 API（§3.4） |
 
 - `register` は**自分の名前空間の ID だけ**受け付けます。
 - 同じ ID の重複登録はエラー（`replace` は明示的な権限と承認が要る）。
@@ -486,6 +535,25 @@ interface SettingDefinition {
 - Mod 側は `api_compatibility` を書き、合わないときは「対応していない」と一覧に出す（読み込まない）。
 - **ゲームの版（`game_compatibility`）と API の版（`api_compatibility`）は別**。ゲームが変わっても API が同じなら動く。
 
+### 12.1 版の範囲の文法
+
+`depends`・`optional`・`breaks`・`api_compatibility`・`deps.require` の範囲は、**同じ文法**で書きます
+（Fabric の `VersionPredicateParser` と同じ範囲に限定。[ADR-0017](../adr/0017-library-mods-and-dependency-resolution.md)）。
+
+| 書き方 | 意味 |
+| :--- | :--- |
+| `*` または空 | どの版でもよい |
+| `1.2.3` | その版だけ（`=` と同じ） |
+| `>=1.2.0` `>1.2.0` `<=1.2.0` `<1.2.0` | 比較 |
+| `>=1.2.0 <2.0.0` | 空白区切りは **AND**（全部満たす） |
+| `^1.2.0` | `>=1.2.0 <2.0.0`（メジャーが同じ） |
+| `~1.2.0` | `>=1.2.0 <1.3.0`（マイナーが同じ） |
+| `1.2.x` | 演算子を書かないときだけ。`~1.2` と同じ（`1.x` は `^1`） |
+
+- OR は書きません（範囲を 2 つに分けたいときは依存を分ける）。
+- 版は semver（`major.minor.patch`、`-pre` と `+build` を許す）。**比較は数値**で行い、文字列比較にしない。
+- 範囲が壊れている manifest は**その Mod を無効化**し、理由に「どの述語が読めなかったか」を出します。
+
 ## 13. 開発の流れ
 
 1. フォルダ（`mod.json` ＋ データ／`index.js`）か、ZIP を作る。
@@ -568,6 +636,12 @@ export default {
   T20 として再開する（設計の出発点は受領仕様 GAME-MOD-SPEC-001。[ADR-0012](../adr/0012-two-tier-mod-trust.md)）
 - バイトコードや関数の書き換え（Mixin 相当）— 変換器・データ・**レジストリの `replace`** で代替する
 - Entity / World の API — ワールド仕様が決まるまで**約束しない**（受領仕様 §21 と同じ判断）
+- **ネストした Mod**（Fabric の `jars`。Mod の中に別の Mod を同梱する）— ライブラリ Mod の成立には不要。
+  配布が公式のみなので、同梱の利点が小さい（[ADR-0017](../adr/0017-library-mods-and-dependency-resolution.md) の代替案）
+- **クライアント / サーバーの区別**（Fabric の `environment`）— ブラウザだけで動くので、区別する相手が居ない。
+  将来サーバーを持つなら、そのときに `environment` を足す
+- **複数の入口**（Fabric の `entrypoints` の任意キー）— JS では `entry` 1 本とフックで足りる。
+  他の Mod に呼ばれる口は `api` レジストリ（§3.4）で作る
 
 必要になった時点で新しい ADR を足します（[ADR-0007](../adr/0007-mod-ready-core.md) 決定 10）。
 

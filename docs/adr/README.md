@@ -28,3 +28,4 @@
 | [ADR-0014](./0014-official-mod-catalog.md) | Mod の配布は公式カタログに限り、中身を見せてから入れる | accepted | 2026-11-30 |
 | [ADR-0015](./0015-storage-in-indexeddb.md) | 保存は IndexedDB に一本化する（v1 はサーバーを持たない） | accepted | 2026-11-30 |
 | [ADR-0016](./0016-self-hosted-deployment.md) | 配信は自前のミニ PC（Docker）で行い、カタログも同じオリジンに置く | accepted | 2026-11-30 |
+| [ADR-0017](./0017-library-mods-and-dependency-resolution.md) | Mod v1.1: ライブラリ Mod（`provides`・公開 API・版の約束）と依存の文法（`breaks`・範囲）を入れる | accepted（[ADR-0013](./0013-mod-api-v1.md) を拡張。意図的な差異は維持） | 2026-12-06 |
