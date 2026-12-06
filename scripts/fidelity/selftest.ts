@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { root } from "../walk.ts"
+import { normalizeDump } from "./actuals.ts"
 import { detectWidgets } from "./annotate.ts"
 import { colorDistance, parseColor } from "./color.ts"
 import { compareGeometry, compareStructure, textMasks } from "./compare.ts"
@@ -406,6 +407,43 @@ function checkDetect(outcome: Outcome): void {
   }
 }
 
+/** ブラウザから採った実測を vp に直す（DPR・並び・非表示の除外・不正の検出）。 */
+function checkActuals(outcome: Outcome): void {
+  const dump = {
+    screen: "pause",
+    viewport: [1280, 720],
+    devicePixelRatio: 2,
+    elements: [
+      { id: "save_quit", role: "button", rect: [1080.5, 400.25, 400, 40], text: "Save and Quit" },
+      { id: "back", role: "button", rect: [1080, 320, 400, 40], state: "hover" },
+      { id: "hidden", role: "label", rect: [0, 0, 0, 0] },
+    ],
+  }
+  const normalized = normalizeDump(dump)
+  const elements = normalized.actual?.elements ?? []
+  const checks: Array<[string, boolean]> = [
+    ["DPR で割って vp にする", elements[1]?.rect.join(",") === "540.5,200,200,20"],
+    ["上から下に並べる", elements[0]?.id === "back"],
+    ["大きさ 0 を落とす", normalized.dropped === 1 && elements.length === 2],
+    ["テーマの既定は default", normalized.actual?.theme === "default"],
+    ["問題なし", normalized.problems.length === 0],
+  ]
+  for (const [name, ok] of checks) {
+    if (!ok) outcome.failures.push(`実測の取り込み: ${name} が違う`)
+    else outcome.passed += 1
+  }
+  const broken = [
+    ["id の重複", { ...dump, elements: [...dump.elements, dump.elements[0]] }],
+    ["役割が不明", { ...dump, elements: [{ id: "x", role: "banana", rect: [0, 0, 10, 10] }] }],
+    ["要素が空", { ...dump, elements: [] }],
+  ] as const
+  for (const [name, value] of broken) {
+    if (normalizeDump(value).problems.length === 0)
+      outcome.failures.push(`実測の取り込み: ${name} を見逃した`)
+    else outcome.passed += 1
+  }
+}
+
 export function runSelftest(): Outcome {
   const outcome: Outcome = { passed: 0, failures: [], skipped: [] }
   checkStructure(outcome)
@@ -416,6 +454,7 @@ export function runSelftest(): Outcome {
   checkVerdicts(outcome)
   checkShotNames(outcome)
   checkDetect(outcome)
+  checkActuals(outcome)
   checkRealSprite(outcome)
   return outcome
 }

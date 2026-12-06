@@ -126,15 +126,45 @@ bun run fidelity:annotate -- research-assets/1.21.11/pause@gu1-1280x720.png --sc
 
 ## 4. 実測側（`research-assets/actuals/`）
 
-アプリ側の画面を同じ形式で書き出したものです。`elements` の形は同じで、`probes` は不要です。
+アプリ側の画面を同じ形式で書き出したものです（`elements` の形は同じ、`probes` は不要）。
 
-```json
-{ "screen": "pause", "viewport": [1280, 720], "theme": "default", "elements": [] }
+### 4.1 アプリ側の取り決め（付ける属性）
+
+| 属性 | 付ける場所 | 意味 |
+| :--- | :--- | :--- |
+| `data-cw-id` | 測る要素 | アノテーションと同じ id。画面の中で一意 |
+| `data-cw-role` | 同上 | 部品の種類（§3.1 の 13 種） |
+| `data-cw-state` | 同上（任意） | `normal` / `hover` / `focus` / `disabled` / `selected` |
+| `data-cw-text` | 同上（任意） | いま表示している文字（翻訳後） |
+| `data-cw-screen` | `<html>` | 画面 ID（`pause` など） |
+| `data-cw-theme` | `<html>`（任意） | テーマ名。省略は `default` |
+
+- 測る単位は **role の箱**（ボタン・スライダー・見出し・パネルなど）。背景や暗幕も `panel` として測ります。
+- 文字は要素の内側に入れ、`data-cw-text` に**表示中の文字列**を出します（アノテーションの `text` と比べるため）。
+- 画面を実装するときに一緒に付けるので、あとから測るために作り直す必要はありません。
+
+### 4.2 採取する
+
+アプリを **1280×720・CSS 1px = 1vp**（GUI Scale 1 と同じ条件）で開き、開発者ツールのコンソールで:
+
+```sh
+bun run fidelity:actuals --snippet   # 出たコードを貼る
 ```
 
-- `research-assets/actuals/<screen>.json` と `<screen>.png` を置きます（**Git 管理外**）。
-- `theme` は撮影時のテーマ名。**`default` 以外は比較しません**（基準が変わるため）。
-- いまは手で用意します。将来はアプリに「いまの画面を書き出す」入口を足して自動化します。
+要素の矩形（CSS px）を集めて、JSON をクリップボードに入れます（`copy` が無い環境ではログに出ます）。
+画面を切り替えたら、その画面のぶんだけもう一度走らせます。
+
+### 4.3 置く（`bun run fidelity:actuals`）
+
+```sh
+bun run fidelity:actuals -- <採取した json> [--png <スクショ>] [--out <フォルダ>]
+```
+
+- `devicePixelRatio` で割って **vp** にし、**0.5vp 単位**に丸め、**上から下・左から右**に並べ替えます（並び順の比較に効く）。
+- 大きさ 0 の要素は落とします。id の重複・不明な role・空の `elements` は**エラー**にします。
+- 書き出し先は `research-assets/actuals/<screen>.json`（**Git 管理外**）。`--png` を付けるとスクショも同じ名前で置き、**大きさが viewport と違えば何も書きません**。
+- アノテーションがある画面なら、書いたあとに **id の過不足**を表示します（L1 の対象がそろっているかの確認）。
+- `theme` が `default` 以外の画面は比較しません（基準が変わるため）。
 
 ## 5. 判定
 

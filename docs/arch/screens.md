@@ -138,6 +138,7 @@ Minecraft 1.21.11（2025-12-09 リリース）で、設定画面は次のよう�
   トークンの名前と既定値は [`theme.md`](./theme.md)・[`theme.default.json`](./theme.default.json) にあります（ボタン 200×20・枠 1px `#000000`・明るい縁 `#aaaaaa` などは 1.21.11 のスプライト実測値）。
 - `bun run fidelity` が **L1 構造 / L2 配置（±2vp）/ L3 ピクセル（5% 以下・文字マスク）** で比べ、レポートを出す。
 - **画像は Git に入れない**（`research-assets/` は管理外）。比べるのは数値と、手元にある画像。
+- 実装するときは、測る要素に **`data-cw-id`**（と `data-cw-role`・`data-cw-text` など）を付ける。`bun run fidelity:actuals` がそれを読んで実測を書き出す（[`annotations/README.md`](./annotations/README.md) §4）。
 - Mod がテーマやウィジェットを差し替えた画面は「対象外」として比較をスキップする（[ADR-0011](../adr/0011-mods-provide-own-ui.md)）。
 
 ## 8. Minecraft との違い（意図して変えるところ）
