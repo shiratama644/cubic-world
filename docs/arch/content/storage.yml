@@ -17,7 +17,7 @@ storage:
     layout: '{ "version": 1, "overrides": { "cubicworld:options": { … } } }'
   rules:
     - "保存先は IndexedDB（DB cubicworld）。localStorage は移行のときだけ読む（ADR-0015）"
-    - "ストアは kv（設定・並び・Mod のデータ）・mods（導入した Mod の索引）・files（パッケージの中身）・catalog（配布一覧の写し）"
+    - "ストアは kv（設定・並び・Mod のデータ）・mods（導入した Mod の索引と権限の同意）・files（パッケージの中身）・catalog（配布一覧の写し）"
     - "キーは namespace:store。版はキー名に入れず、JSON の version で持つ（ADR-0009）"
     - "設定と並びは別のキーにする（書き込みの契機が違い、片方が壊れても他方が動く）"
     - "values は名前空間付き ID をフラットに並べる（入れ子にしない）"

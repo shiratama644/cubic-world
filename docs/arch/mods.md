@@ -470,7 +470,7 @@ interface SettingDefinition {
 | ストア | キー | 何を置くか |
 | :--- | :--- | :--- |
 | `kv` | `<namespace>:<ストア>`（コアは `cubicworld:settings` / `cubicworld:layout`） | 設定・並び・Mod のデータ（`{ version, … }`） |
-| `mods` | `<modid>` | インストールした Mod の索引（manifest・有効/無効・取得元・版・SHA-256） |
+| `mods` | `<modid>` | インストールした Mod の索引（manifest・有効/無効・取得元・版・SHA-256・**権限の同意** `consent`。§18・[`mods-catalog.md`](./mods-catalog.md) §5） |
 | `files` | `<modid>:<path>` | パッケージの中身（`Blob`） |
 | `catalog` | `official` | 配布一覧の最後に取れた写し（§18） |
 
