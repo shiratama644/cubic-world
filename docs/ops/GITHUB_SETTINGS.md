@@ -21,7 +21,7 @@ Dependency graph は public repository では常に有効なので設定は不�
 
 ## 1〜4. Code security の 4 つ
 
-`https://github.com/shiratama644/TEMPLATE_REPO/settings/security_analysis` を開きます（リポジトリの **Settings → Code security**。旧画面では「Code security and analysis」）。
+`https://github.com/shiratama644/cubic-world/settings/security_analysis` を開きます（リポジトリの **Settings → Code security**。旧画面では「Code security and analysis」）。
 
 1. **Dependabot alerts** の「Enable」を押します。
 2. 同じページの **Dependabot security updates** の「Enable」を押します（1 が有効だと出ます）。
@@ -50,7 +50,7 @@ GitHub は `bun.lock` を解析しないため、これが通ると推移依存�
 
 ## 5. `main` の ruleset
 
-`https://github.com/shiratama644/TEMPLATE_REPO/settings/rules` を開きます（**Settings → Rules → Rulesets**）。「New ruleset」→「New branch ruleset」を選び、次のとおりに設定します。雛形との対応は [main-ruleset.json](./main-ruleset.json) と下の表を参照してください。
+`https://github.com/shiratama644/cubic-world/settings/rules` を開きます（**Settings → Rules → Rulesets**）。「New ruleset」→「New branch ruleset」を選び、次のとおりに設定します。雛形との対応は [main-ruleset.json](./main-ruleset.json) と下の表を参照してください。
 
 ### 5.1. 基本設定
 

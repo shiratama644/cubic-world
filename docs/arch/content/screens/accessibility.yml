@@ -1,0 +1,17 @@
+# 内蔵パック — 画面 / accessibility
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+screens:
+  - id: options_accessibility
+    name: { en: "Accessibility Settings", ja: "アクセシビリティ設定" }
+    when: "タイトル画面のアクセシビリティアイコン、または Options > Accessibility Settings..."
+    layout:
+      buttons: "最上部の右に Controls...（Narrator の隣）。最下部に Accessibility Guide と Done"
+      scroll: "1 画面に収まらないので縦スクロール"
+    rows: [accessibility.narrator, sound.closedCaptions, accessibility.highContrast, graphics.menuBackgroundBlur, chat.backgroundOpacity, accessibility.textBackground, chat.textOpacity, chat.lineSpacing, chat.delay, accessibility.notificationTime, accessibility.viewBobbing, accessibility.distortionEffects, accessibility.fovEffects, accessibility.darknessPulsing, accessibility.damageTilt, accessibility.glintSpeed, accessibility.glintStrength, accessibility.hideSkyFlashes, accessibility.monochromeLogo, accessibility.panoramaScrollSpeed, accessibility.hideSplashTexts, accessibility.narratorHotkey, accessibility.rotateWithMinecarts, accessibility.highContrastBlockOutlines]
+    buttons:
+      - { id: controls, label: { en: "Controls...", ja: "操作..." }, opens: options_controls, slot: top, status: 実装 }
+    notes:
+      - "Chat Text Opacity・Text Background Opacity・Line Spacing・Chat Delay・Narrator はチャット設定と重複して出る（Minecraft と同じ）"
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Accessibility Settings）"

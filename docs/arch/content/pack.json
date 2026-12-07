@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "cubicworld",
+  "name": "Core content (Minecraft 1.21.11 + Essential)",
+  "version": "1.0.0",
+  "api_compatibility": "^1.0.0",
+  "mod_type": "data",
+  "files": [
+    "meta.yml",
+    "storage.yml",
+    "settings/graphics.yml",
+    "settings/controls.yml",
+    "settings/sound.yml",
+    "settings/chat.yml",
+    "settings/accessibility.yml",
+    "settings/appearance.yml",
+    "settings/online.yml",
+    "settings/game.yml",
+    "screens/title.yml",
+    "screens/pause.yml",
+    "screens/options.yml",
+    "screens/controls.yml",
+    "screens/sounds.yml",
+    "screens/appearance.yml",
+    "screens/language-chat.yml",
+    "screens/accessibility.yml",
+    "screens/online.yml",
+    "essential.yml",
+    "additions.yml",
+    "build_order.yml"
+  ],
+  "pending_screens": ["world_select", "server_list", "friends_list"]
+}

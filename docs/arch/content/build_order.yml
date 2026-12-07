@@ -1,0 +1,32 @@
+# 内蔵パック — 作る順番
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+build_order:
+  - step: 0
+    name: "レジストリとローダー"
+    detail: "5 つのレジストリ、名前空間付き ID、マニフェスト検証・依存解決・ステージング登録。コアの内蔵パックを流し込むだけで画面はまだ作らない"
+    status: 保留
+  - step: 1
+    name: "設定ストア（型と既定値）"
+    detail: "settings の全項目を型として定義し、既定値と保存を実装する。画面はまだ作らない"
+    status: 実装
+  - step: 2
+    name: "Esc メニューと Options の骨格"
+    detail: "ポーズ画面・Options・映像設定（Display / Quality & Performance / Preferences）を作り、実装済みの項目だけ効かせる"
+    status: 実装
+  - step: 3
+    name: "操作とキーバインド"
+    detail: "Controls・Mouse Settings・Key Binds を作る。キーは KeyboardEvent.code で保存する"
+    status: 実装
+  - step: 4
+    name: "タイトル画面と言語・アクセシビリティ"
+    detail: "タイトル画面のボタン列、言語、ハイコントラスト・揺れ・スプラッシュを効かせる"
+    status: 実装
+  - step: 5
+    name: "Essential の導線"
+    detail: "ポーズ画面とタイトル画面に Essential の列を足す。押せるのは設定だけにして、他は理由付きで無効にする"
+    status: 保留
+  - step: 6
+    name: "カスタマイズ（カーソルとコントロールマップ）"
+    detail: "T13 で画面コントロールを重ねるときに作る"
+    status: 保留

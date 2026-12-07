@@ -1,0 +1,161 @@
+# 内蔵パック — 設定 / controls
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+settings:
+  controls.touchscreenMode:
+    label: { en: "Touchscreen Mode", ja: "タッチスクリーンの操作" }
+    type: bool
+    default: false
+    status: 保留
+    reason: "タッチ操作を作るときに効かせる（26.2 で Minecraft から削除された項目）"
+    verify: 確認済み
+
+  controls.rawInput:
+    label: { en: "Raw Input", ja: "生の入力をそのまま使う" }
+    type: bool
+    default: true
+    status: 対象外
+    reason: "ブラウザでは Pointer Lock が担当する（26.3 で Minecraft から削除された項目）"
+    verify: 確認済み
+
+  controls.sensitivity:
+    label: { en: "Sensitivity", ja: "マウス感度" }
+    type: int
+    min: 0
+    max: 200
+    default: 100
+    unit: percent
+    apply: "ポインタの移動量に掛ける係数（値 / 100）"
+    status: 実装
+    verify: 確認済み
+
+  controls.scrollSensitivity:
+    label: { en: "Scroll Sensitivity", ja: "スクロール感度" }
+    type: float
+    min: 0
+    max: 10
+    step: 0.25
+    default: 1.0
+    status: 保留
+    verify: 確認済み
+
+  controls.discreteScrolling:
+    label: { en: "Discrete Scrolling", ja: "スクロールを 1 段ずつ" }
+    type: bool
+    default: false
+    status: 保留
+    verify: 確認済み
+
+  controls.invertMouseX:
+    label: { en: "Invert Mouse X", ja: "マウスの左右を反転" }
+    type: bool
+    default: false
+    status: 実装
+    verify: 確認済み
+
+  controls.invertMouseY:
+    label: { en: "Invert Mouse Y", ja: "マウスの上下を反転" }
+    type: bool
+    default: false
+    status: 実装
+    verify: 確認済み
+
+  controls.allowCursorChanges:
+    label: { en: "Allow Cursor Changes", ja: "カーソルの形を変える" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  controls.sneak:
+    label: { en: "Sneak", ja: "スニーク" }
+    type: enum
+    values: [Hold, Toggle]
+    default: Hold
+    status: 保留
+    verify: 確認済み
+
+  controls.sprint:
+    label: { en: "Sprint", ja: "スプリント" }
+    type: enum
+    values: [Hold, Toggle]
+    default: Hold
+    status: 保留
+    verify: 確認済み
+
+  controls.attackDestroy:
+    label: { en: "Attack/Destroy", ja: "攻撃と破壊" }
+    type: enum
+    values: [Hold, Toggle]
+    default: Hold
+    status: 保留
+    verify: 確認済み
+
+  controls.useItemPlaceBlock:
+    label: { en: "Use Item/Place Block", ja: "使用と設置" }
+    type: enum
+    values: [Hold, Toggle]
+    default: Hold
+    status: 保留
+    verify: 確認済み
+
+  controls.autoJump:
+    label: { en: "Auto-Jump", ja: "自動ジャンプ" }
+    type: bool
+    default: false
+    status: 保留
+    verify: 確認済み
+
+  controls.sprintWindow:
+    label: { en: "Sprint Window", ja: "スプリントの受付時間" }
+    type: int
+    min: 1
+    max: 20
+    default: 7
+    unit: tick
+    note: "前進キーの 2 度押しでスプリントになる時間"
+    status: 保留
+    verify: 確認済み
+
+  controls.quitShortcuts:
+    label: { en: "Quit Shortcuts", ja: "終了のショートカット" }
+    type: bool
+    default: true
+    status: 対象外
+    verify: 後発
+    reason: "26.3 で追加された（1.21.11 には無い）。ブラウザでは終了キーを扱わない"
+
+  controls.operatorItemsTab:
+    label: { en: "Operator Items Tab", ja: "オペレーター用タブ" }
+    type: bool
+    default: false
+    status: 対象外
+    reason: "クリエイティブのインベントリを持っていない"
+    verify: 確認済み
+
+  controls.keys:
+    label: { en: "Key Binds", ja: "キーバインド" }
+    type: keys
+    values: [forward, back, left, right, jump, sneak, sprint, drop, inventory, chat, advancements, quickActions, screenshot, cinematicCamera, fullscreen, perspective, hud, menu]
+    default:
+      forward: [KeyW]
+      back: [KeyS]
+      left: [KeyA]
+      right: [KeyD]
+      jump: [Space]
+      sneak: [ShiftLeft]
+      sprint: [ControlLeft]
+      drop: [KeyQ]
+      inventory: [KeyE]
+      chat: [KeyT]
+      advancements: [KeyL]
+      quickActions: [KeyG]
+      screenshot: [F2]
+      cinematicCamera: []
+      fullscreen: [F11]
+      perspective: [F5]
+      hud: [KeyF1]
+      menu: [Escape]
+    locked: [menu]
+    status: 実装
+    verify: 確認済み

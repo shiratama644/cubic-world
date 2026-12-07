@@ -1,0 +1,63 @@
+# 内蔵パック — 設定 / online
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+settings:
+  online.friendsList:
+    label: { en: "Friends List", ja: "フレンドリスト" }
+    type: bool
+    default: true
+    status: 対象外
+    reason: "26.2 で追加された（1.21.11 には無い）。加えてこのゲームはアカウントを持たない"
+    verify: 後発
+
+  online.allowRequests:
+    label: { en: "Allow Requests", ja: "フレンド申請を受け取る" }
+    type: bool
+    default: false
+    status: 対象外
+    reason: "26.2 で追加された（1.21.11 には無い）。加えてこのゲームはアカウントを持たない"
+    verify: 後発
+
+  online.inGameNotification:
+    label: { en: "In-Game Notification", ja: "ゲーム中の通知" }
+    type: bool
+    default: false
+    status: 対象外
+    reason: "26.2 で追加された（1.21.11 には無い）。加えてこのゲームはアカウントを持たない"
+    verify: 後発
+
+  online.visibility:
+    label: { en: "Visibility", ja: "公開範囲" }
+    type: enum
+    values: [Hidden, Limited, Full]
+    default: Full
+    status: 対象外
+    reason: "26.2 で追加された（1.21.11 には無い）。加えてこのゲームはアカウントを持たない"
+    verify: 後発
+
+  online.allowServerListings:
+    label: { en: "Allow Server Listings", ja: "サーバー一覧に名前を出す" }
+    type: bool
+    default: true
+    status: 対象外
+    reason: "サーバー一覧を持たない"
+    verify: 確認済み
+
+  online.realmsNewsInvites:
+    label: { en: "News & Invites", ja: "ニュースと招待" }
+    type: bool
+    default: true
+    status: 対象外
+    reason: "Realms を使わない"
+    verify: 確認済み
+
+  # --- サーバーとテレメトリ ---
+
+  telemetry.dataCollection:
+    label: { en: "Data Collection", ja: "データの収集" }
+    type: enum
+    values: [None, Minimal, All]
+    default: Minimal
+    status: 対象外
+    reason: "テレメトリを送っていない（送らないことを画面で明示するだけにする）"
+    verify: 確認済み

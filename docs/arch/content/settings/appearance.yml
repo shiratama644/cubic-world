@@ -1,0 +1,79 @@
+# 内蔵パック — 設定 / appearance
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+settings:
+  skin.cape:
+    label: { en: "Cape", ja: "マント" }
+    type: bool
+    default: true
+    status: 対象外
+    reason: "スキンのマントを持っていない"
+    verify: 確認済み
+
+  skin.jacket:
+    label: { en: "Jacket", ja: "上着" }
+    type: bool
+    default: true
+    status: 保留
+    reason: "プレイヤーのモデルを出すときに効かせる"
+    verify: 確認済み
+
+  skin.leftSleeve:
+    label: { en: "Left Sleeve", ja: "左袖" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  skin.rightSleeve:
+    label: { en: "Right Sleeve", ja: "右袖" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  skin.leftPantsLeg:
+    label: { en: "Left Pants Leg", ja: "左ズボン" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  skin.rightPantsLeg:
+    label: { en: "Right Pants Leg", ja: "右ズボン" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  skin.hat:
+    label: { en: "Hat", ja: "帽子" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  skin.mainHand:
+    label: { en: "Main Hand", ja: "利き手" }
+    type: enum
+    values: [Left, Right]
+    default: Right
+    status: 保留
+    verify: 確認済み
+
+  # --- 言語とフォント ---
+
+  font.forceUnicode:
+    label: { en: "Force Unicode Font", ja: "Unicode フォントを使う" }
+    type: bool
+    default: false
+    status: 対象外
+    reason: "ブラウザのフォントを使うため切り替えが無い"
+    verify: 確認済み
+
+  font.japaneseGlyphVariants:
+    label: { en: "Japanese Glyph Variants", ja: "日本語の字形" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
