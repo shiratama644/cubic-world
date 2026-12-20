@@ -99,3 +99,33 @@ Fabric に寄せたほうが、既存の Mod 作者が迷いません。今回�
 | `provides` の解決を甘くする | 別の Mod が「あるはずの API」を掴めない | 解決結果を**起動時に一覧で出す**（どの id が誰から提供されたか） |
 | 版の範囲を広げすぎる | 破壊的変更を見逃す | 文法は**Maven の範囲に限定**し、`^`・`~`・`.x` だけを糖衣にする |
 | 未知フィールドを警告に変える | 綴り間違いが黙って無視される | **拒否のまま**（意図的な違いとして明記） |
+
+---
+
+## 10. 第 2 段: Fabric の語彙への寄せ（利用者の指示）
+
+**指示**: 「このゲームは Minecraft の Fabric 版を再現する。Mod API も Fabric な感じにする」。
+**スクショ**: 参照画像は **Fabric Loader に Mod を入れずに起動した画面**で示される（見た目はバニラと同じなので
+`evidence: reference` として扱う。Mod を入れた画面は従来どおり `research-assets/fabric-reference/` へ分離）。
+
+### 10.1 やること（仕様のみ。コードは書かない）
+
+| 対象 | 変更 | 根拠（Fabric Loader のソースで確認） |
+| :--- | :--- | :--- |
+| 依存の種類 | `optional` 1 種 → `recommends`（無い＝警告）＋ `suggests`（無い＝無視） | `ModDependency.Kind`: 両方 `soft=true`。`ModSolver`: RECOMMENDS は soft 節、SUGGESTS は default で無視 |
+| `conflicts` | 受理するが解決では無視（警告 1 行） | `ModDependency.Kind` に CONFLICTS（非推奨）。`ModSolver` は `TODO: soft negative dep?` で無視 |
+| `environment` | フィールドを足す（`*` / `client` / `server`、既定 `*`）。`server` は解決の外へ | `V1ModMetadataParser.readEnvironment`: 空・`*`=UNIVERSAL、`client`、`server`。除外は解決の前 |
+| 入口 | `entry` 1 本 → `entrypoints` の map（キー → モジュールの配列）。任意キーは警告して無視 | `fabric.mod.json` の `entrypoints`（`main` / `client` / 任意キー） |
+| カタログ | `requires` → `depends`（manifest と同じ語彙）。`environment` を足す（`server` は掲載不可） | Fabric にカタログは無い。語彙は manifest に合わせる |
+
+### 10.2 変えないこと
+
+解決の方式（決定的な段階処理。SAT にしない）・未知フィールドの**拒否**・権限（既定拒否）・**公式配布のみ**・
+`load_after`・`jars` と Mixin 無し・2 相ライフサイクル（権限待ちと導入の差し戻しのため `onLoad` / `onEnable` を保つ）。
+
+### 10.3 受入条件
+
+1. 上記が `mods.md`（§3.1・§4・§12.1・§15・§18）・`mods-dependency.md`（§3・§4・§6〜§8）・`mods-catalog.md`
+   （§3.2・§4・§6）・[ADR-0017](../adr/0017-library-mods-and-dependency-resolution.md)・研究 §6 に反映されている。
+2. 差異表（`mods-dependency.md` §8・研究 §6）が更新され、「第 2 段で寄せた」ことが分かる。
+3. `bun run check` と `bun run knip` が緑。

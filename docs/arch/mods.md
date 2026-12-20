@@ -71,12 +71,14 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
   "license": "MIT",                  // 任意
   "contact": { "homepage": "https://example.invalid" },  // 任意（カタログのリンク）
   "mod_type": "hybrid",              // data / script / hybrid
-  "entry": "index.js",               // script と hybrid で必須。data では書かない
+  "entrypoints": { "main": ["index.js"] },  // 入口。キー → モジュールの配列（Fabric と同じ形）
+  "environment": "*",                // * / client / server（既定は *。§4 の手順 2）
   "game_compatibility": { "min": "0.1.0", "max_exclusive": "1.0.0" },  // ゲーム本体の版
   "api_compatibility": "^1.0.0",     // Mod API の版（§12）
   "provides": ["example_api"],        // 自分が名乗る別名の id（§3.4）
   "depends": { "other_mod": "^2.0.0" },   // 必須の依存（版の範囲つき）
-  "optional": { "other_mod": "^2.0.0" },  // 任意の依存（無くても動く）
+  "recommends": { "other_mod": "^2.0.0" },  // 任意の依存（無くても動く。無いと警告）
+  "suggests": { "other_addon": "*" },      // さらに弱い任意（無くても警告しない。Fabric と同じで無視）
   "breaks": { "other_impl": "*" },    // 同時に入れると壊れる組み合わせ（§4）
   "load_after": ["other_mod"],       // 版に依存しない順序の制約
   "intercepts": ["screen:layout"],   // 変換器を使うイベント（§6。宣言が無いイベントは拒否）
@@ -85,8 +87,13 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
 }
 ```
 
-- **必須**: `schema_version` `id` `name` `version` `mod_type` `api_compatibility`。`script` と `hybrid` は `entry` も必須。
-- `depends`・`optional`・`breaks` は**同じ形**（id → 版の述語）。述語の文法は §12.1（Fabric と同じ範囲）。
+- **必須**: `schema_version` `id` `name` `version` `mod_type` `api_compatibility`。`script` と `hybrid` は
+  `entrypoints`（`main` か `client` に 1 本以上）も必須。`data` では書かない。
+- `depends`・`recommends`・`suggests`・`breaks` は**同じ形**（id → 版の述語）。述語の文法は §12.1（Fabric と同じ範囲）。
+- `recommends` が満たされないと**警告**、`suggests` は**無視**（Fabric と同じ挙動）。`conflicts` は**非推奨**で
+  受理するが解決では無視する（警告を 1 行出す。Fabric と同じ扱い）。
+- `environment` は `*` / `client` / `server`（既定は `*`）。このゲームはクライアントだけなので、`server` 宣言の
+  Mod は**読み込まない**（§4 の手順 2。失敗にも警告にもしない。Fabric と同じ）
 - 各フィールドの型・制約・違反時のコードは [`mods-dependency.md`](./mods-dependency.md) §3 の表が正本（この節は概要）。
 - `provides` は**自分が名乗る別名の id**。名乗った id は依存解決で「そこに居る」ものとして扱う（§3.4）。
 - `custom` は**名前空間つきの拡張**（例: `"custom": { "cubicworld:catalog": { ... } }`）。知らない名前空間は無視する。
@@ -143,7 +150,7 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
 1. **名乗る**: `provides` に別名の id を書く。利用側は `depends` にその id と版の範囲を書く。
    ```jsonc
    // ライブラリ側
-   { "id": "example_lib", "version": "1.4.0", "mod_type": "script", "entry": "index.js",
+   { "id": "example_lib", "version": "1.4.0", "mod_type": "script", "entrypoints": { "main": ["index.js"] },
      "provides": ["example_api"] }
    ```
    ```jsonc
@@ -158,8 +165,9 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
    const render = ctx.deps.require("example_api.render", "^1.4.0")
    ```
    - 公開できるのは**自分の名前空間だけ**（他人の API を横取りできない）。
-   - `deps.require` は、**宣言していない依存**なら例外にする（`depends` / `optional` に無い名前は掴めない）。
-   - `optional` の依存は `ctx.deps.peek(name)` で「あれば使う」ができる。
+   - `deps.require` は、**宣言していない依存**なら例外にする（`depends` / `recommends` に無い名前は掴めない。
+     `suggests` に書いても掴めるようにはならない — Fabric と同じく解決に影響しないため）。
+   - `recommends` の依存は `ctx.deps.peek(name)` で「あれば使う」ができる。
 3. **壊さない**: 版は semver。破壊的変更は**メジャー**を上げ、旧メジャーは**別名 id**（`example_api_v2` を足す形）で併存させ、
    メジャー 1 つ分は残す。公開済みの名前は消さず、非推奨の印を付ける（`api.register(name, version, value, { deprecated: true })`）。
 4. **順序を言える**: 依存ではないが先に読み込みたいときは `load_after` を使う（§4）。
@@ -195,12 +203,14 @@ ID は **`namespace:path`**。例: `cubicworld:graphics.fov`、`example_mod:my_s
 - 依存の解決は**次の順**で行います（Fabric の SAT 方式ではなく、こちらの決めた順序。詳細は
   [`mods-dependency.md`](./mods-dependency.md) §4）。
   1. 全部の manifest を検証する（`schema_version`・必須・未知フィールド・権限）。
-  2. `provides` を展開し、**id → 提供元**の表を作る（同じ id を 2 つが名乗ったら**衝突**）。
-  3. `depends` を満たす（版の範囲は §12.1）。満たせない Mod は**候補から外す**。
-  4. `breaks` を見て、**宣言した側**（`breaks` を書いた Mod）を**無効化**する（Fabric と同じ向き。相互なら両方）。
-     無効化で依存が崩れたら 2〜4 をやり直す。
-  5. `depends` + `load_after` でトポロジカルソートする（同着は ID の辞書順。同じ入力なら毎回同じ順序）。
-  6. `optional` が無いのは**警告だけ**で続行する（使う側は `deps.peek` で存在を確かめる）。
+  2. `environment` で除外する（`server` 宣言は解決の**外**へ出す。`failed` にしない。一覧にも出さない）。
+  3. `provides` を展開し、**id → 提供元**の表を作る（同じ id を 2 つが名乗ったら**衝突**）。
+  4. `depends` を満たす（版の範囲は §12.1）。満たせない Mod は**候補から外す**。
+  5. `breaks` を見て、**宣言した側**（`breaks` を書いた Mod）を**無効化**する（Fabric と同じ向き。相互なら両方）。
+     無効化で依存が崩れたら 3〜5 をやり直す。
+  6. `depends` + `load_after` でトポロジカルソートする（同着は ID の辞書順。同じ入力なら毎回同じ順序）。
+  7. `recommends` が無いのは**警告だけ**で続行する（使う側は `deps.peek` で存在を確かめる）。
+     `suggests` は無視（警告も出さない。Fabric と同じ）。`conflicts` は無視（非推奨の警告を 1 行）。
 - 循環・必須依存の不足・版の不一致はその Mod だけ無効にし、理由を出します。
 - **`breaks` も同じ扱い**です（全体を止めない）。止めるのは「コアの版が合わない」など、Mod 1 つで解決できない場合だけです。
 - 停止は `onDisable(ctx)`（購読解除・タスク停止）→ 登録の解除 → `onUnload(ctx)`（アンインストール時のみ）。
@@ -543,7 +553,7 @@ interface SettingDefinition {
 
 ### 12.1 版の範囲の文法
 
-`depends`・`optional`・`breaks`・`api_compatibility`・`deps.require` の範囲は、**同じ文法**で書きます
+`depends`・`recommends`・`suggests`・`breaks`・`api_compatibility`・`deps.require` の範囲は、**同じ文法**で書きます
 （Fabric の `VersionPredicateParser` と同じ範囲に限定。[ADR-0017](../adr/0017-library-mods-and-dependency-resolution.md)）。
 
 | 書き方 | 意味 |
@@ -646,9 +656,7 @@ export default {
 - Entity / World の API — ワールド仕様が決まるまで**約束しない**（受領仕様 §21 と同じ判断）
 - **ネストした Mod**（Fabric の `jars`。Mod の中に別の Mod を同梱する）— ライブラリ Mod の成立には不要。
   配布が公式のみなので、同梱の利点が小さい（[ADR-0017](../adr/0017-library-mods-and-dependency-resolution.md) の代替案）
-- **クライアント / サーバーの区別**（Fabric の `environment`）— ブラウザだけで動くので、区別する相手が居ない。
-  将来サーバーを持つなら、そのときに `environment` を足す
-- **複数の入口**（Fabric の `entrypoints` の任意キー）— JS では `entry` 1 本とフックで足りる。
+- **`entrypoints` の任意キーでクラスを配る**（Fabric の API 暴露の仕方）— キー自体は受理するが**警告して無視**する。
   他の Mod に呼ばれる口は `api` レジストリ（§3.4）で作る
 
 必要になった時点で新しい ADR を足します（[ADR-0007](../adr/0007-mod-ready-core.md) 決定 10）。
@@ -706,7 +714,7 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
 | 場所 | 出すもの |
 | :--- | :--- |
 | 一覧の 1 行 | 名前・作者（[`authors`](./mods-dependency.md) の先頭 1 人と、ほかが居れば「ほか N 人」）・版・対応 API・サイズ・状態（未導入 / 導入済み / **更新あり**） |
-| 詳細 | 説明・**提供する別名**（`provides`）・**要求する依存**（`requires`）・足される画面・足される設定の数と主なもの・**要求する権限**・スクリーンショット・更新日・SHA-256 |
+| 詳細 | 説明・**提供する別名**（`provides`）・**要求する依存**（`depends`）・足される画面・足される設定の数と主なもの・**要求する権限**・スクリーンショット・更新日・SHA-256 |
 | 「インストール」 | 権限の一覧を出して同意を取る（同意しないと押せない） |
 
 - **入れる前に中身が分かること**を、この画面の第一の役割にします。サンドボックスが無いので、
@@ -721,12 +729,12 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
 3. **§3.2 の検査**（パス・シンボリックリンク・上限・圧縮率）。
 4. manifest を **§3.1 の規則**で検証（知らないフィールドは拒否）。
 5. `api_compatibility` と `game_compatibility` を判定する。
-6. 依存が足りなければ「一緒に入れる」確認を出す（足りない相手はカタログの `requires` から先に出し、
-   最終的な判定は ZIP の `depends` で行う。カタログは**写し**）。`optional` は入れなくても動く。
+6. 依存が足りなければ「一緒に入れる」確認を出す（足りない相手はカタログの `depends` から先に出し、
+   最終的な判定は ZIP の `depends` で行う。カタログは**写し**）。`recommends` は入れなくても動く。
 7. `files` と `mods` に書く（**1 つのトランザクション**。途中で失敗したら何も残さない）。
 8. `onLoad` → `onEnable`（§4）。失敗したら 7 を取り消して理由を出す。
 9. **カタログの写しと manifest が違えば中止**し、「表示と中身が違う」と警告する。
-   比べるのは `id`・`version`・`api_compatibility`・`permissions`・`requires`（表示は写し、正は ZIP の中）。
+   比べるのは `id`・`version`・`api_compatibility`・`environment`・`permissions`・`depends`（表示は写し、正は ZIP の中）。
 
 - **自動更新はしない。** 版が上がっていたら「更新あり」を出し、押したときだけ入れ替える。
   更新でも Mod のデータ（`<modid>:*`）は残す。
@@ -744,7 +752,7 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
 
 ```jsonc
 {
-  "schema_version": 2,                     // 2 で `authors`・`provides`・`requires` を足した
+  "schema_version": 2,                     // 2 で `authors`・`provides`・`depends` を足した
   "updated_at": "2026-11-30T00:00:00Z",
   "mods": [
     {
@@ -753,9 +761,10 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
       "authors": ["Example Developer"],        // 1〜8 人。単数の `author` は受けない
       "version": "1.2.0",
       "api_compatibility": "^1.0.0",
+      "environment": "*",                    // * か client。server 宣言の Mod は掲載できない
       "game_compatibility": { "min": "0.1.0", "max_exclusive": "1.0.0" },
       "provides": ["example_api"],             // 名乗る別名（§3.4）。表示専用
-      "requires": { "example_lib": "^1.4.0" },  // `depends` の写し。表示専用
+      "depends": { "example_lib": "^1.4.0" },   // ZIP 内 manifest の `depends` の写し。表示専用
       "description": { "en": "Adds gamma control.", "ja": "ガンマを調整できるようにします。" },
       "adds": { "screens": ["example_mod:settings"], "settings": 3 },
       "permissions": ["settings.define", "ui.custom", "storage"],
@@ -772,7 +781,7 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
 | 区分 | キー |
 | :--- | :--- |
 | 必須 | `id` `name` `authors` `version` `api_compatibility` `description.en` `permissions` `size` `download` `sha256` `updated_at` |
-| 任意 | `game_compatibility` `provides` `requires` `description.ja` `adds` `icon` |
+| 任意 | `game_compatibility` `environment` `provides` `depends` `description.ja` `adds` `icon` |
 
 - `authors` は**配列だけ**（manifest の `author` は別名で受けますが、カタログは 1 つの形に揃える）。
 - **版の移行**: `schema_version` は **2**。クライアントは 1 と 2 を読み、1 のときは `author`（単数）を
@@ -780,8 +789,9 @@ Options > **Mods...** > **「配布されている Mod」タブ**（画面は §
 - アプリとカタログは同じオリジンに一緒に置くので（§18.5）、ずれるのは「カタログだけ先に更新した」ときだけです。
 - **載せないもの**: `breaks`（組み合わせの判定は導入時。一覧で脅す形にしない）、`contact`・`custom`（画面に出さない）、
   `network` / `files` の権限（要求する Mod は掲載できない。§18.1）。
-- `requires` と `provides` は**表示専用の写し**。判定は必ず ZIP の manifest で行う（§18.2 の 6・9）。
-- 上限: `mods` は 500 件、カタログ全体は 1 MiB、`requires` は 64 件、`provides` は 8 件、`description` の各言語 200 文字。
+- `depends` と `provides` は**表示専用の写し**。判定は必ず ZIP の manifest で行う（§18.2 の 6・9）。
+- 上限: `mods` は 500 件、カタログ全体は 1 MiB、`depends` は 64 件、`provides` は 8 件、`description` の各言語 200 文字。
+  `environment` は `*` か `client`（`server` 宣言の Mod は掲載できない — このゲームでは動かないため）。
 - `sha256` は 64 桁の小文字 16 進。`download` は相対パスか `https`（`http` は拒否）。
 
 - **知らないキーは無視**します（§3.1 の manifest とは逆）。カタログは運営が先に更新するので、

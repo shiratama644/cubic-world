@@ -9,7 +9,7 @@
 
 1. 版の文字列（semver の部分集合）と、その比較
 2. 版の範囲（述語）の文法と評価
-3. 依存の解決（`provides`・`depends`・`optional`・`breaks`・`load_after`）の決定手順と失敗時の扱い
+3. 依存の解決（`provides`・`depends`・`recommends`・`suggests`・`breaks`・`load_after`）の決定手順と失敗時の扱い
 4. ライブラリ Mod が API を配るための `api` / `deps` の契約
 
 ---
@@ -53,7 +53,7 @@ build    = 識別子（ "." 区切り、1〜8 個）。識別子は [0-9A-Za-z-]
 
 ## 2. 版の範囲（述語）
 
-`depends`・`optional`・`breaks`・`api_compatibility`・`deps.require` は**同じ文法**です。
+`depends`・`recommends`・`suggests`・`breaks`・`api_compatibility`・`deps.require` は**同じ文法**です。
 `game_compatibility` だけは形が違います（`{ "min": "0.1.0", "max_exclusive": "1.0.0" }`。v1 のまま。§9）。
 
 ### 2.1 文法
@@ -133,7 +133,7 @@ exact      = version
 | `name` | `text` | 必須 | 1〜64 文字 | `MANIFEST_FIELD` |
 | `version` | `version` | 必須 | 64 文字以内 | `MANIFEST_VERSION` |
 | `mod_type` | 列挙 | 必須 | `data` / `script` / `hybrid` | `MANIFEST_FIELD` |
-| `entry` | `path` | `script`・`hybrid` で必須 | `data` では書かない（書いたらエラー） | `MANIFEST_ENTRY` |
+| `entrypoints` | オブジェクト（キー → `path` の配列） | `script`・`hybrid` で必須（`main` か `client` に 1〜8 本） | キーは `main` / `client` 以外も受理するが**警告して無視**（`ENTRYPOINTS_UNKNOWN`）。`data` では書かない。各配列は重複不可。`main` と `client` は同じタイミングで呼ぶ（クライアント専用のため） | `MANIFEST_ENTRY` |
 | `api_compatibility` | `range` | 必須 | 例 `^1.0.0` | `DEP_RANGE_SYNTAX` |
 | `game_compatibility` | オブジェクト | 任意 | `{min, max_exclusive}`。両方 `version`。`min < max_exclusive` | `MANIFEST_FIELD` |
 | `description` | `text` | 任意 | 1〜500 文字 | `MANIFEST_FIELD` |
@@ -144,7 +144,10 @@ exact      = version
 | `icon` | `path` | 任意 | PNG のみ。128 KiB 以内。`assets` に含まれること | `MANIFEST_FIELD` |
 | `provides` | 配列（`id`） | 任意 | 0〜8 件。重複不可。自分の `id` と同じ値は不可 | `MANIFEST_FIELD` |
 | `depends` | オブジェクト（`id` → `range`） | 任意 | 0〜64 件。キーは `id`。自分自身は不可 | `DEP_SELF` |
-| `optional` | オブジェクト（`id` → `range`） | 任意 | 同上。`depends` と同じ id を両方には書けない | `MANIFEST_FIELD` |
+| `recommends` | オブジェクト（`id` → `range`） | 任意 | 同上。`depends` と同じ id を両方には書けない。満たされないと**警告**（`RECOMMENDS_MISSING`） | `MANIFEST_FIELD` |
+| `suggests` | オブジェクト（`id` → `range`） | 任意 | 同上。満たされなくても**警告しない**（解決では無視。Fabric と同じ） | `MANIFEST_FIELD` |
+| `conflicts` | オブジェクト（`id` → `range`） | 任意 | **非推奨**。受理するが解決では無視（`CONFLICTS_DEPRECATED` の警告）。`breaks` を使う | `MANIFEST_FIELD` |
+| `environment` | 列挙 | 任意 | `*` / `client` / `server`。既定は `*`。空文字列は `*` と同じ（Fabric と同じ）。`server` は解決の外へ出す（§4.2 手順 2） | `MANIFEST_FIELD` |
 | `breaks` | オブジェクト（`id` → `range`） | 任意 | 同上。自分自身は不可（自分を壊す宣言は無意味） | `MANIFEST_FIELD` |
 | `load_after` | 配列（`id`） | 任意 | 0〜32 件。重複は除く。自分自身は不可 | `MANIFEST_FIELD` |
 | `intercepts` | 配列（イベント名） | 任意 | v1 のまま（§6） | `MANIFEST_FIELD` |
@@ -188,25 +191,30 @@ exact      = version
 ### 4.2 手順（この順で、各段は前の段の結果だけを見る）
 
 1. **manifest の検証**: §3 の規則で全件を検証。落ちた Mod は `failed`（理由 `MANIFEST_*`）。
-2. **id の重複**: 同じ `id` が 2 つ以上 → **その id の全員**を `failed`（`DUPLICATE_ID`）。
-3. **`provides` の展開**: 生き残りから `providedIds` を作る。
+2. **`environment` の除外**: `server` 宣言の Mod は解決の**外**へ出す。`failed` にも警告にもしない（Fabric と同じ）。
+   一覧にも出さず、コンソールへ 1 行だけ出す。除外された Mod に `depends` した Mod は**普通に** `DEPENDENCY_MISSING` になる
+   （Fabric の schema 2 以上と同じ。schema 0〜1 向けの「依存を弱める」工作はしない）。
+3. **id の重複**: 同じ `id` が 2 つ以上 → **その id の全員**を `failed`（`DUPLICATE_ID`）。
+4. **`provides` の展開**: 生き残りから `providedIds` を作る。
    - 2 つ以上が同じ id を名乗ったら、**名乗った側を全員** `failed`（`PROVIDES_CONFLICT`）。
    - 実在する `id` と同じなら、**実物を優先**し、名乗りは無視（`PROVIDES_SHADOWED` の警告。Mod は動く）。
-4. **`depends` の充足**: 生き残りについて、`depends` の各項を「`providedIds` か実在の `id`」で引き、版の範囲を満たすかを見る。
+5. **`depends` の充足**: 生き残りについて、`depends` の各項を「`providedIds` か実在の `id`」で引き、版の範囲を満たすかを見る。
    - 見つからない → `failed`（`DEPENDENCY_MISSING`）。
    - 見つかったが版が合わない → `failed`（`DEP_VERSION`。範囲と実際の版を detail に出す）。
    - **連鎖**: 落ちた Mod に依存していた Mod も落ちる。**変化が無くなるまで繰り返す**（1 周ごとに固定した順で評価するので、結果は入力の並びに依らない）。
-5. **`breaks` の評価**: 生き残りについて、`breaks` の各項を引く。
+6. **`breaks` の評価**: 生き残りについて、`breaks` の各項を引く。
    - 相手が生きていて版が合う → **宣言した側**（`breaks` を書いた Mod）を `failed`（`BREAKS_CONFLICT`）。
    - 相互に `breaks` している（A が B、B が A）→ **両方** `failed`。
-   - ここで落ちた Mod がいたら、**4 に戻る**（依存の連鎖をやり直す）。落ちる Mod は増える一方なので必ず止まりますが、
+   - ここで落ちた Mod がいたら、**5 に戻る**（依存の連鎖をやり直す）。落ちる Mod は増える一方なので必ず止まりますが、
      念のため上限を「Mod の数 + 1」回とし、超えたら `DEP_UNSTABLE`（内部エラーとして報告）。
-6. **順序の決定**: 生き残りについて、`depends` と `load_after` の辺で**トポロジカルソート**する。
+7. **順序の決定**: 生き残りについて、`depends` と `load_after` の辺で**トポロジカルソート**する。
    - 辺の向きは「依存する側が後」。
    - 同時に並べられる候補が複数あるときは **`id` の昇順**（`<` で比べる。ロケール非依存）。
    - `load_after` の相手が居ない（任意の相手）→ **辺を捨てて警告**（`LOAD_AFTER_MISSING`）。
    - 循環 → **その循環に入っている Mod を全員** `failed`（`DEP_CYCLE`。循環の id を detail に並べる）。
-7. **任意依存と権限**: `optional` の相手が居ないのは**警告だけ**（`OPTIONAL_MISSING`）。`permissions` の承認待ちは `waiting_permissions`（他は動く）。
+8. **soft な依存と権限**: `recommends` の相手が居ない／版が合わないのは**警告だけ**（`RECOMMENDS_MISSING`。Mod は動く。
+   使う側は `deps.peek` で存在を確かめる）。`suggests` は**無視**（警告も出さない。Fabric と同じ）。
+   `conflicts` は**無視**（`CONFLICTS_DEPRECATED` の警告だけ）。`permissions` の承認待ちは `waiting_permissions`（他は動く）。
 
 ### 4.3 決定性の約束
 
@@ -254,7 +262,7 @@ segment = ^[a-z][a-z0-9_]*$（2〜32 文字）
 | `api.list()` | 公開されている API の一覧（`name`・`version`・`owner`・`deprecated`） | — |
 
 - `require` の `range` は §2 の文法。省略時は `*`（推奨しない。警告を 1 回出す）。
-- **宣言が無い名前は掴めない**（`depends` か `optional` に名前空間を持つ id が必要）。これで「勝手に他人の API を使う」ことを防ぐ。
+- **宣言が無い名前は掴めない**（`depends` か `recommends` に名前空間を持つ id が必要）。これで「勝手に他人の API を使う」ことを防ぐ。
 - `deprecated: true` の API を `require` したら、**1 回だけ**警告を出す（動く）。
 
 ### 5.3 ライフサイクル上の制約
@@ -292,7 +300,7 @@ segment = ^[a-z][a-z0-9_]*$（2〜32 文字）
 | `MANIFEST_FIELD` | manifest | `failed` | 「項目名」の値が不正です |
 | `MANIFEST_UNKNOWN` | manifest | `failed` | 知らない項目「名前」があります |
 | `MANIFEST_TOO_LARGE` | manifest | `failed` | manifest が大きすぎます |
-| `MANIFEST_ENTRY` | manifest | `failed` | `entry` の指定が不正です |
+| `MANIFEST_ENTRY` | manifest | `failed` | `entrypoints` の指定が不正です |
 | `DUPLICATE_ID` | 解決 2 | `failed` | 同じ id の Mod が 2 つ以上あります |
 | `PROVIDES_CONFLICT` | 解決 3 | `failed` | 別名「id」を 2 つ以上の Mod が名乗っています |
 | `PROVIDES_SHADOWED` | 解決 3 | `enabled`（警告） | 別名「id」は実在の Mod に譲りました |
@@ -303,7 +311,9 @@ segment = ^[a-z][a-z0-9_]*$（2〜32 文字）
 | `DEP_RANGE_SYNTAX` | 解決 1 | `failed` | 版の範囲「...」が読めません（項目 n、m 文字目） |
 | `DEP_UNSTABLE` | 解決 5 | `failed` | 依存の解決が安定しません（内部エラー。詳細を添えて報告） |
 | `BREAKS_CONFLICT` | 解決 5 | `failed`（宣言側） | 「id」と同時に使えません |
-| `OPTIONAL_MISSING` | 解決 7 | `enabled`（警告） | 任意の依存「id」は見つかりません |
+| `RECOMMENDS_MISSING` | 解決 8 | `enabled`（警告） | 推奨の依存「id」は見つかりません（版が合わないときも） |
+| `CONFLICTS_DEPRECATED` | 解決 8 | `enabled`（警告） | `conflicts` は非推奨です。`breaks` を使ってください |
+| `ENTRYPOINTS_UNKNOWN` | manifest | `enabled`（警告） | `entrypoints` のキー「名前」はこのゲームでは使いません |
 | `LOAD_AFTER_MISSING` | 解決 6 | `enabled`（警告） | `load_after` の「id」は居ません |
 | `API_VERSION_MISMATCH` | `require` / 解決 1 | `failed` | API「名前」は「範囲」が必要ですが、版は「実際」です |
 | `CONFLICT` | `register` | `failed` | 名前「名前」は既に登録されています |
@@ -381,6 +391,10 @@ segment = ^[a-z][a-z0-9_]*$（2〜32 文字）
 | S10 | `a: load_after b`、`b` なし | `a` は `enabled`（`LOAD_AFTER_MISSING` の警告） |
 | S11 | `a` と `b` が独立、`b` を先に発見 | `order = [a, b]`（id の昇順。発見順に依らない） |
 | S12 | `a: depends b`、`b` が循環で `failed` | `a` は `failed`（`DEPENDENCY_MISSING`） |
+| S13 | `a: recommends b`、`b` なし | `a` は `enabled`（`RECOMMENDS_MISSING` の警告）、`order = [a]` |
+| S14 | `a: suggests b`、`b` なし | `a` は `enabled`。`issues` に何も入らない |
+| S15 | `a: environment server`、`b: depends a` | `a` は解決の外（一覧にも出ない）、`b` は `failed`（`DEPENDENCY_MISSING`） |
+| S16 | `a: conflicts b: *`、`b` あり | 両方 `enabled`（`a` に `CONFLICTS_DEPRECATED` の警告だけ） |
 
 ### 7.4 API のシナリオ
 
@@ -405,12 +419,12 @@ segment = ^[a-z][a-z0-9_]*$（2〜32 文字）
 | 解決の方式 | SAT（充足可能かを解く） | 段階的な除去＋トポロジカルソート | 結果を**決定的**にし、理由を 1 つに絞る（[ADR-0017](../adr/0017-library-mods-and-dependency-resolution.md)） |
 | 依存の失敗 | 起動しない | **その Mod だけ**無効 | アプリは落とさない（§11） |
 | 未知フィールド | 警告して無視 | **拒否** | 綴り間違いを黙って捨てない |
-| `recommends` / `suggests` | 2 種 | `optional` 1 種 | 意味の差が利用者に伝わらない |
-| `environment` | あり（`*`/client/server） | なし | ブラウザだけで動く |
+| `recommends` / `suggests` | 2 種（soft） | **同じ 2 種**（無くても動く。`recommends` は警告・`suggests` は無視） | Fabric の語彙に寄せた（第 2 段） |
+| `environment` | あり（`*`/client/server） | **あり**（同じ値。`server` は解決の外へ出す） | Fabric の語彙に寄せた（第 2 段） |
 | `jars`（ネスト） | あり | なし | ライブラリ Mod の成立に不要 |
-| `entrypoints` の任意キー | あり | なし（`api` で配る） | JS では入口 1 本で足りる |
+| `entrypoints` | キー → クラスの配列。任意キーも使える | **キー → モジュールの配列**。任意キーは警告して無視 | Fabric の形に寄せた（第 2 段）。API を配る口は `api` レジストリ |
 | `mixins` / `accessWidener` | あり | なし | バイトコードを書き換えない |
-| `conflicts` | 非推奨で残る | なし（`breaks` のみ） | 否定の意味を 1 つに |
+| `conflicts` | 非推奨で残る（解決では無視） | **同じ**（受理して無視。警告を 1 行） | Fabric と同じ扱い（第 2 段） |
 | `breaks` の向き | 書いた側が動かない | **同じ** | 迷わない |
 | 範囲の `^0.x` | `^0.3.1` は `<1.0.0`（メジャー境界） | **同じ**（`^0.3.1` は `<1.0.0`） | npm の「0 の特例」は入れない。メジャーで区切る方が説明しやすい |
 | 範囲の pre | 除外の規則あり | 単純比較（除外しない） | 述語を小さく保つ。pre を配るときは明示する |

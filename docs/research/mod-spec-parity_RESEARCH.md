@@ -114,13 +114,15 @@ Mod Menu の manifest（抜粋）:
 | D5 | 解決の失敗時の扱い | 解決全体が失敗（起動しない） | 「その Mod だけ無効化」（§11） | B | **こちらを維持**（理由を明記） |
 | D6 | 読み込み順 | 優先度で並ぶ（依存は順序を保証しない） | `depends` + `load_after` | B | **こちらを維持し、規則を明文化**（循環はエラー） |
 | D7 | 未知フィールド | **警告して読み飛ばす** | **拒否** | B | **こちらを維持**（綴り間違いを黙って無視しない） |
-| D8 | 任意依存の種類 | `recommends` と `suggests` の 2 種 | `optional` 1 種 | C | **維持**（`optional` を recommends 相当と定義。suggests は作らない） |
-| D9 | 環境（`environment`） | `*`/client/server | ブラウザのみ（client 固定） | C | **維持**（フィールドを作らない。§15 に理由） |
+| D8 | 任意依存の種類 | `recommends` と `suggests` の 2 種（soft） | **同じ 2 種** | C | **採用（第 2 段）**（`recommends` 無い＝警告・`suggests` は無視。`ModDependency.Kind` と `ModSolver` の挙動どおり。詳細仕様 §4.2 手順 8） |
+| D9 | 環境（`environment`） | `*`/client/server | **同じ**（`server` は解決の外へ出す） | C | **採用（第 2 段）**（フィールドを足した。`V1ModMetadataParser.readEnvironment` と同じ値・既定 `*`） |
 | D10 | ネストした Mod（`jars`） | あり | 無い | C | **見送り**（T31 の後続。§7 の「決めない」） |
 | D11 | 表示用メタデータ | `authors`・`contributors`・`contact`・`icon`・`custom` | `author` 1 つ・`assets` | C | **一部採用**（`contact` と `custom`。作者は `authors` 配列にする） |
 | D12 | 権限 | 無し（全部信頼） | 宣言＋既定拒否 | C | **維持**（[ADR-0012](../adr/0012-two-tier-mod-trust.md)） |
 | D13 | 配布 | どこからでも | 公式のみ | C | **維持**（[ADR-0014](../adr/0014-official-mod-catalog.md)） |
 | D14 | Mixin・Access Wideners | あり | 無い（JS） | C | **維持**（バイトコードを書き換えない。§15） |
+| D15 | 非推奨の `conflicts` | 受理するが解決では無視 | **同じ**（受理して無視。警告 1 行） | C | **採用（第 2 段）**（`ModSolver` は `TODO: soft negative dep?` で無視） |
+| D16 | `entrypoints` の map 形 | キー → 配列。任意キーも使える | **同じ形**（任意キーは警告して無視） | C | **採用（第 2 段）**（`entry` 1 本から置き換え。API を配る口は `api` レジストリのまま） |
 
 ## 7. ライブラリ Mod を成立させる 4 点（今回の結論）
 

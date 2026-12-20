@@ -66,7 +66,8 @@
 | `id` | `mods-dependency.md` §3.1 の `id` の規則。予約 id（`cubicworld` ほか）は不可 | 捨てる |
 | `version` | `mods-dependency.md` §1 の版 | 捨てる |
 | `api_compatibility` | 範囲の文法（§2） | 捨てる |
-| `requires` | id → 範囲。64 件以内 | 捨てる |
+| `depends` | id → 範囲。64 件以内 | 捨てる |
+| `environment` | `*` か `client`。`server` 宣言の Mod は掲載できない（動かないため） | 捨てる（`CATALOG_ENTRY_INVALID`） |
 | `provides` | id の配列。8 件以内 | 捨てる |
 | `sha256` | 64 桁の小文字 16 進 | 捨てる |
 | `download` | 相対パス（`/mods/...`）か `https` | 捨てる |
@@ -107,7 +108,7 @@
 1. 名前・版・作者（全員）・更新日
 2. 説明（`description` の現在の言語。無ければ `en`）
 3. **要求する権限**（後述の危険度の印つき。`network` / `files` はここに出る前に掲載から外れている）
-4. **要求する依存**（`requires`。それぞれ「導入済み / 未導入 / 版が違う」を添える）
+4. **要求する依存**（`depends`。それぞれ「導入済み / 未導入 / 版が違う」を添える）
 5. **提供する別名**（`provides`）
 6. 足される画面・設定の数と主なもの（`adds`）
 7. 対応 API・対応ゲーム版・SHA-256（先頭 12 文字＋コピー）・サイズ
@@ -177,12 +178,12 @@
 | 段 | 何をする | 失敗したとき |
 | :--- | :--- | :--- |
 | 1 | カタログの項目を読む（写しを使う。取得中なら待つ） | `INSTALL_ABORTED` |
-| 2 | **依存を閉じる**（足りない `requires` を候補に出す。§6.2） | `INSTALL_DEPENDENCY_UNRESOLVED` |
+| 2 | **依存を閉じる**（足りない `depends` を候補に出す。§6.2） | `INSTALL_DEPENDENCY_UNRESOLVED` |
 | 3 | 権限の同意を確かめる（足りなければ同意の画面。§5） | `INSTALL_CONSENT_REQUIRED` |
 | 4 | ZIP を取る（10 秒で中断。`Content-Length` が `size` と違えば捨てる） | `INSTALL_NOT_FOUND` / `INSTALL_ABORTED` |
 | 5 | **SHA-256 を照合**する | `INSTALL_HASH_MISMATCH` |
 | 6 | ZIP の安全な展開（§3.2 の検査。パス・シンボリックリンク・上限・圧縮率） | `INSTALL_UNSAFE_ARCHIVE` |
-| 7 | manifest を検証し、**写しと一致**するか見る（`id`・`version`・`api_compatibility`・`permissions`・`requires`） | `INSTALL_MANIFEST_MISMATCH` |
+| 7 | manifest を検証し、**写しと一致**するか見る（`id`・`version`・`api_compatibility`・`environment`・`permissions`・`depends`） | `INSTALL_MANIFEST_MISMATCH` |
 | 8 | `files` と `mods` を**1 つのトランザクション**で書く | `INSTALL_STORAGE_FULL` |
 | 9 | `onLoad` → 確定 → `onEnable`（§4）。失敗したら 8 を取り消す | `INSTALL_ROLLED_BACK` |
 
@@ -196,9 +197,9 @@
 
 ### 6.2 依存を閉じる（「一緒に入れる」）
 
-1. 対象の `requires` を、カタログと導入済みの両方から引く（`provides` の別名も使う）。
+1. 対象の `depends` を、カタログと導入済みの両方から引く（`provides` の別名も使う）。
 2. 足りないものは、**カタログから**候補を出す（版の範囲を満たす最新を 1 つ）。
-3. 候補の `requires` も同じように引き、**閉じるまで繰り返す**（最大 8 件。超えたら中止）。
+3. 候補の `depends` も同じように引き、**閉じるまで繰り返す**（最大 8 件。超えたら中止）。
 4. 満たせない依存があれば、導入を中止し、**どの id のどの範囲が足りないか**を出す。
 5. 循環は不可（依存の解決と同じ規則。`mods-dependency.md` §4.2）。
 6. 一緒に入る Mod も**それぞれ同意**を取る（1 画面にまとめて出す。個別にチェックする）。
