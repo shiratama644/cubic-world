@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process"
 import { checkAgents } from "./check-agents.ts"
+import { checkContent } from "./check-content.ts"
 import { checkLinks } from "./check-doc-links.ts"
 import { checkFunctionLength } from "./check-function-length.ts"
 import { checkIndex } from "./check-index.ts"
@@ -11,6 +12,7 @@ export type Gate = [name: string, run: () => number]
 /** 検証の正本。順序は表示どおりで、失敗した所で止める。 */
 export const gates: Gate[] = [
   ["内部リンク", checkLinks],
+  ["内容（YAML）", checkContent],
   ["Mermaid 宣言", checkMermaid],
   ["日本語・英語ゲート", () => checkLanguage()],
   ["AGENTS.md", checkAgents],

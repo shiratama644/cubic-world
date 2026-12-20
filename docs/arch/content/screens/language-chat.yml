@@ -1,0 +1,20 @@
+# 内蔵パック — 画面 / language-chat
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+screens:
+  - id: options_language
+    name: { en: "Language", ja: "言語" }
+    when: "タイトル画面の言語アイコン、または Options > Language..."
+    layout:
+      list: "言語名を 1 列で並べる。1.21.11 で検索欄が付いた"
+      footer: "Done"
+    rows: [language.language]
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Language）と 25w44a の変更点"
+
+  - id: options_chat
+    name: { en: "Chat Settings", ja: "チャット設定" }
+    when: "Options > Chat Settings..."
+    rows: [chat.chat, chat.colors, chat.webLinks, chat.promptOnLinks, chat.textOpacity, chat.backgroundOpacity, chat.textSize, chat.lineSpacing, chat.delay, chat.width, chat.focusedHeight, chat.unfocusedHeight, accessibility.narrator, chat.commandSuggestions, chat.hideMatchedNames, chat.reducedDebugInfo, chat.onlyShowSecureChat, chat.saveUnsentChats]
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Chat Settings）"

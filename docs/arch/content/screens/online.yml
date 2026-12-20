@@ -1,0 +1,31 @@
+# 内蔵パック — 画面 / online
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+screens:
+  - id: options_online
+    name: { en: "Online", ja: "オンライン" }
+    when: "タイトル画面の Options > Online...（ワールド内の Options には出ない）"
+    rows: [online.allowServerListings, online.realmsNewsInvites]
+    notes:
+      - "1.21.11 の Online は Allow Server Listings と News & Invites だけ（フレンド関係の 3 項目は 26.2 で追加）"
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Online と §History。Allow Server Listings と News & Invites は 1.21 で追加）"
+
+  - id: options_telemetry
+    name: { en: "Telemetry Data", ja: "テレメトリ" }
+    when: "Options > Telemetry Data..."
+    rows: [telemetry.dataCollection]
+    notes:
+      - "このゲームはデータを送らないため、画面は作らず README で明示する（status: 対象外）"
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Telemetry Data）"
+
+  - id: options_credits
+    name: { en: "Credits & Attribution", ja: "クレジット" }
+    when: "Options > Credits & Attribution..."
+    buttons:
+      - { id: credits, label: { en: "Credits", ja: "クレジット" }, status: 保留 }
+      - { id: attribution, label: { en: "Attribution", ja: "帰属" }, status: 対象外, reason: "外部サイトへのリンクを持たない" }
+      - { id: licensing, label: { en: "Licensing", ja: "ライセンス" }, status: 保留, reason: "依存のライセンス一覧を出す（準備中）" }
+    verify: 確認済み
+    source: "minecraft.wiki/w/Options（Credits & Attribution）"

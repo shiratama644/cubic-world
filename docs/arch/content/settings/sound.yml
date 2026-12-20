@@ -1,0 +1,145 @@
+# 内蔵パック — 設定 / sound
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+settings:
+  sound.master:
+    label: { en: "Master Volume", ja: "全体の音量" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    unit: percent
+    status: 保留
+    reason: "音をまだ鳴らしていない（項目と保存だけ先に用意する）"
+    verify: 確認済み
+
+  sound.music:
+    label: { en: "Music", ja: "音楽" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.jukeboxNoteBlocks:
+    label: { en: "Jukebox/Note Blocks", ja: "ジュークボックスと音符ブロック" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.weather:
+    label: { en: "Weather", ja: "天候" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.blocks:
+    label: { en: "Blocks", ja: "ブロック" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.hostileMobs:
+    label: { en: "Hostile Mobs", ja: "敵対モブ" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.friendlyMobs:
+    label: { en: "Friendly Mobs", ja: "友好モブ" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.players:
+    label: { en: "Players", ja: "プレイヤー" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.ambient:
+    label: { en: "Ambient/Environment", ja: "環境音" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.voice:
+    label: { en: "Voice/Speech", ja: "音声" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.ui:
+    label: { en: "UI", ja: "UI" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  sound.device:
+    label: { en: "Device", ja: "出力デバイス" }
+    type: enum
+    values: [System Default]
+    default: System Default
+    status: 対象外
+    reason: "ブラウザが音声デバイスを選ばせない（setSinkId は権限と対応が限られる）"
+    verify: 確認済み
+
+  sound.closedCaptions:
+    label: { en: "Closed Captions", ja: "字幕" }
+    type: bool
+    default: false
+    status: 保留
+    verify: 確認済み
+
+  sound.directionalAudio:
+    label: { en: "Directional Audio", ja: "定位オーディオ" }
+    type: bool
+    default: false
+    status: 保留
+    reason: "Web Audio の HRTF を使えば実装できるため対象外にはしない"
+    verify: 確認済み
+
+  sound.musicFrequency:
+    label: { en: "Music Frequency", ja: "音楽の頻度" }
+    type: enum
+    values: [Default, Frequent, Constant]
+    default: Default
+    status: 保留
+    verify: 確認済み
+
+  sound.musicToast:
+    label: { en: "Music Toast", ja: "曲名の表示" }
+    type: enum
+    values: [Never, PauseMenu, PauseMenuAndToast]
+    default: Never
+    note: "1.21.11 で Show Music Toast から改名し、3 状態になった"
+    status: 保留
+    verify: 確認済み

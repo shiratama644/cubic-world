@@ -1,0 +1,48 @@
+# cubic-world の画面仕様（索引）
+#
+# 中身は docs/arch/content/ に分割した内蔵パックにある。このファイルは入口だけで、内容を持たない。
+# 読み込む順序は content/pack.json の files が正本（チェックは scripts/check-content.ts）。
+#
+# 読み方（実装時も同じ）:
+#   1. content/pack.json を読み、files を順に読む
+#   2. settings は ID をキーにマージする（重複はエラー）
+#   3. screens は ID でまとめる（並び順は意味を持たない。行の順序は各画面の rows が正本）
+#   4. 画面は「パック形式」で書く。columns / fill / slot / span で配置を表し、
+#      ローダーが ScreenSpec へコンパイルする（ADR-0008。layout は仕様メモで実行時は捨てる）
+#   5. essential / additions / build_order はそのまま使う
+#
+# status の意味
+#   実装      このゲームで作る（値が実際にゲームへ効く）
+#   保留      項目は出すが、効かせるのは後（disabled にして理由を表示する）
+#   対象外    Minecraft 固有でこのゲームには存在しない（出さない。理由を書く）
+# verify の意味
+#   確認済み  1.21.11 の仕様として一次情報で確認した
+#   未確認    1.21.11 に存在するか、または既定値を確認できていない（実機確認が要る）
+#   後発      Minecraft 1.21.11 より後に追加された項目（参考として残す）
+
+pack: ./content/pack.json
+
+# 分割したファイルの一覧（pack.json と同じ順。目で追うための写し）
+include:
+  - content/meta.yml               # 対象の版・方針
+  - content/storage.yml            # 保存の形式
+  - content/settings/graphics.yml  # 描画 30 項目
+  - content/settings/controls.yml  # 操作 17 項目
+  - content/settings/sound.yml     # サウンド 16 項目
+  - content/settings/chat.yml      # チャット 17 項目
+  - content/settings/accessibility.yml  # アクセシビリティ 18 項目
+  - content/settings/appearance.yml     # スキン・フォント 10 項目
+  - content/settings/online.yml         # オンライン・テレメトリ 7 項目
+  - content/settings/game.yml           # 言語・サーバー・このゲームの追加 4 項目
+  - content/screens/title.yml      # タイトル画面
+  - content/screens/pause.yml      # ポーズ画面
+  - content/screens/options.yml    # Options と映像設定
+  - content/screens/controls.yml   # 操作・マウス・キーバインド
+  - content/screens/sounds.yml     # 音楽とサウンド
+  - content/screens/appearance.yml # スキン・リソースパック
+  - content/screens/language-chat.yml   # 言語・チャット
+  - content/screens/accessibility.yml   # アクセシビリティ
+  - content/screens/online.yml          # オンライン・テレメトリ・クレジット
+  - content/essential.yml          # Essential のメニュー
+  - content/additions.yml          # このゲーム固有の追加（カスタマイズ・Mod）
+  - content/build_order.yml        # 作る順番

@@ -77,7 +77,7 @@
 
 | スキル | できるようになること | 分野 | 出典 |
 | :--- | :--- | :--- | :--- |
-| [project-overview](./project-overview/SKILL.md) | テンプレートの構成と運用の全体像を把握する | 共通 | 自作 |
+| [project-overview](./project-overview/SKILL.md) | cubic-world の目的・構成・検証・進捗の全体像を把握する | 共通 | 自作 |
 | [project-init](./project-init/SKILL.md) | 新規プロジェクトの意図確認・計画承認・文書と Agent 設定の書き換え | 共通 | 自作 |
 | [tech-stack](./tech-stack/SKILL.md) | 分野に応じて技術を選び、AGENTS.md §6.1 に記録する | 共通 | 自作 |
 | [sandbox-constraints](./sandbox-constraints/SKILL.md) | Sandbox の制約を見極め、迂回・復旧して作業を続ける | 共通 | 自作 |

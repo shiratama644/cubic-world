@@ -30,6 +30,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run knip
+      - run: bun run fidelity:check
   secrets:
     name: 秘密情報の検出（gitleaks）
     runs-on: ubuntu-latest

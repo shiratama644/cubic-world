@@ -1,0 +1,151 @@
+# 内蔵パック — 設定 / accessibility
+# 分割の理由は可読性。読み込む順序は content/pack.json が正本。
+# status / verify の意味は ../../screens.yml（索引）にある。
+settings:
+  accessibility.narrator:
+    label: { en: "Narrator", ja: "ナレーター" }
+    type: enum
+    values: [OFF, All, Chat, System]
+    default: OFF
+    status: 保留
+    reason: "画面の読み上げは Web Speech API で実装できる"
+    verify: 確認済み
+
+  accessibility.highContrast:
+    label: { en: "High Contrast", ja: "ハイコントラスト" }
+    type: bool
+    default: false
+    status: 実装
+    verify: 確認済み
+
+  accessibility.textBackground:
+    label: { en: "Text Background", ja: "文字の背景" }
+    type: enum
+    values: [Chat, All]
+    default: Chat
+    status: 保留
+    verify: 確認済み
+
+  accessibility.notificationTime:
+    label: { en: "Notification Time", ja: "通知の表示時間" }
+    type: enum
+    values: ["0.5x", "1.0x", "1.5x", "2.0x"]
+    default: "1.0x"
+    status: 保留
+    verify: 確認済み
+
+  accessibility.viewBobbing:
+    label: { en: "View Bobbing", ja: "歩行時の揺れ" }
+    type: bool
+    default: true
+    apply: "歩行中のカメラの上下動"
+    status: 実装
+    verify: 確認済み
+
+  accessibility.distortionEffects:
+    label: { en: "Distortion Effects", ja: "歪みの効果" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  accessibility.fovEffects:
+    label: { en: "FOV Effects", ja: "視野の変化" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    note: "1.21.11 で Video Settings から外れ、ここへ一本化された"
+    status: 保留
+    verify: 確認済み
+
+  accessibility.darknessPulsing:
+    label: { en: "Darkness Pulsing", ja: "暗闇の脈動" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  accessibility.damageTilt:
+    label: { en: "Damage Tilt", ja: "被弾時の傾き" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    status: 保留
+    verify: 確認済み
+
+  accessibility.glintSpeed:
+    label: { en: "Glint Speed", ja: "エンチャントの光の速さ" }
+    type: int
+    min: 0
+    max: 100
+    default: 50
+    status: 保留
+    verify: 確認済み
+
+  accessibility.glintStrength:
+    label: { en: "Glint Strength", ja: "エンチャントの光の強さ" }
+    type: int
+    min: 0
+    max: 100
+    default: 75
+    status: 保留
+    verify: 確認済み
+
+  accessibility.hideSkyFlashes:
+    label: { en: "Hide Sky Flashes", ja: "空の閃光を隠す" }
+    type: bool
+    default: false
+    status: 保留
+    verify: 確認済み
+
+  accessibility.monochromeLogo:
+    label: { en: "Monochrome Logo", ja: "ロゴを単色にする" }
+    type: bool
+    default: false
+    status: 保留
+    verify: 確認済み
+
+  accessibility.panoramaScrollSpeed:
+    label: { en: "Panorama Scroll Speed", ja: "パノラマの流れる速さ" }
+    type: int
+    min: 0
+    max: 100
+    default: 100
+    note: "パノラマは使わない可能性がある。使わないなら対象外にする"
+    status: 保留
+    verify: 確認済み
+
+  accessibility.hideSplashTexts:
+    label: { en: "Hide Splash Texts", ja: "スプラッシュを隠す" }
+    type: bool
+    default: false
+    status: 実装
+    verify: 確認済み
+
+  accessibility.narratorHotkey:
+    label: { en: "Narrator Hotkey", ja: "ナレーターのキー" }
+    type: bool
+    default: true
+    status: 保留
+    verify: 確認済み
+
+  accessibility.rotateWithMinecarts:
+    label: { en: "Rotate with Minecarts", ja: "トロッコと一緒に回る" }
+    type: bool
+    default: false
+    status: 対象外
+    reason: "トロッコを持っていない"
+    verify: 確認済み
+
+  accessibility.highContrastBlockOutlines:
+    label: { en: "High Contrast Block Outlines", ja: "ブロックの輪郭を強調" }
+    type: bool
+    default: false
+    status: 保留
+    verify: 確認済み
